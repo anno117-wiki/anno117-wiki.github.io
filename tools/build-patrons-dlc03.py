@@ -26,7 +26,6 @@ from assets_religion import load_festivals, load_religion  # noqa: E402
 WONDER_OVERRIDE_ISIS_BASTET = '特大の祭壇「レプリカのスフィンクスの祭壇」を建設できるようになる。範囲効果は人々+1・収入+1・名声+2、維持費は26。（ゲーム内の説明文：「お前に爪を立ててやるのが待ちきれない。」）'
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-planner'
 OUT = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'patrons.json'
 ZW = '​'
 RENAME = {'牛牧場': 'オーロックス牧場'}

@@ -18,7 +18,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from assets_economy import load_needs, load_population, load_products  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-planner'
 OUT = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'population-aegyptus.json'
 ZW = '​'
 CATEGORY_JA = {'Food': '食料', 'Fashion': 'ファッション', 'Household': '家庭', 'Public': '公共サービス', 'Culture': '文化', 'Wonders': '驚異'}

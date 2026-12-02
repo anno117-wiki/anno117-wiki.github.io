@@ -24,7 +24,6 @@ from assets_economy import load_needs, load_population  # noqa: E402
 from assets_effects import load_buffs, load_effects  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-planner'
 OUT = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'buildings-aegyptus.json'
 ZW = '​'
 COIN = 1010017
