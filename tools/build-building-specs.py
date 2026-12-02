@@ -37,10 +37,11 @@ EXCLUDED_CATEGORIES = {
 }
 # 内部名にこの語を含む建物は載せない: 水道の補助(MaxGround)・使われていない水路(Inactive)
 EXCLUDED_NAME_PARTS = ("MaxGround", "Inactive")
-# assets.xml にはあるが Planner に無く、載せるかユーザー判断待ちの建物(2026-12-01。docs-notes/research-building-list-diff.md)。
-# 判断が出るまで、今のサイトと同じ顔ぶれにするため載せない
-PENDING_GUIDS = {
-    155404, 155405, 155406, 155407, 155408, 155409,  # 氾濫原の農場(実機で建てられる。2026-11-26 確認)
+# assets.xml にあるが載せない建物(2026-12-02 ユーザー了承。docs-notes/research-building-list-diff.md)
+#  - 畑のモジュール16件: 乾燥地用(Dry)は今の「畑」の行と全く同じ内容、氾濫原用(Riverbank)は同じ内容に「氾濫原限定」が付くだけで、情報が増えない
+#  - エジプト用の金鉱: Planner の建設メニューに無く、実機で建てられるか未確認(確かめるまで載せない)
+# 氾濫原の農場6件(155404〜155409)は、氾濫原限定の別の建物なので載せる(実機で建てられる。2026-11-26 確認)
+NOT_LISTED_GUIDS = {
     153555, 154039, 154040, 154041, 154056, 154057, 154058, 154068, 154069, 154070,  # 乾燥地の畑のモジュール
     155413, 155575, 155576, 155577, 155578, 155579,  # 氾濫原の畑のモジュール
     152249,  # エジプト用の金鉱
@@ -273,7 +274,7 @@ def sort_key_factory(rows):
 def wanted(b):
     """載せる建物か(名前・分類・地域の有無は build_row のあとで見る)"""
     category = (b.get("category") or {}).get("english")
-    if category in EXCLUDED_CATEGORIES or b["guid"] in EXCLUDED_GUIDS or b["guid"] in PENDING_GUIDS:
+    if category in EXCLUDED_CATEGORIES or b["guid"] in EXCLUDED_GUIDS or b["guid"] in NOT_LISTED_GUIDS:
         return False
     return not any(part in (b.get("name") or "") for part in EXCLUDED_NAME_PARTS)
 

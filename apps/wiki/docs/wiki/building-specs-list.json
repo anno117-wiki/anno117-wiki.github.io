@@ -19,6 +19,7 @@
   "服屋",
   "森の野営地",
   "武器庫",
+  "氾濫原の農場",
   "港湾施設",
   "漁場",
   "炉",
@@ -5538,6 +5539,210 @@
     {
      "name": "労働力",
      "amount": 6
+    }
+   ]
+  },
+  {
+   "guid": "155409",
+   "name": "オーツ麦農場",
+   "nameEn": "Oat Farm",
+   "icon": "oats_goods",
+   "category": "氾濫原の農場",
+   "regions": [
+    "アイギュプト"
+   ],
+   "width": 4,
+   "height": 4,
+   "radius": "",
+   "placement": [
+    "氾濫原限定"
+   ],
+   "construction": [
+    {
+     "name": "泥レンガ",
+     "amount": 3
+    }
+   ],
+   "maintenance": [
+    {
+     "name": "デナリウス",
+     "amount": 4
+    },
+    {
+     "name": "労働力",
+     "amount": 3
+    }
+   ]
+  },
+  {
+   "guid": "155406",
+   "name": "ゴマ農場",
+   "nameEn": "Sesame Farm",
+   "icon": "sesame_goods",
+   "category": "氾濫原の農場",
+   "regions": [
+    "アイギュプト"
+   ],
+   "width": 3,
+   "height": 3,
+   "radius": "",
+   "placement": [
+    "氾濫原限定"
+   ],
+   "construction": [
+    {
+     "name": "泥レンガ",
+     "amount": 2
+    },
+    {
+     "name": "石灰岩レンガ",
+     "amount": 2
+    }
+   ],
+   "maintenance": [
+    {
+     "name": "デナリウス",
+     "amount": 4
+    },
+    {
+     "name": "労働力",
+     "amount": 4
+    }
+   ]
+  },
+  {
+   "guid": "155405",
+   "name": "亜麻農場",
+   "nameEn": "Flax Farm",
+   "icon": "flax_goods",
+   "category": "氾濫原の農場",
+   "regions": [
+    "アイギュプト"
+   ],
+   "width": 5,
+   "height": 4,
+   "radius": "",
+   "placement": [
+    "氾濫原限定"
+   ],
+   "construction": [
+    {
+     "name": "泥レンガ",
+     "amount": 2
+    },
+    {
+     "name": "石灰岩レンガ",
+     "amount": 3
+    }
+   ],
+   "maintenance": [
+    {
+     "name": "デナリウス",
+     "amount": 8
+    },
+    {
+     "name": "労働力",
+     "amount": 3
+    }
+   ]
+  },
+  {
+   "guid": "155404",
+   "name": "大麦農場",
+   "nameEn": "Barley Farm",
+   "icon": "barley_goods",
+   "category": "氾濫原の農場",
+   "regions": [
+    "アイギュプト"
+   ],
+   "width": 3,
+   "height": 3,
+   "radius": "",
+   "placement": [
+    "氾濫原限定"
+   ],
+   "construction": [
+    {
+     "name": "泥レンガ",
+     "amount": 2
+    },
+    {
+     "name": "石灰岩レンガ",
+     "amount": 1
+    }
+   ],
+   "maintenance": [
+    {
+     "name": "デナリウス",
+     "amount": 4
+    },
+    {
+     "name": "労働力",
+     "amount": 3
+    }
+   ]
+  },
+  {
+   "guid": "155408",
+   "name": "大麻農場",
+   "nameEn": "Hemp Farm",
+   "icon": "hemp_goods",
+   "category": "氾濫原の農場",
+   "regions": [
+    "アイギュプト"
+   ],
+   "width": 4,
+   "height": 3,
+   "radius": "",
+   "placement": [
+    "氾濫原限定"
+   ],
+   "construction": [
+    {
+     "name": "泥レンガ",
+     "amount": 2
+    }
+   ],
+   "maintenance": [
+    {
+     "name": "デナリウス",
+     "amount": 4
+    },
+    {
+     "name": "労働力",
+     "amount": 3
+    }
+   ]
+  },
+  {
+   "guid": "155407",
+   "name": "小麦農場",
+   "nameEn": "Wheat Farm",
+   "icon": "wheat_goods",
+   "category": "氾濫原の農場",
+   "regions": [
+    "アイギュプト"
+   ],
+   "width": 4,
+   "height": 3,
+   "radius": "",
+   "placement": [
+    "氾濫原限定"
+   ],
+   "construction": [
+    {
+     "name": "泥レンガ",
+     "amount": 4
+    }
+   ],
+   "maintenance": [
+    {
+     "name": "デナリウス",
+     "amount": 6
+    },
+    {
+     "name": "労働力",
+     "amount": 4
     }
    ]
   },
