@@ -23,7 +23,6 @@ from assets_economy import load_needs, load_products  # noqa: E402
 from assets_factories import load_production  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-planner'
 PRODUCTIONS = ROOT / 'packages' / 'shared' / 'public' / 'productions'
 OUT = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'regions-aegyptus.json'
 ZW = '​'

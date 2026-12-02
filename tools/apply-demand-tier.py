@@ -17,7 +17,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from assets_economy import load_needs, load_population  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-planner'
 OUT = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'buildings-effects.json'
 LEVEL_KEY = {1499: 'libertus', 1496: 'plebeian', 1497: 'equites', 1498: 'patrician',
              1500: 'wader', 1501: 'smith', 1502: 'alderman', 1503: 'mercators', 1504: 'nobles'}

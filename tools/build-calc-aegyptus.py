@@ -30,7 +30,6 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-planner'
 ARCHIVE = ROOT / '_local' / 'anno-official-data' / 'icons-archive' / 'layout-tool-data-ui' / 'fhd' / 'dlc03' / 'icon_content'
 SHARED = ROOT / 'packages' / 'shared' / 'public'
 PRODUCTIONS = SHARED / 'productions'

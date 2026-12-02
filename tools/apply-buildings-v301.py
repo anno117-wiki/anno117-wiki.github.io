@@ -24,7 +24,6 @@ from assets_buildings import load_buildings  # noqa: E402
 from assets_effects import load_buffs, load_effects  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-planner'
 TARGET = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'buildings-effects.json'
 ZW = '​'
 COIN = 1010017
@@ -58,10 +57,6 @@ ADD = [
     {'id': 'shrine_of_thoth', 'guid': 153777, 'tier': 'none', 'icon': 'shrine_thoth', 'after': 'shrine_of_sobek'},
     {'id': 'shrine_of_replica_sphinx', 'guid': 153592, 'tier': 'none', 'icon': 'shrine_sphinx', 'after': 'shrine_of_thoth'},
 ]
-
-
-def load(name: str) -> dict:
-    return json.loads((SRC / name).read_text(encoding='utf-8'))
 
 
 def values(b: dict, effects: dict, buffs: dict) -> dict:
