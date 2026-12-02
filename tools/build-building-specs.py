@@ -1,7 +1,9 @@
 """建物データページ(wiki/building-specs)用のJSONを作る。
 
-元データ: _local/anno-official-data/v3.0.1-planner/buildings.json と products.json (Planner 3.0)、
-労働力の名前だけ official_master.csv と population.json
+元データ: PC版(Steam)の assets.xml(_local/anno-official-data/v3.0.1-steam/)。
+  建物・商品・住民層は tools/assets_buildings.py・assets_economy.py、占有マスは assets_building_sizes.py(.ifo)、
+  範囲は assets_building_ranges.py。労働力の名前だけ official_master.csv で補う。
+  (2026-12-01 まで Planner 3.0 の buildings.json などを読んでいた。置き換えの経緯は引き継ぎ書「建物データの置き換え」)
 出力: apps/wiki/docs/wiki/building-specs-list.json
 
 対象は「案A」: 装飾品・防衛施設・地面の模様・景観の模様・道を除いた建物。
@@ -13,20 +15,35 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from assets_resolver import Resolver  # 建物のアイコン名を、PC版(Steam)の assets.xml から引く
+from assets_building_ranges import load_building_ranges  # noqa: E402
+from assets_building_sizes import BuildingSizes  # noqa: E402
+from assets_buildings import load_buildings  # noqa: E402
+from assets_economy import load_population, load_products  # noqa: E402
+from assets_resolver import Resolver  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "_local" / "anno-official-data" / "v3.0.1-planner"
 MASTER_CSV = ROOT / "_local" / "anno-official-data" / "official_master.csv"
 OUT = ROOT / "apps" / "wiki" / "docs" / "wiki" / "building-specs-list.json"
 
-# 除外する分類(Planner の英語分類名)
+# 除外する分類(英語の分類名)
 EXCLUDED_CATEGORIES = {
     "Ornament",
     "Defensive Building",
     "Ground Patterns",
     "Landscaping Patterns",
     "Road",
+    "Ambrosian Ruin",  # キャンペーン用の廃墟(テンプレートが DEPRECATEDProvinceStoryRuin)
+    "Pyramid Restoration Project",  # ピラミッドの修復の段階(円形闘技場・競馬場と同じく、建設途中の段階は載せない)
+}
+# 内部名にこの語を含む建物は載せない: 水道の補助(MaxGround)・使われていない水路(Inactive)
+EXCLUDED_NAME_PARTS = ("MaxGround", "Inactive")
+# assets.xml にはあるが Planner に無く、載せるかユーザー判断待ちの建物(2026-12-01。docs-notes/research-building-list-diff.md)。
+# 判断が出るまで、今のサイトと同じ顔ぶれにするため載せない
+PENDING_GUIDS = {
+    155404, 155405, 155406, 155407, 155408, 155409,  # 氾濫原の農場(実機で建てられる。2026-11-26 確認)
+    153555, 154039, 154040, 154041, 154056, 154057, 154058, 154068, 154069, 154070,  # 乾燥地の畑のモジュール
+    155413, 155575, 155576, 155577, 155578, 155579,  # 氾濫原の畑のモジュール
+    152249,  # エジプト用の金鉱
 }
 # システム側(NPC)の港とピラミッドの波止場。プレイヤーが建てるものではないので載せない(ユーザー指示 2026-11-10)
 EXCLUDED_GUIDS = {
@@ -64,9 +81,9 @@ def ja(loca):
     return clean((loca or {}).get("japanese", ""))
 
 
-def load(name):
-    with open(SRC / name, encoding="utf-8") as f:
-        return json.load(f)
+def number(n):
+    """8.0 を 8 にする(assets.xml の数は小数で来る)"""
+    return int(n) if isinstance(n, float) and n.is_integer() else n
 
 
 def product_names(products_json, population_json):
@@ -90,7 +107,7 @@ def costs(entries, names):
         name = names.get(e["product"])
         if not name:
             raise ValueError(f"商品名が見つかりません: {e['product']}")
-        result.append({"name": name, "amount": e["amount"]})
+        result.append({"name": name, "amount": number(e["amount"])})
     return result
 
 
@@ -102,15 +119,16 @@ def generalize_workforce(entries):
     ]
 
 
-def placement(b):
-    # 水上(waterBuilding)は、Planner 3.0 では723件すべて未設定
+def placement(b, resolver):
     labels = []
     # 氾濫原限定は印が無いので、内部名の「Riverbank」で判別する(ユーザー確認 2026-11-10: 川岸の建物は全て氾濫原限定)
     if "Riverbank" in (b.get("name") or ""):
         labels.append("氾濫原限定")
-    if b.get("riverBuilding"):
+    # 川・山のスロットは /Slot/SlotType(Planner の riverBuilding・mountainBuilding と全件一致。2026-12-01)
+    slot = resolver.get(b["guid"])["v"].get("/Slot/SlotType")
+    if slot == "River":
         labels.append("川スロット")
-    if b.get("mountainBuilding"):
+    if slot == "Mountain":
         labels.append("山スロット")
     return labels
 
@@ -122,8 +140,8 @@ MEASURED_STREET_DISTANCE = {
 }
 
 
-# 元データ(Planner 3.0)の地域が実際と違うとき、地域を直接指定する。
-# ウルカヌスの祭壇(144812): Planner は地域にアルビオン(Celtic)も入れているが、アルビオン専用の 144813 が別にあり、
+# 元データの地域が実際と違うとき、地域を直接指定する。
+# ウルカヌスの祭壇(144812): 元データ(Planner・assets.xml とも)は地域にアルビオン(Celtic)も入れているが、アルビオン専用の 144813 が別にあり、
 # v2.1 のデータでも 144812 はラティウム・アイギュプト(Roman;Egyptian)だけ。2026-11-17 ユーザー指示でアルビオンを外した
 REGION_OVERRIDE = {
     144812: ["Roman", "Egyptian"],
@@ -147,10 +165,11 @@ def construction(b, names):
     return costs(b.get("constructionCosts"), names)
 
 
-def radius_text(b):
+def radius_text(b, ranges):
+    """範囲効果の範囲(tools/assets_building_ranges.py の決まり。範囲効果を持たない建物は空)"""
     if b["guid"] in MEASURED_STREET_DISTANCE:
         return f"基本距離{MEASURED_STREET_DISTANCE[b['guid']]}タイル（実機）"
-    r = b.get("radius")
+    r = ranges[str(b["guid"])]["effect"]
     if not r:
         return ""
     if r["type"] == "Radius":
@@ -161,6 +180,28 @@ def radius_text(b):
     raise ValueError(f"未知の範囲の種類: {r['type']} (guid {b['guid']})")
 
 
+# 資源を集める範囲の種類のゲーム内の呼び名(実機の「要件」の欄。2026-12-02 確認。養蜂場・馬追いはどちらも「農地」)
+AREA_NAMES = {"Forest": "森", "Marsh": "湿地", "Embankment": "氾濫原", "Meadow": "農地", "Beehive": "農地"}
+
+
+def gather_text(b, ranges):
+    """資源を集める範囲と必要量(木こりなど)。例: 森 半径8タイル・必要量80"""
+    g = ranges[str(b["guid"])]["gather"]
+    if not g:
+        return ""
+    if g["areaType"] not in AREA_NAMES:
+        raise ValueError(f"未知の集める範囲の種類: {g['areaType']} (guid {b['guid']})")
+    return f"{AREA_NAMES[g['areaType']]} 半径{g['radius']:g}タイル・必要量{g['neededArea']:g}"
+
+
+def range_cell(b, ranges):
+    """範囲の欄。効果の範囲と集める範囲の両方を持つときは、区別のため効果の方に「効果」を付ける"""
+    effect, gather = radius_text(b, ranges), gather_text(b, ranges)
+    if effect and gather:
+        return f"効果 {effect} ／ {gather}"
+    return effect or gather
+
+
 def icon_key(resolver, guid):
     """建物のアイコン名(icon_3d_ と拡張子を除いた部分)。アイコンが引けないときは空文字"""
     asset = resolver.get(guid)
@@ -169,23 +210,27 @@ def icon_key(resolver, guid):
     return name.removeprefix("icon_3d_")
 
 
-def build_row(b, names, resolver):
+def build_row(b, names, resolver, sizes, ranges):
     category = b.get("category")
     regions = [r for r in REGION_ORDER if r in REGION_OVERRIDE.get(b["guid"], b.get("regions") or [])]
-    return {
+    tiles = sizes.tiles(b["guid"])
+    if not tiles:
+        raise ValueError(f"占有マスが取れません: {b['guid']} ({sizes.size_problem(b['guid'])})")
+    row = {
         "guid": str(b["guid"]),
         "name": ja(b.get("loca")),
         "nameEn": (b.get("loca") or {}).get("english", ""),
         "icon": icon_key(resolver, b["guid"]),
         "category": ja(category),
         "regions": [REGION_JA[r] for r in regions],
-        "width": b["width"],
-        "height": b["height"],
-        "radius": radius_text(b),
-        "placement": placement(b),
+        "width": tiles[0],
+        "height": tiles[1],
+        "radius": range_cell(b, ranges),
+        "placement": placement(b, resolver),
         "construction": construction(b, names),
         "maintenance": generalize_workforce(costs(b.get("maintenanceCosts"), names)),
     }
+    return row
 
 
 def merge_same_rows(rows):
@@ -225,19 +270,27 @@ def sort_key_factory(rows):
     return key
 
 
+def wanted(b):
+    """載せる建物か(名前・分類・地域の有無は build_row のあとで見る)"""
+    category = (b.get("category") or {}).get("english")
+    if category in EXCLUDED_CATEGORIES or b["guid"] in EXCLUDED_GUIDS or b["guid"] in PENDING_GUIDS:
+        return False
+    return not any(part in (b.get("name") or "") for part in EXCLUDED_NAME_PARTS)
+
+
 def main():
-    buildings = load("buildings.json")
-    names = product_names(load("products.json"), load("population.json"))
     resolver = Resolver()
+    buildings = [b for b in load_buildings(resolver).values() if wanted(b)]
+    names = product_names(load_products(resolver), load_population(resolver))
+    sizes = BuildingSizes(resolver)
+    ranges = load_building_ranges([b["guid"] for b in buildings], resolver)
     rows = []  # 名前・分類・地域のどれかが無いもの(スタンプ等、建物でないもの)は載せない
-    for b in buildings.values():
-        category = (b.get("category") or {}).get("english")
-        if category in EXCLUDED_CATEGORIES or b["guid"] in EXCLUDED_GUIDS:
+    for b in buildings:
+        if not ja(b.get("loca")) or not ja(b.get("category")) or not (b.get("regions") or []):
             continue
-        row = build_row(b, names, resolver)
-        if not row["name"] or not row["category"] or not row["regions"]:
-            continue
-        rows.append(row)
+        row = build_row(b, names, resolver, sizes, ranges)
+        if row["regions"]:
+            rows.append(row)
     rows = merge_same_rows(rows)
     rows.sort(key=sort_key_factory(rows))
     categories = sorted({r["category"] for r in rows if r["category"]})
