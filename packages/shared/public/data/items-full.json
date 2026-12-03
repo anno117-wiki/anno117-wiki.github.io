@@ -399,7 +399,7 @@
     "rarity": "Epic",
     "niche": "Finance",
     "price": "100000",
-    "description": "庶民から金を巻き上げる術を知っている。５歳の頃から権力への道を画策してきた。",
+    "description": "庶民から金を巻き上げる術を知っている。5歳の頃から権力への道を画策してきた。",
     "effects": [
       "範囲効果: 収入 +1.5"
     ],
@@ -1264,7 +1264,7 @@
     "rarity": "Epic",
     "niche": "Military",
     "price": "110000",
-    "description": "就寝前に、すべてのランプをチェックする。&lt;b&gt;すべて&lt;/b&gt;だ。",
+    "description": "就寝前に、すべてのランプをチェックする。すべてだ。",
     "effects": [
       "火災安全度: +1.8"
     ],
@@ -2835,7 +2835,7 @@
     "rarity": "Rare",
     "niche": "Culture",
     "price": "18000",
-    "description": "発酵を人生において不可欠な段階として説き、その臭いを&lt;i&gt;ほぼ&lt;/i&gt;耐えられるものにする。",
+    "description": "発酵を人生において不可欠な段階として説き、その臭いをほぼ耐えられるものにする。",
     "effects": [
       "範囲効果: 幸福度 +1"
     ],
@@ -4267,7 +4267,7 @@
     "rarity": "Epic",
     "niche": "Research",
     "price": "100000",
-    "description": "彼のカップは知恵で溢れんばかり。パーティーの&lt;i&gt;華&lt;/i&gt;になる。",
+    "description": "彼のカップは知恵で溢れんばかり。パーティーの華になる。",
     "effects": [
       "高級ガラス: 知識 +3"
     ],
