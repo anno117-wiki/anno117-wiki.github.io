@@ -70,6 +70,10 @@ class Assets:
             return out
         return [guid]
 
+    def expand(self, guid: int) -> list[int]:
+        """総称を平らに展開した GUID(XML の並び順。重複は最初の1つだけ)。総称でなければ自分だけ"""
+        return list(dict.fromkeys(m for m in self._flat_members(guid) if m in self._R.raw))
+
     def _make(self, guid: int) -> dict | None:
         r = self._R.get(guid)
         if r is None:
