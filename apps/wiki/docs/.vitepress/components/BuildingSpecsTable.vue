@@ -46,15 +46,24 @@
             <td>
               <div class="bs-name">
                 <img v-if="b.icon" :src="iconSrc(b)" alt="" width="28" height="28" loading="lazy" class="bs-icon" />
-                <div><strong>{{ b.name }}</strong><br /><span class="bs-sub">{{ b.category }}</span></div>
+                <div>
+                  <strong>{{ b.name }}</strong><br /><span class="bs-sub">{{ b.category }}</span>
+                  <p v-if="b.note" class="bs-sub bs-note">{{ b.note }}</p>
+                </div>
               </div>
             </td>
             <td class="bs-nowrap"><span v-for="r in regionList(b)" :key="r" class="bs-region">{{ r }}</span></td>
             <td class="bs-nowrap">{{ sizeText(b) }}</td>
             <td class="bs-nowrap">{{ b.radius || '—' }}</td>
             <td>{{ placementText(b) }}</td>
-            <td class="bs-cost"><BuildingCostList :costs="b.construction" /></td>
-            <td class="bs-cost"><BuildingCostList :costs="b.maintenance" /></td>
+            <td class="bs-cost">
+              <span v-if="b.constructionUnit" class="bs-sub">{{ b.constructionUnit }}</span>
+              <BuildingCostList :costs="b.construction" />
+            </td>
+            <td class="bs-cost">
+              <span v-if="b.maintenanceUnit" class="bs-sub">{{ b.maintenanceUnit }}</span>
+              <BuildingCostList :costs="b.maintenance" />
+            </td>
           </tr>
         </tbody>
       </table>
@@ -73,9 +82,22 @@
           <div><dt>サイズ</dt><dd>{{ sizeText(b) }}</dd></div>
           <div><dt>範囲</dt><dd>{{ b.radius || '—' }}</dd></div>
           <div><dt>配置制限</dt><dd>{{ placementText(b) }}</dd></div>
-          <div><dt>建設費</dt><dd><BuildingCostList :costs="b.construction" /></dd></div>
-          <div><dt>維持費</dt><dd><BuildingCostList :costs="b.maintenance" /></dd></div>
+          <div>
+            <dt>建設費</dt>
+            <dd>
+              <span v-if="b.constructionUnit" class="bs-sub">{{ b.constructionUnit }}</span>
+              <BuildingCostList :costs="b.construction" />
+            </dd>
+          </div>
+          <div>
+            <dt>維持費</dt>
+            <dd>
+              <span v-if="b.maintenanceUnit" class="bs-sub">{{ b.maintenanceUnit }}</span>
+              <BuildingCostList :costs="b.maintenance" />
+            </dd>
+          </div>
         </dl>
+        <p v-if="b.note" class="bs-sub bs-note bs-card-note">{{ b.note }}</p>
       </div>
     </div>
   </div>
@@ -101,6 +123,9 @@ interface Building {
   placement: string[]
   construction: Cost[]
   maintenance: Cost[]
+  constructionUnit?: string
+  maintenanceUnit?: string
+  note?: string
 }
 
 const REGIONS = ['ラティウム', 'アルビオン', 'アイギュプト']
@@ -204,6 +229,12 @@ function placementText(b: Building): string {
 .bs-nowrap {
   white-space: nowrap;
 }
+/* 建物ごとの補足。名前の列が広がらないよう幅を抑える */
+.bs-note {
+  max-width: 15em;
+  margin: 4px 0 0;
+  line-height: 1.5;
+}
 .bs-region {
   display: block;
 }
@@ -278,6 +309,11 @@ function placementText(b: Building): string {
   }
   .bs-card-body dd {
     margin: 0;
+  }
+  .bs-card-note {
+    max-width: none;
+    margin: 0;
+    padding: 0 12px 8px;
   }
 }
 </style>

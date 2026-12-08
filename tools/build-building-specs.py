@@ -211,6 +211,29 @@ def icon_key(resolver, guid):
     return name.removeprefix("icon_3d_")
 
 
+# 大理石の道は、費用が長さで決まる(建設費は /Cost/ItemsPerCost タイルごと)。維持費は1タイルあたりの値なので、実機の表示と同じ10タイル分にする
+MARBLE_ROAD_GUID = 77947
+# 名声の例は実機(PS5)の1つの島で測った値(2026-12-08)。計算式はデータに無い
+MARBLE_ROAD_NOTE = (
+    "研究「税金街道」で建設費が半分になります。敷くと名声が増えますが、敷くほど1タイルあたりの増えは小さくなります"
+    "（ある島での実機の例: 10タイルで+41、100タイルで+255、400タイルで+428）。"
+)
+
+
+def marble_road_fields(guid, resolver):
+    """大理石の道の行だけに足す(上書きする)欄"""
+    if guid != MARBLE_ROAD_GUID:
+        return {}
+    v = resolver.get(guid)["v"]
+    maintenance = round(float(v["/MeshGraphStyle/MaintenancePerUnitLength"]) * 10, 2)
+    return {
+        "constructionUnit": f"{v['/Cost/ItemsPerCost']}タイルあたり",
+        "maintenance": [{"name": "デナリウス", "amount": number(maintenance)}],
+        "maintenanceUnit": "10タイルあたり",
+        "note": MARBLE_ROAD_NOTE,
+    }
+
+
 def build_row(b, names, resolver, sizes, ranges):
     category = b.get("category")
     regions = [r for r in REGION_ORDER if r in REGION_OVERRIDE.get(b["guid"], b.get("regions") or [])]
@@ -231,6 +254,7 @@ def build_row(b, names, resolver, sizes, ranges):
         "construction": construction(b, names),
         "maintenance": generalize_workforce(costs(b.get("maintenanceCosts"), names)),
     }
+    row.update(marble_road_fields(b["guid"], resolver))
     return row
 
 
