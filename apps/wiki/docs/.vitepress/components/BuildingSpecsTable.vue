@@ -126,10 +126,11 @@ interface Building {
   constructionUnit?: string
   maintenanceUnit?: string
   note?: string
+  unlockSkill?: string
 }
 
 const REGIONS = ['ラティウム', 'アルビオン', 'アイギュプト']
-const PLACEMENTS = ['氾濫原限定', '川スロット', '山スロット']
+const PLACEMENTS = ['農地', '氾濫原', '氾濫原限定', '川スロット', '山スロット']
 
 const buildings = specs.buildings as Building[]
 const categories = specs.categories as string[]
@@ -174,7 +175,9 @@ function regionList(b: Building): string[] {
   return b.regions.length === REGIONS.length ? ['全地域'] : b.regions
 }
 function placementText(b: Building): string {
-  return b.placement.length ? b.placement.join('・') : '—'
+  if (!b.placement.length) return '—'
+  const text = b.placement.join('・')
+  return b.unlockSkill ? `${text}（スキル「${b.unlockSkill}」で解放）` : text
 }
 </script>
 
