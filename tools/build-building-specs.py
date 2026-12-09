@@ -231,6 +231,8 @@ def icon_key(resolver, guid):
 # 大理石の道は、費用が長さで決まる(建設費は /Cost/ItemsPerCost タイルごと)。維持費は1タイルあたりの値なので、実機の表示と同じ10タイル分にする
 MARBLE_ROAD_GUID = 77947
 # 名声の例は実機(PS5)の1つの島で測った値(2026-12-08)。計算式はデータに無い
+# 注記のあとに付ける関連リンク(経済ガイドの「名声を装飾で上げる」の節)
+MARBLE_ROAD_NOTE_LINK = {"text": "詳しくは経済ガイドへ", "href": "/guide/economy-guide#ornament-prestige"}
 MARBLE_ROAD_NOTE = (
     "研究「税金街道」で建設費が半分になります。敷くと名声が増えますが、敷くほど1タイルあたりの増えは小さくなります"
     "（ある島での実機の例: 10タイルで+41、100タイルで+255、400タイルで+428）。"
@@ -248,6 +250,7 @@ def marble_road_fields(guid, resolver):
         "maintenance": [{"name": "デナリウス", "amount": number(maintenance)}],
         "maintenanceUnit": "10タイルあたり",
         "note": MARBLE_ROAD_NOTE,
+        "noteLink": MARBLE_ROAD_NOTE_LINK,
     }
 
 

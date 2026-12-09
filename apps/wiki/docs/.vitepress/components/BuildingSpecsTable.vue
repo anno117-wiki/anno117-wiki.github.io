@@ -48,13 +48,13 @@
                 <img v-if="b.icon" :src="iconSrc(b)" alt="" width="28" height="28" loading="lazy" class="bs-icon" />
                 <div>
                   <strong>{{ b.name }}</strong><br /><span class="bs-sub">{{ b.category }}</span>
-                  <p v-if="b.note" class="bs-sub bs-note">{{ b.note }}</p>
+                  <p v-if="b.note" class="bs-sub bs-note">{{ b.note }}<template v-if="b.noteLink"><a :href="withBase(b.noteLink.href)">{{ b.noteLink.text }}</a></template></p>
                 </div>
               </div>
             </td>
             <td class="bs-nowrap"><span v-for="r in regionList(b)" :key="r" class="bs-region">{{ r }}</span></td>
             <td class="bs-nowrap">{{ sizeText(b) }}</td>
-            <td class="bs-nowrap">{{ b.radius || '—' }}</td>
+            <td class="bs-nowrap"><span v-for="line in radiusLines(b)" :key="line" class="bs-line">{{ line }}</span></td>
             <td>{{ placementText(b) }}<span v-if="b.unlockSkill" class="bs-sub bs-skill">スキル「{{ b.unlockSkill }}」で解放</span></td>
             <td class="bs-cost">
               <span v-if="b.constructionUnit" class="bs-sub">{{ b.constructionUnit }}</span>
@@ -80,7 +80,7 @@
         </div>
         <dl class="bs-card-body">
           <div><dt>サイズ</dt><dd>{{ sizeText(b) }}</dd></div>
-          <div><dt>範囲</dt><dd>{{ b.radius || '—' }}</dd></div>
+          <div><dt>範囲</dt><dd><span v-for="line in radiusLines(b)" :key="line" class="bs-line">{{ line }}</span></dd></div>
           <div><dt>配置制限</dt><dd>{{ placementText(b) }}<span v-if="b.unlockSkill" class="bs-sub bs-skill">スキル「{{ b.unlockSkill }}」で解放</span></dd></div>
           <div>
             <dt>建設費</dt>
@@ -97,7 +97,7 @@
             </dd>
           </div>
         </dl>
-        <p v-if="b.note" class="bs-sub bs-note bs-card-note">{{ b.note }}</p>
+        <p v-if="b.note" class="bs-sub bs-note bs-card-note">{{ b.note }}<template v-if="b.noteLink"><a :href="withBase(b.noteLink.href)">{{ b.noteLink.text }}</a></template></p>
       </div>
     </div>
   </div>
@@ -126,6 +126,7 @@ interface Building {
   constructionUnit?: string
   maintenanceUnit?: string
   note?: string
+  noteLink?: { text: string; href: string }
   unlockSkill?: string
 }
 
@@ -173,6 +174,10 @@ function regionText(b: Building): string {
 // 表では地域を縦に並べて、列の幅を抑える
 function regionList(b: Building): string[] {
   return b.regions.length === REGIONS.length ? ['全地域'] : b.regions
+}
+// 範囲は「効果 半径22タイル ／ 氾濫原 半径8タイル・必要量100」のように「／」でつなぐ。長いので、「／」のところで行を分ける
+function radiusLines(b: Building): string[] {
+  return (b.radius || '—').split('／').map((s) => s.trim())
 }
 function placementText(b: Building): string {
   return b.placement.length ? b.placement.join('・') : '—'
@@ -241,7 +246,8 @@ function placementText(b: Building): string {
   margin: 4px 0 0;
   line-height: 1.5;
 }
-.bs-region {
+.bs-region,
+.bs-line {
   display: block;
 }
 /* 解放するスキルは、配置制限の下の行に出す */
