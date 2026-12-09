@@ -55,7 +55,7 @@
             <td class="bs-nowrap"><span v-for="r in regionList(b)" :key="r" class="bs-region">{{ r }}</span></td>
             <td class="bs-nowrap">{{ sizeText(b) }}</td>
             <td class="bs-nowrap">{{ b.radius || '—' }}</td>
-            <td>{{ placementText(b) }}</td>
+            <td>{{ placementText(b) }}<span v-if="b.unlockSkill" class="bs-sub bs-skill">スキル「{{ b.unlockSkill }}」で解放</span></td>
             <td class="bs-cost">
               <span v-if="b.constructionUnit" class="bs-sub">{{ b.constructionUnit }}</span>
               <BuildingCostList :costs="b.construction" />
@@ -81,7 +81,7 @@
         <dl class="bs-card-body">
           <div><dt>サイズ</dt><dd>{{ sizeText(b) }}</dd></div>
           <div><dt>範囲</dt><dd>{{ b.radius || '—' }}</dd></div>
-          <div><dt>配置制限</dt><dd>{{ placementText(b) }}</dd></div>
+          <div><dt>配置制限</dt><dd>{{ placementText(b) }}<span v-if="b.unlockSkill" class="bs-sub bs-skill">スキル「{{ b.unlockSkill }}」で解放</span></dd></div>
           <div>
             <dt>建設費</dt>
             <dd>
@@ -175,9 +175,7 @@ function regionList(b: Building): string[] {
   return b.regions.length === REGIONS.length ? ['全地域'] : b.regions
 }
 function placementText(b: Building): string {
-  if (!b.placement.length) return '—'
-  const text = b.placement.join('・')
-  return b.unlockSkill ? `${text}（スキル「${b.unlockSkill}」で解放）` : text
+  return b.placement.length ? b.placement.join('・') : '—'
 }
 </script>
 
@@ -244,6 +242,10 @@ function placementText(b: Building): string {
   line-height: 1.5;
 }
 .bs-region {
+  display: block;
+}
+/* 解放するスキルは、配置制限の下の行に出す */
+.bs-skill {
   display: block;
 }
 .bs-table-wrap th {
