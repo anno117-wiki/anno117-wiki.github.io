@@ -120,10 +120,27 @@ def generalize_workforce(entries):
     ]
 
 
+# アイギュプトの農場は、同じ作物に「農地版」と「氾濫原版」の2つの建物がある(assets.xml の Production Field ... / Production Riverbank ...)。
+# 配置制限は、農地版を「農地」、氾濫原版を「氾濫原」とする。氾濫原にしか無い建物(葦採集者など)は「氾濫原限定」のまま。
+# 氾濫原版のうち4種はスキルの研究で解放される(Unlocks の UnlockReward。2026-12-10 確認)。大麻・オーツ麦の氾濫原版は解放するスキルが無い
+FARMLAND_FARM_GUIDS = {151993, 152142, 151994, 152143, 152144, 152151}  # 大麦・亜麻・ゴマ・小麦・大麻・オーツ麦の農地版
+FLOODPLAIN_FARM_GUIDS = {155404, 155405, 155406, 155407, 155408, 155409}  # 同じ6種の氾濫原版
+FLOODPLAIN_FARM_SKILL = {
+    155404: "洪水農場",  # 大麦
+    155406: "洪水農場",  # ゴマ
+    155405: "クマトの農業",  # 亜麻
+    155407: "クマトの農業",  # 小麦
+}
+
+
 def placement(b, resolver):
     labels = []
+    if b["guid"] in FARMLAND_FARM_GUIDS:
+        labels.append("農地")
+    elif b["guid"] in FLOODPLAIN_FARM_GUIDS:
+        labels.append("氾濫原")
     # 氾濫原限定は印が無いので、内部名の「Riverbank」で判別する(ユーザー確認 2026-11-10: 川岸の建物は全て氾濫原限定)
-    if "Riverbank" in (b.get("name") or ""):
+    elif "Riverbank" in (b.get("name") or ""):
         labels.append("氾濫原限定")
     # 川・山のスロットは /Slot/SlotType(Planner の riverBuilding・mountainBuilding と全件一致。2026-12-01)
     slot = resolver.get(b["guid"])["v"].get("/Slot/SlotType")
@@ -254,6 +271,8 @@ def build_row(b, names, resolver, sizes, ranges):
         "construction": construction(b, names),
         "maintenance": generalize_workforce(costs(b.get("maintenanceCosts"), names)),
     }
+    if b["guid"] in FLOODPLAIN_FARM_SKILL:
+        row["unlockSkill"] = FLOODPLAIN_FARM_SKILL[b["guid"]]
     row.update(marble_road_fields(b["guid"], resolver))
     return row
 

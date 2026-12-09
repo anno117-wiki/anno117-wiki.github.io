@@ -5555,7 +5555,7 @@
    "height": 4,
    "radius": "",
    "placement": [
-    "氾濫原限定"
+    "氾濫原"
    ],
    "construction": [
     {
@@ -5587,7 +5587,7 @@
    "height": 3,
    "radius": "",
    "placement": [
-    "氾濫原限定"
+    "氾濫原"
    ],
    "construction": [
     {
@@ -5608,7 +5608,8 @@
      "name": "労働力",
      "amount": 4
     }
-   ]
+   ],
+   "unlockSkill": "洪水農場"
   },
   {
    "guid": "155405",
@@ -5623,7 +5624,7 @@
    "height": 4,
    "radius": "",
    "placement": [
-    "氾濫原限定"
+    "氾濫原"
    ],
    "construction": [
     {
@@ -5644,7 +5645,8 @@
      "name": "労働力",
      "amount": 3
     }
-   ]
+   ],
+   "unlockSkill": "クマトの農業"
   },
   {
    "guid": "155404",
@@ -5659,7 +5661,7 @@
    "height": 3,
    "radius": "",
    "placement": [
-    "氾濫原限定"
+    "氾濫原"
    ],
    "construction": [
     {
@@ -5680,7 +5682,8 @@
      "name": "労働力",
      "amount": 3
     }
-   ]
+   ],
+   "unlockSkill": "洪水農場"
   },
   {
    "guid": "155408",
@@ -5695,7 +5698,7 @@
    "height": 3,
    "radius": "",
    "placement": [
-    "氾濫原限定"
+    "氾濫原"
    ],
    "construction": [
     {
@@ -5727,7 +5730,7 @@
    "height": 3,
    "radius": "",
    "placement": [
-    "氾濫原限定"
+    "氾濫原"
    ],
    "construction": [
     {
@@ -5744,7 +5747,8 @@
      "name": "労働力",
      "amount": 4
     }
-   ]
+   ],
+   "unlockSkill": "クマトの農業"
   },
   {
    "guid": "154720",
@@ -10448,7 +10452,9 @@
    "width": 4,
    "height": 4,
    "radius": "",
-   "placement": [],
+   "placement": [
+    "農地"
+   ],
    "construction": [
     {
      "name": "泥レンガ",
@@ -10508,7 +10514,9 @@
    "width": 3,
    "height": 3,
    "radius": "",
-   "placement": [],
+   "placement": [
+    "農地"
+   ],
    "construction": [
     {
      "name": "泥レンガ",
@@ -10542,7 +10550,9 @@
    "width": 5,
    "height": 4,
    "radius": "",
-   "placement": [],
+   "placement": [
+    "農地"
+   ],
    "construction": [
     {
      "name": "泥レンガ",
@@ -10615,7 +10625,9 @@
    "width": 3,
    "height": 3,
    "radius": "",
-   "placement": [],
+   "placement": [
+    "農地"
+   ],
    "construction": [
     {
      "name": "泥レンガ",
@@ -10683,7 +10695,9 @@
    "width": 4,
    "height": 3,
    "radius": "",
-   "placement": [],
+   "placement": [
+    "農地"
+   ],
    "construction": [
     {
      "name": "泥レンガ",
@@ -10744,7 +10758,9 @@
    "width": 4,
    "height": 3,
    "radius": "",
-   "placement": [],
+   "placement": [
+    "農地"
+   ],
    "construction": [
     {
      "name": "泥レンガ",
