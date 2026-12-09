@@ -43,7 +43,7 @@
         </thead>
         <tbody>
           <tr v-for="b in filtered" :key="b.guid">
-            <td>
+            <td class="bs-name-cell">
               <div class="bs-name">
                 <img v-if="b.icon" :src="iconSrc(b)" alt="" width="28" height="28" loading="lazy" class="bs-icon" />
                 <div>
@@ -217,8 +217,13 @@ function placementText(b: Building): string {
   align-items: center;
   gap: 8px;
 }
+/* 名前の列は、アイコン・余白・全角9文字分を下限にする。列が足りないときも、名前が隣の列へはみ出さず折り返す */
+.bs-name-cell {
+  min-width: 14em;
+}
 .bs-name > div {
-  min-width: 9em;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .bs-icon {
   flex: none;
