@@ -82,7 +82,7 @@ Anno 117（PS5/Steam）の日本語攻略Wiki（表示名「Anno 117攻略Wiki�
 - 建物効果: FunctionalEffectsのみ集計・AttributeProviderは二重計上になるため除外
 - VitePressで日本語文字の直後の `**太字**` 記法は機能しない → `<strong>` タグを使う
 - VitePress SPA遷移後のアンカースクロール: `useRoute()` に `hash` は無い（`useData()` の `hash` を使う）。かつVitePress自身の遷移時スクロール処理と競合するため `setTimeout(100ms)` 程度遅延させて後勝ちにする必要がある（`nextTick` だけでは早すぎて負ける）
-- `packages/shared/public/icons` にアイコンを足したら、`apps/wiki/docs/public/icons/goods/` にも同じファイルを置いて `git add -f` する（Windows ではシンボリックリンクだが Git では別フォルダ。忘れると Windows 以外のビルドで消える）
+- `packages/shared/public/icons` にアイコンを足したら、`bun run build:site`（単体なら `bun run sync:icons`）が wiki 側 `apps/wiki/docs/public/icons/goods/` へ自動でそろえる（`scripts/sync-shared-icons.ts`。Windows ではシンボリックリンクなので何もしない）。手でコピーや `git add -f` は要らない。2026-12-10 まではこれを手で行っていて、忘れると Windows 以外のビルドでアイコンが消えていた
 
 ## 参考リンク
 - anno-calculator公式: GitHub: agentquackyt/Anno117Calculator
