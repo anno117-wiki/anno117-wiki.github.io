@@ -257,6 +257,16 @@ function placementText(b: Building): string {
 .bs-table-wrap th {
   white-space: nowrap;
 }
+/* 列の左右の余白を詰めて、PCの幅（約980px）に収める。右端の列は、見切れないよう右に余白を広げる */
+.bs-table-wrap th,
+.bs-table-wrap td {
+  padding-left: 12px;
+  padding-right: 12px;
+}
+.bs-table-wrap th:last-child,
+.bs-table-wrap td:last-child {
+  padding-right: 24px;
+}
 /* 費用の欄は、資材が多い建物でも列が広がりすぎないよう、幅を抑えて折り返す */
 .bs-cost {
   min-width: 9em;
