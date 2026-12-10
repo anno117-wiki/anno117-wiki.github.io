@@ -276,7 +276,8 @@ def main() -> None:
             if key in it:
                 it[key] = [('範囲効果: ' + e[len('すべての施設: '):]) if e.startswith('すべての施設: ') else e for e in it[key]]
         if str(it['guid']) in VILLA_ITEMS:
-            it['targets'] = '総督のヴィラ'
+            if str(it['guid']) != '181026':  # キャットゥルスは3.0.2で対象が穀物庫に直った。数値の扱いは据え置き
+                it['targets'] = '総督のヴィラ'
             for key in ('effects', 'boostEffects'):
                 if key in it:
                     it[key] = [re.sub(r'^(ネズミの危険性を抑える。): -?\d+%$', r'\1' + NO_NUMBER_NOTE, e) for e in it[key]]
