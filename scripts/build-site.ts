@@ -3,6 +3,7 @@ import { execSync } from 'child_process';
 import { rmSync, mkdirSync, cpSync, writeFileSync, existsSync, statSync } from 'fs';
 import { resolve, pathToFileURL } from 'path';
 import { checkSite, reportSiteCheck } from './check-site';
+import { syncSharedIcons, reportSync } from './sync-shared-icons';
 
 const root = resolve(import.meta.dir, '..');
 const docsDir = resolve(root, 'docs');
@@ -51,6 +52,14 @@ function checkDataFreshness(): void {
       console.warn(`  [WARN] ${label}: 一次ソースが生成物より新しいです。再生成スクリプトの実行を検討してください。`);
     }
   }
+}
+
+// Step 0b: shared のアイコンを wiki 側の goods フォルダにそろえる（Windows 以外で、足したアイコンが docs/ から消えるのを防ぐ。警告のみ、ビルドは止めない）
+console.log('[0/5] Syncing shared icons to wiki goods folder...');
+try {
+  reportSync(syncSharedIcons(root));
+} catch (error) {
+  console.warn(`  [WARN] アイコンの同期に失敗しました。docs/ からアイコンが消えていないか、最後の検査で確かめてください: ${String(error)}`);
 }
 
 // Step 1: docs/ をクリーン
