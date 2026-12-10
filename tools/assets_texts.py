@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-steam'
+DATA_DIR = ROOT / '_local' / 'anno-official-data' / 'v3.0.2-steam'
 ZERO_WIDTH_SPACE = '​'
 
 
