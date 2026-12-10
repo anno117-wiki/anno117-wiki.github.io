@@ -11971,7 +11971,8 @@
       "多数の交易商・祭りからランダム入手（低確率）"
     ],
     "sourceCaution": false,
-    "allocation": "住居"
+    "allocation": "住居",
+    "caution": "3.0.2で変わった値です。実機では未確認です"
   },
   {
     "guid": "159509",
