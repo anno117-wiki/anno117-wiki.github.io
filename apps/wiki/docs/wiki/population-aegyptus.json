@@ -339,7 +339,8 @@
       "書記道具一式",
       "オリーブオイル",
       "象牙の小箱",
-      "肘掛け椅子"
+      "肘掛け椅子",
+      "ラトルンクリ一式"
      ]
     },
     {
@@ -384,7 +385,8 @@
      "category": "家庭",
      "names": [
       "象牙の小箱",
-      "肘掛け椅子"
+      "肘掛け椅子",
+      "ラトルンクリ一式"
      ]
     },
     {
@@ -905,6 +907,23 @@
      "tier": "scribe",
      "region": "Egyptian"
     },
+    {
+     "tier": "gymnasiarch",
+     "region": "Egyptian"
+    }
+   ]
+  },
+  {
+   "productGuid": "145221",
+   "productNameEn": "Latrunculi Sets",
+   "productNameJa": "ラトルンクリ一式",
+   "demands": [
+    {
+     "region": "Egyptian",
+     "category": "Household"
+    }
+   ],
+   "tiers": [
     {
      "tier": "gymnasiarch",
      "region": "Egyptian"
