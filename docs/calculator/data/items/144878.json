@@ -1,0 +1,24 @@
+{
+  "displayName": "黄金のウミガラス-アウルス・アウリウス・アウレウス",
+  "guid": "144878",
+  "description": "「あなたはデナリウスのために何ができるか、ではなく、デナリウスはあなたのために何ができるか、と問うべし！ それこそが勝者の考え方だ！」",
+  "iconFilename": "144878.png",
+  "rarity": "Legendary",
+  "niche": "Agriculture",
+  "targets": [
+    {
+      "producedGoods": [
+        {
+          "name": "Gold Ore"
+        }
+      ]
+    }
+  ],
+  "buffs": [
+    {
+      "FactoryUpgrade": {
+        "ProductivityUpgrade": 25.0
+      }
+    }
+  ]
+}
