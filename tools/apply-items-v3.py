@@ -279,6 +279,11 @@ def main() -> None:
             for key in keys:
                 if key in it:
                     it[key] = [e.replace(old, new) for e in it[key]]
+        # 公式の日本語「新しい需要が解除された！」は英文 "New needs unlocked!" の訳で不自然（解放が自然）。効果は住居への追加の需要
+        # （AdditionalNeedsDemand）なので、意味が分かる文に直す（ユーザー指示 2026-12-11。ヒロイックの専門家6名）
+        for key in ('effects', 'boostEffects'):
+            if key in it:
+                it[key] = [e.replace('新しい需要が解除された！: ', '住居に新しい需要が加わる: ') for e in it[key]]
         # 範囲効果の表記: ゲームの画面は「収入 範囲効果 +2」。カタログの「すべての施設: 」を「範囲効果: 」にそろえる（ユーザー指示 2026-11-16）
         for key in ('effects', 'boostEffects'):
             if key in it:
