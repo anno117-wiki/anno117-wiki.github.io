@@ -129,6 +129,13 @@ TARGET_FIX = {
     '44086': [('塩田', '塩田、サンガ牛牧場、木こり')],
     '44142': [('養豚場', '養豚場、雁狩り小屋')],
     '44082': [('オーロックス牧場', 'オーロックス牧場、サンガ牛牧場')],
+    # 対象の建物が少ない生産チェーンは、建物名を全部書いてリンクできるようにする（ユーザー指示 2026-12-14）
+    '179649': [('ハスの茶の生産チェーン', '青スイレン農園、養蜂場、煎じ茶工房')],
+    '184812': [('日干しレンガの生産チェーン', '泥レンガ集積場、葦採集者、泥干し工房')],
+    '184821': [('ラクダの生産チェーン', 'ラクダ牧場')],
+    '181017': [('象牙の小箱の生産チェーン', '大型獣の狩猟小屋、金鉱、金選鉱、金細工工房、錠前師')],
+    # 「生産施設」はほぼ全ての生産施設を指すので、意味が分かる名前にする（ユーザー指示 2026-12-14）
+    '80221': [('生産施設', 'すべての生産施設')],
     # 3.0.2: 金鉱石の専門家の対象が金鉱1種から、金選鉱・金鉱の総称（資産プール68109）に広がった
     '144876': [('金鉱', '金鉱山と砂金採り')],
     '144878': [('金鉱', '金鉱山と砂金採り')],
@@ -226,12 +233,6 @@ def main() -> None:
                 sys.exit(f"{it['nameJa']}: 直す文が見つからない: {old} / {it['effects']}")
             it['effects'] = [new if e == old else e for e in it['effects']]
     for it in items:
-        for old, new in TARGET_FIX.get(str(it['guid']), []):
-            if new not in it['targets']:
-                if old not in it['targets']:
-                    sys.exit(f"{it['nameJa']}: 直す対象が見つからない: {old} / {it['targets']}")
-                it['targets'] = it['targets'].replace(old, new)
-    for it in items:
         if str(it['guid']) in BOOST_FIX:
             it['boostEffects'] = BOOST_FIX[str(it['guid'])]
     before = len(items)
@@ -270,6 +271,14 @@ def main() -> None:
         else:
             items[index] = entry
         added.append(entry['nameJa'])
+
+    # 対象の直しは、3.0の項目を作り直した後に当てる
+    for it in items:
+        for old, new in TARGET_FIX.get(str(it['guid']), []):
+            if new not in it['targets']:
+                if old not in it['targets']:
+                    sys.exit(f"{it['nameJa']}: 直す対象が見つからない: {old} / {it['targets']}")
+                it['targets'] = it['targets'].replace(old, new)
 
     # 4. 符号を直す(すでに直っていれば何もしない)
     for it in items:
