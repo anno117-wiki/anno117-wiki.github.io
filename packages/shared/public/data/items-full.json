@@ -2821,7 +2821,7 @@
     "boostHint": "",
     "boostEffects": [],
     "boostCondition": "",
-    "targets": "武器鍛冶師",
+    "targets": "武器工房",
     "source": [
       "多数の交易商・祭りからランダム入手（低確率）"
     ],
@@ -5219,7 +5219,7 @@
     "boostHint": "",
     "boostEffects": [],
     "boostCondition": "",
-    "targets": "防具、鉄鉱山、溶鉱炉、防具工房、木こり、養豚場、サンガ牛牧場、なめし革工房、塩田",
+    "targets": "鉄鉱山、溶鉱炉、防具工房、木こり、養豚場、サンガ牛牧場、なめし革工房、塩田",
     "source": [
       "多数の交易商・祭りからランダム入手（低確率）"
     ],

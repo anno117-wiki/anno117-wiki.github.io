@@ -54,6 +54,8 @@ interface TargetLink {
 }
 
 function resolveTargetLink(name: string): TargetLink {
+  // 「ラティウムの羊牧場」のように地域を付けた表記は、表示はそのままで、建物名でリンク先を探す
+  const building = name.replace(/^(ラティウム|アルビオン|アイギュプト)の/, '')
   if (POOL_NAMES.has(name)) {
     return { name, href: `#pool-${name}` }
   } else if (name.endsWith('の生産チェーン')) {
@@ -63,10 +65,10 @@ function resolveTargetLink(name: string): TargetLink {
     const tier = name.slice(0, -'の住居'.length)
     const anchor = RESIDENCE_TIER_ANCHOR[tier]
     if (anchor) return { name, href: `/wiki/population.html#${encodeURIComponent(anchor.normalize('NFD'))}` }
-  } else if (BUILDING_ID_BY_NAME_JA[name]) {
-    return { name, href: `/wiki/buildings.html#${BUILDING_ID_BY_NAME_JA[name]}` }
-  } else if (SPEC_BUILDING_NAMES.has(name)) {
-    return { name, href: `/wiki/building-specs.html#name=${encodeURIComponent(name)}` }
+  } else if (BUILDING_ID_BY_NAME_JA[building]) {
+    return { name, href: `/wiki/buildings.html#${BUILDING_ID_BY_NAME_JA[building]}` }
+  } else if (SPEC_BUILDING_NAMES.has(building)) {
+    return { name, href: `/wiki/building-specs.html#name=${encodeURIComponent(building)}` }
   }
   return { name, href: null }
 }
