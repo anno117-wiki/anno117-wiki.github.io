@@ -2,6 +2,7 @@ import itemsFull from '../../../../packages/shared/public/data/items-full.json'
 import productionListJson from '../../../../packages/shared/public/productions/list.json'
 import jaJson from '../../../../packages/shared/public/i18n/locales/ja.json'
 import buildingsEffectsJson from './buildings-effects.json'
+import buildingSpecsJson from './building-specs-list.json'
 // アイテムごとの使える地域。tools/build-item-regions.py で生成（効果の対象の建物がある地域）
 import itemRegionsJson from './item-regions.json'
 // アイテムの効果が掛かる建物の名前（総称・生産チェーンを建物に展開したもの）。tools/build-item-targets.py で生成
@@ -26,6 +27,12 @@ for (const b of (buildingsEffectsJson as { buildings: any[] }).buildings) {
   }
 }
 
+// 「建物効果」に無い建物は、「建物データ」のページを建物名で絞り込んで開く
+const SPEC_BUILDING_NAMES = new Set((buildingSpecsJson as { buildings: { name: string }[] }).buildings.map((b) => b.name))
+
+// ページ下部の「対象の総称と内訳」に行がある総称
+const POOL_NAMES = new Set((itemTargetPoolsJson as { name: string }[]).map((p) => p.name))
+
 // 表示名(NFC) -> population.md実際の見出しテキスト（括弧付き見出しは括弧まで含める。
 // VitePressの見出しslug化がハイフン変換するため、hrefでは`.normalize('NFD')`もかけて
 // ビルド後html内のid属性（濁点等がNFD分解された形）と一致させる）
@@ -47,7 +54,9 @@ interface TargetLink {
 }
 
 function resolveTargetLink(name: string): TargetLink {
-  if (name.endsWith('の生産チェーン')) {
+  if (POOL_NAMES.has(name)) {
+    return { name, href: `#pool-${name}` }
+  } else if (name.endsWith('の生産チェーン')) {
     const goodId = GOOD_ID_BY_NAME_JA[name.slice(0, -'の生産チェーン'.length)]
     if (goodId) return { name, href: `/wiki/production-chains.html#${goodId}` }
   } else if (name.endsWith('の住居')) {
@@ -56,6 +65,8 @@ function resolveTargetLink(name: string): TargetLink {
     if (anchor) return { name, href: `/wiki/population.html#${encodeURIComponent(anchor.normalize('NFD'))}` }
   } else if (BUILDING_ID_BY_NAME_JA[name]) {
     return { name, href: `/wiki/buildings.html#${BUILDING_ID_BY_NAME_JA[name]}` }
+  } else if (SPEC_BUILDING_NAMES.has(name)) {
+    return { name, href: `/wiki/building-specs.html#name=${encodeURIComponent(name)}` }
   }
   return { name, href: null }
 }

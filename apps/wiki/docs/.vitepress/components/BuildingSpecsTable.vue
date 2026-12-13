@@ -104,7 +104,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { withBase } from 'vitepress'
 import specs from '../../wiki/building-specs-list.json'
 import BuildingCostList from './BuildingCostList.vue'
@@ -149,6 +149,17 @@ const filtered = computed(() => {
     (!selCategory.value || b.category === selCategory.value) &&
     (!selPlacement.value || b.placement.includes(selPlacement.value)),
   )
+})
+
+// 他のページから「#name=建物名」で開いたときは、その建物で絞り込んで表示する（アイテム一覧の「対象」のリンク）
+onMounted(() => {
+  const match = window.location.hash.match(/^#name=(.+)$/)
+  if (!match) return
+  try {
+    selName.value = decodeURIComponent(match[1])
+  } catch {
+    // 壊れたURLは無視して、全件を表示する
+  }
 })
 
 /** 建物名の検索欄以外で、条件を指定している欄の数（スマホの［絞り込み］に出す） */

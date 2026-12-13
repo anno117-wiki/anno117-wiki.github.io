@@ -470,7 +470,7 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
 <table>
 <thead><tr><th>総称</th><th>含まれる建物</th></tr></thead>
 <tbody>
-<tr v-for="pool in data.pools" :key="pool.name">
+<tr v-for="pool in data.pools" :key="pool.name" :id="'pool-' + pool.name">
 <td style="white-space:nowrap;">{{ pool.name }}</td>
 <td>
 <details v-if="pool.buildings.length > POOL_COLLAPSE_COUNT"><summary>{{ pool.buildings.length }}件の建物（開く）</summary>{{ pool.buildings.join('・') }}</details>
