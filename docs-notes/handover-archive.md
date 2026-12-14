@@ -1514,3 +1514,9 @@ Planner v1.6.0 はゲームデータの変更なし。氾濫原の農場6件を�
 - **アイコンの置き忘れ（2回目）**: ビルドの検査（Git 登録済み画像の減少）が止まった。原因は `packages/shared/public/icons/items/144878.png`（`78367ca9`、3.0.2 の金鉱石の専門家「黄金のウミガラス」）が wiki 側 `apps/wiki/docs/public/icons/goods/items/` に無かったこと（11-25 は61件）。コピーして `git add -f`（`822016bd`）。この環境では `gh` は `gh api`（REST）でだけ使える（GitHub の MCP ツールと `gh pr` などは使えない）。デプロイの確認は `gh api repos/anno117-wiki/anno117-wiki.github.io/actions/runs?per_page=3` で行った
 - **提案（未回答）**: `build:site` の前に shared のアイコンを wiki 側へ自動でコピーする手順を足す（Windows で足すたびに両方へ置くのは忘れやすい）
 - **（BM節の追記）アイコンのコピーの自動化（`958295fa`）**: ユーザー指示。`scripts/sync-shared-icons.ts`（`syncDirectory`・`syncSharedIcons`・`reportSync`。単体は `bun run sync:icons`）を `scripts/build-site.ts` の `[0/5]`（一次データの古さの確認の次、`docs/` を消す前）で呼ぶ。`packages/shared/public/icons` → `apps/wiki/docs/public/icons/goods/` を、無ければ足し・違えば上書き・wiki 側にだけあるものは消さない。`realpathSync` が同じなら（Windows のシンボリックリンク）何もしない。失敗は警告だけで続行。足したファイルは `.gitignore` の対象でコミット不要（すでに追跡済みのファイルが上書きで変わると `git status` に出る）。テスト: 一時フォルダで8項目（足す・上書き・消さない・2回目は変更なし・dest なし・シンボリックリンク・元なしでエラー）、実リポジトリで wiki 側のアイコンを消して `build:site` → 自動で戻り検査 OK。テスト中に私が作った余計な1バイトのファイル（`items/144877.png`）が `docs/` に混ざったが、コミット前に消した。CLAUDE.md の教訓の行を「手でコピー・`git add -f` は不要」に書き換えた。**未確認: Windows の開発PCで動かすこと**（`[0/5]` が「同じ実体（シンボリックリンク）。同期は不要」と出るはず）
+
+## BN. 2026-12-14 アイテムの対象の直しとリンク、軍団 I、ラクダ騎兵の特性名（Windows の単独セッション。全てpush済み・デプロイ success）
+- Search Console の書き出し（有効ページ38件）とサイトマップを比べ、登録漏れは無し（`goods.html` は noindex の移動案内）
+- Taludas の更新（Item Inspector v3.0.2.1 ほか）を確認し、層重ねの鎧職人の対象の木こりの抜けを見つけた。全540件を assets と照合して、ほかの抜けも直した（サンガ牛牧場・雁狩り小屋など）。「すべての施設」は住居名に、「生産施設」は「すべての生産施設」に、4件の生産チェーンは建物名にした。対象欄のリンクを増やした。更新履歴に1件
+- 3.0.2 でアイギュプトの軍団 I（ペンテコンター）がオール・弓兵から弓兵・バリスタに変わったことを実機で確認し、船データ・パッチ情報・更新履歴に反映（公式パッチノートに記載なし）
+- 軍事ガイドのラクダ騎兵部隊の特性名を「威圧的な大きさ」から「士気を刺激するオーラ」にした
