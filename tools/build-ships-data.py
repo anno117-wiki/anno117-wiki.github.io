@@ -354,7 +354,9 @@ MEASURED_SEA = {
         "民間 I": {"money": 24, "slots": 2, "min": 6, "sail": [64, 90], "river": [38, 48], "cost": {1010017: 1000, 2174: 13, 2171: 5, 2172: 5}},
         "民間 II": {"money": 67, "slots": 4, "min": 9, "sail": [58, 81], "river": [34, 43], "cost": {1010017: 2250, 2174: 18, 2171: 8, 2172: 8}},
         "民間 III": {"money": 128, "slots": 6, "min": 11, "sail": [51, 72], "river": [30, 38], "cost": {1010017: 4250, 2174: 25, 2171: 10, 2172: 10}},
-        "軍団 I": {"money": 42, "slots": 1, "min": 7, "sail": [64, 90], "river": [38, 48], "cost": {1010017: 1500, 2174: 18, 2171: 5, 2172: 5, 2173: 2}},
+        # 3.0.2で装備がオール・弓兵から弓兵・バリスタに変わった（2026-12-14 に実機で確認）。
+        # この画面は割引の効果が無く、維持費も基本の値（難易度の倍率なし）だったので、plain を付けて計算値とそのまま比べる
+        "軍団 I": {"money": 55, "plain": True, "slots": 1, "min": 7, "sail": [45, 90], "river": [19, 48], "cost": {1010017: 4000, 2174: 30, 2171: 15, 2172: 10, 2173: 11}},
         "軍団 II": {"money": 109, "slots": 2, "min": 11, "sail": [58, 81], "river": [34, 43], "cost": {1010017: 3350, 2174: 28, 2171: 10, 2172: 8, 2173: 4}},
         "軍団 III": {"money": 195, "slots": 3, "min": 14, "sail": [51, 72], "river": [30, 38], "cost": {1010017: 6000, 2174: 38, 2171: 13, 2172: 10, 2173: 7}},
     },
@@ -418,7 +420,7 @@ for region, yard, mod_ids, mkey in REGIONS_SEA:
         sail = river = None
         river_measured = False
         if meas:
-            expect_cost = {p: clean(a) for p, a in cost} if mkey in ("lat", "alb") else {p: half_up(a * 0.5) for p, a in cost}
+            expect_cost = {p: clean(a) for p, a in cost} if mkey in ("lat", "alb") or meas.get("plain") else {p: half_up(a * 0.5) for p, a in cost}
             if meas["slots"] != slots or meas["min"] != minutes(minutes_total) or expect_cost != meas["cost"]:
                 sys.exit(f"実機と合いません: {region} {label} 計算 {slots} {minutes(minutes_total)} {expect_cost} 実機 {meas}")
             sail, river = meas["sail"], meas.get("river")
@@ -434,7 +436,7 @@ for region, yard, mod_ids, mkey in REGIONS_SEA:
         # 実機（ハード相当の122%）の値は、切り捨て(基本値 x 1.22)と一致する。労働力は難易度の影響を受けない
         if meas and "money" in meas:
             base_money = next(u["amount"] for u in upkeep if u["name"] == "デナリウス")
-            if int(base_money * 1.22) != meas["money"]:
+            if int(base_money * (1 if meas.get("plain") else 1.22)) != meas["money"]:
                 sys.exit(f"維持費が合いません: {region} {label} 基本 {base_money} x1.22 実機 {meas['money']}")
         configs.append({
             "region": region,

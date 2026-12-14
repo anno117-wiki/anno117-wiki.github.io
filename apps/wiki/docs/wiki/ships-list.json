@@ -1133,21 +1133,21 @@
       "health": 500,
       "slots": 1,
       "sail": [
-        64,
+        45,
         90
       ],
       "river": [
-        38,
+        19,
         48
       ],
       "riverMeasured": true,
       "modules": [
         {
-          "name": "オール",
+          "name": "船上弓兵",
           "count": 1
         },
         {
-          "name": "船上弓兵",
+          "name": "船上バリスタ",
           "count": 1
         }
       ],
@@ -1155,15 +1155,15 @@
       "cost": [
         {
           "name": "デナリウス",
-          "amount": 3000
+          "amount": 4000
         },
         {
           "name": "木板",
-          "amount": 35
+          "amount": 30
         },
         {
           "name": "縄",
-          "amount": 10
+          "amount": 15
         },
         {
           "name": "帆布",
@@ -1171,17 +1171,21 @@
         },
         {
           "name": "武器",
-          "amount": 3
+          "amount": 11
         }
       ],
       "upkeep": [
         {
           "name": "デナリウス",
-          "amount": 35
+          "amount": 55
         },
         {
           "name": "麦打ち人の労働力",
-          "amount": 31
+          "amount": 23
+        },
+        {
+          "name": "書記の労働力",
+          "amount": 8
         }
       ]
     },
