@@ -1,6 +1,6 @@
 ---
-title: Anno 117 Year 2「権力への道（Ascent to Power）」のDLC予定（Shadow Cities）
-description: Anno 117の2年目「権力への道（Ascent to Power）」の予定。第1弾の拡張「Shadow Cities」はインスラと下水道システムを追加します。2027年2月16日のAnno Dayで続報。
+title: Anno 117 Year 2「権力への道（Ascent to Power）」のDLC予定（影の街）
+description: Anno 117の2年目「権力への道（Ascent to Power）」の予定。第1弾の拡張「影の街（Shadow Cities）」はインスラと下水道システムを追加します。2027年2月16日のAnno Dayで続報。
 ---
 
 # Year 2「権力への道（Ascent to Power）」の予定
@@ -10,7 +10,7 @@ description: Anno 117の2年目「権力への道（Ascent to Power）」の予�
 ## 発表されていること
 
 - 2年目の名称は「権力への道（Ascent to Power）」です。ゲームプレイを広げる拡張が3本配信されます。
-- 第1弾は「Shadow Cities」です。街の中でも格の低い地区に焦点を当てた内容で、インスラ（古代ローマの集合住宅）と下水道システムを建てられるようになります。
+- 第1弾は「影の街（Shadow Cities）」です。街の中でも格の低い地区に焦点を当てた内容で、インスラ（古代ローマの集合住宅）と下水道システムを建てられるようになります。
 - 拡張の配信に合わせて、アップデートも配信されます。Modの管理機能とModブラウザも加わる予定です。
 
 ## まだ発表されていないこと
