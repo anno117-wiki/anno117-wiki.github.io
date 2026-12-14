@@ -29,7 +29,7 @@ description: Anno 117（アノ117）の攻略ガイド。序盤の進め方、�
 
 ### Year 2
 
-- [Year 2「Ascent to Power」の予定](/guide/dlc-year2) — 第1弾「Shadow Cities」（インスラと下水道）。配信日は未発表
+- [Year 2「権力への道（Ascent to Power）」の予定](/guide/dlc-year2) — 第1弾「Shadow Cities」（インスラと下水道）。配信日は未発表
 
 ## アップデート情報
 
