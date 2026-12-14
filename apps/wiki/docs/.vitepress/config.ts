@@ -118,6 +118,7 @@ const BREADCRUMB_PARENT: Record<string, { path: string; name: string }> = {
   'guide/dlc01-ashes-of-prophecy.md': { path: '/guide/strategy', name: '攻略ガイド' },
   'guide/dlc02-hippodrome.md': { path: '/guide/strategy', name: '攻略ガイド' },
   'guide/dlc03-dawn-of-delta.md': { path: '/guide/strategy', name: '攻略ガイド' },
+  'guide/dlc-year2.md': { path: '/guide/strategy', name: '攻略ガイド' },
   'guide/calculator-guide.md': { path: '/guide/getting-started', name: 'このサイトについて' },
 }
 
@@ -255,6 +256,7 @@ export default defineConfig({
               { text: 'DLC01・灰の予言', link: '/guide/dlc01-ashes-of-prophecy' },
               { text: 'DLC02・競馬場', link: '/guide/dlc02-hippodrome' },
               { text: 'DLC03・デルタの夜明け', link: '/guide/dlc03-dawn-of-delta' },
+              { text: 'Year 2の予定', link: '/guide/dlc-year2' },
             ],
           },
           {
@@ -344,6 +346,7 @@ export default defineConfig({
                 { text: 'DLC01・灰の予言', link: '/guide/dlc01-ashes-of-prophecy' },
                 { text: 'DLC02・競馬場', link: '/guide/dlc02-hippodrome' },
                 { text: 'DLC03・デルタの夜明け', link: '/guide/dlc03-dawn-of-delta' },
+                { text: 'Year 2の予定', link: '/guide/dlc-year2' },
               ],
             },
             { text: 'アップデート・パッチ情報', link: '/guide/patch-notes' },
