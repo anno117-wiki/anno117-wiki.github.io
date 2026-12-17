@@ -66,10 +66,19 @@ export default defineConfig({
   ],
 
   // 開発サーバー設定
-  webServer: {
-    command: 'bun run dev',
-    url: 'http://localhost:5200',
-    reuseExistingServer: !process.env.CI,
-    timeout: 180000,  // Vite起動待機時間を延長
-  },
+  webServer: [
+    {
+      command: 'bun run dev',
+      url: 'http://localhost:5200',
+      reuseExistingServer: !process.env.CI,
+      timeout: 180000,  // Vite起動待機時間を延長
+    },
+    // wiki の一覧のテスト（tests/e2e/wiki-list-scroll.spec.ts）用
+    {
+      command: 'bun run dev:wiki',
+      url: 'http://localhost:5201/wiki/items.html',
+      reuseExistingServer: !process.env.CI,
+      timeout: 180000,
+    },
+  ],
 });
