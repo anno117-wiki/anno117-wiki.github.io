@@ -35,7 +35,7 @@ const TIER_CSS: Record<string, string> = {
 
 # 商品需要逆引き
 
-住民が必要とする商品を需要カテゴリ別に分類した一覧です。公式ゲームデータから抽出しています（{{ data.items.length }}件）。
+住民が必要とする商品を、需要のカテゴリ別に分けた一覧です。公式のゲームデータから取り出しています（{{ data.items.length }}件）。
 
 <div class="cat-tabs">
   <button
