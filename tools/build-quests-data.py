@@ -15,6 +15,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from quest_conditions import game_condition, variable_condition  # noqa: E402  内部の変数を比べる条件を読める文にする
+from assets_quest_effects import QuestEffectText  # noqa: E402  効果の中身（assets.xml 3.0.2）を1行の文にする
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -183,6 +184,31 @@ def cond_text(cid):
     return "・".join(parts) + ("ほか" if hidden else "")
 
 
+_effect_text = None
+
+
+def effect_detail(guid):
+    """クエスト報酬の効果の中身（例: 「パトリキの住居: 幸福度 +2（4時間）」）。文にできない効果は None"""
+    global _effect_text
+    if guid is None:
+        return None
+    if _effect_text is None:
+        _effect_text = QuestEffectText()
+    return _effect_text.text(guid)
+
+
+def with_effect_detail(r, kind, asset):
+    """効果の札に、中身を "d" として足す。名前の無い効果の札は、末尾の「: 」を付けない"""
+    if kind != "effect":
+        return r
+    if r["t"] == f"{KIND_LABEL['effect']}: ":
+        r["t"] = KIND_LABEL["effect"]
+    detail = effect_detail(asset)
+    if detail:
+        r["d"] = detail
+    return r
+
+
 KIND_LABEL = {"goods": "品物", "item": "アイテム", "effect": "効果", "reputation": "評判", "power": "影響",
               "racer": "御者", "unlock": "解放", "storyline": "次のクエスト", "incident": "出来事",
               "lock": "封鎖", "message_reward": "報酬", "xp": "経験値"}
@@ -212,7 +238,7 @@ def reward(r):
         if q("select 1 from product where guid=?", asset):
             return {"t": f"品物: {nm}{amt}", "k": "goods"}
         return {"t": f"品物: {nm}{amt}" if nm else "クエストの品", "k": "questitem"}
-    return {"t": f"{KIND_LABEL.get(kind, kind)}: {nm}{amt}", "k": kind}
+    return with_effect_detail({"t": f"{KIND_LABEL.get(kind, kind)}: {nm}{amt}", "k": kind}, kind, asset)
 
 
 def dedupe(rewards):
@@ -657,7 +683,7 @@ def planner_reward(kind, asset, amount):
         if not nm:
             return None
         amt = f" {num(amount)}" if amount is not None else ""
-        r = {"t": f"{KIND_LABEL.get(kind, kind)}: {nm}{amt}", "k": "goods" if kind in ("item", "goods") else kind}
+        r = with_effect_detail({"t": f"{KIND_LABEL.get(kind, kind)}: {nm}{amt}", "k": "goods" if kind in ("item", "goods") else kind}, kind, asset)
     return r
 
 
