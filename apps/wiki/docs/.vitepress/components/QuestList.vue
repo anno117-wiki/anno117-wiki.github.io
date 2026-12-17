@@ -1,10 +1,11 @@
 <script setup lang="ts">
 // クエスト一覧（wiki/quests）。データは tools/build-quests-data.py が作る quests-list.json。
 // 選択肢はネタバレのため、クエストを開いたときだけ描く（開くまでは DOM に出さない）。
-import { computed, nextTick, reactive, ref } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { withBase } from 'vitepress'
 import data from '../../wiki/quests-list.json'
 import FilterBar from './FilterBar.vue'
+import { keepListInView } from './keepListInView'
 
 interface Reward { t: string; k: string; rarity?: string | null; link?: boolean }
 interface Alt { cond: string; yes: string[]; no: string[] }
@@ -70,6 +71,8 @@ const filtered = computed(() => {
 
 /** 名前の検索欄以外で、条件を指定している欄の数（スマホの［絞り込み］に出す） */
 const activeFilterCount = computed(() => [selDlc.value, selRegion.value, onlyItems.value].filter(Boolean).length)
+// 一覧を下までスクロールして絞り込んでも、結果が画面の外に出ないようにする
+watch([selName, selDlc, selRegion, onlyItems], () => nextTick(() => keepListInView('.ql-filters', '.ql-quest')))
 
 function resetFilters() {
   selName.value = ''

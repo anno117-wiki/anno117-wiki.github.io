@@ -1,8 +1,9 @@
 <script setup lang="ts">
 // 称賛（ゲーム内の実績）の一覧（wiki/praise）。データは tools/build-praise-data.py が作る praise-list.json。
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import data from '../../wiki/praise-list.json'
 import FilterBar from './FilterBar.vue'
+import { keepListInView } from './keepListInView'
 
 interface Item { title: string; desc: string; grade: '銅' | '銀' | '金'; note?: string }
 interface PraiseSet { name: string; region: string; rewards: string[]; items: Item[] }
@@ -39,6 +40,8 @@ const isFiltered = computed(() => query.value.trim() !== '' || grade.value !== '
 
 /** 検索欄以外で、条件を指定している欄の数（スマホの［絞り込み］に出す） */
 const activeFilterCount = computed(() => [grade.value, region.value].filter(Boolean).length)
+// 一覧を下までスクロールして絞り込んでも、結果が画面の外に出ないようにする
+watch([query, grade, region], () => nextTick(() => keepListInView('.pr-filter', '.pr-empty, .pr-set')))
 
 function reset() {
   query.value = ''

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, nextTick, onMounted, watch } from 'vue'
 import { withBase, useData } from 'vitepress'
 import { data } from '../../wiki/buildings.data.ts'
 import FilterBar from './FilterBar.vue'
+import { keepListInView } from './keepListInView'
 
 const tableWrap = ref<HTMLElement | null>(null)
 const isPanning = ref(false)
@@ -136,6 +137,8 @@ function cardEffects(b: Record<string, unknown>): string {
 
 /** 建物名の検索欄以外で、条件を指定している欄の数（スマホの［絞り込み］に出す） */
 const activeFilterCount = computed(() => [selectedCategory.value, selectedTier.value, sortKey.value].filter(Boolean).length)
+// 一覧を下までスクロールして絞り込んでも、結果が画面の外に出ないようにする
+watch([searchText, selectedCategory, selectedTier, sortKey], () => nextTick(() => keepListInView('.buildings-filter-bar', '.buildings-table-wrap, .bt-cards')))
 
 function resetFilters() {
   searchText.value = ''
