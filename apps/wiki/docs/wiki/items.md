@@ -88,18 +88,40 @@ function fmtNum(n: number): string {
 }
 
 /**
- * 効果や覚醒の条件の文の、元データの表記の崩れを直す（元データは変えない）。
+ * 効果や覚醒の条件の文を、読みやすい書き方に直す（元データは変えない）。
  * - 末尾の「: 」を消す（「…追加で生産: 」）
  * - 全角「：」と「：:」を半角「: 」にそろえる（「積荷による減速：-30%」「悪影響：: -10%」）
  * - 「。: 」の句点を消す（「ネズミの危険性を抑える。: -20%」）
- * - 値つきの「追加生産力：ゴマの生産力: +75%」は、先頭の「追加生産力：」を消す
+ * - 値つきの「追加生産力：ゴマの生産力: +75%」は、「追加生産力: ゴマの生産力 +75%」にする
+ * - 「追加の品物: 瓦 1/20」は、「追加の品物: 瓦 20サイクルに1t」にする（分子は全件1）
+ * - 「必要名声: 5000」は「使用に必要な名声: 5000」、「必要な労働力: プレブスの労働力」は「必要な労働力の種類: プレブス」にする
  */
 function tidyText(text: string): string {
   return text
-    .replace(/^追加生産力：(.+: [+-].*)$/, '$1')
+    .replace(/^追加生産力：(.+): ([+-].*)$/, '追加生産力：$1 $2')
     .replace(/：:?\s*/g, ': ')
     .replace(/。: /g, ': ')
     .replace(/:\s*$/, '')
+    .replace(/(追加の品物: (?:[^\s/]+ )?)1\/(\d+)/, '$1$2サイクルに1t')
+    .replace(/^必要名声: /, '使用に必要な名声: ')
+    .replace(/^必要な労働力: (\S+)の労働力$/, '必要な労働力の種類: $1')
+}
+
+const FERTILITY_RE = /^肥沃度: ([+-][\d.]+%)$/
+const EXTRA_CAPACITY_RE = /^追加生産力：([^:]+)$/
+
+/** 「追加生産力：ブドウの生産力」（値なし）と「肥沃度: +50%」を1つにする（→「追加生産力：ブドウの生産力 +50%」） */
+function mergeExtraCapacity(list: string[]): string[] {
+  const used = new Set<number>()
+  const merged = list.map((text) => {
+    const name = text.match(EXTRA_CAPACITY_RE)?.[1]
+    if (!name) return text
+    const at = list.findIndex((t, i) => !used.has(i) && FERTILITY_RE.test(t))
+    if (at < 0) return text
+    used.add(at)
+    return `追加生産力：${name} ${list[at].match(FERTILITY_RE)![1]}`
+  })
+  return merged.filter((_, i) => !used.has(i))
 }
 
 /** 効果や覚醒の条件の文を表示用に整え、4桁以上の整数を k・M の書き方にする（小数・分数の分母はそのまま） */
@@ -111,10 +133,10 @@ const EXTRA_GOODS_PREFIX = '追加の品物: '
 
 /**
  * 効果の一覧を1つの文字列にする。「追加の品物: 」が複数あるときは、最初の位置に1つにまとめる
- * （例: 追加の品物: ワイン 1/10／蜂の巣 1/6）。場所をとるので、見出しを繰り返さない
+ * （例: 追加の品物: ワイン 10サイクルに1t／蜂の巣 6サイクルに1t）。場所をとるので、見出しを繰り返さない
  */
 function fmtList(list: string[]): string {
-  const texts = list.map(fmtText)
+  const texts = mergeExtraCapacity(list).map(fmtText)
   const extraGoods = texts.filter((t) => t.startsWith(EXTRA_GOODS_PREFIX)).map((t) => t.slice(EXTRA_GOODS_PREFIX.length))
   if (extraGoods.length < 2) return texts.join('、')
   const merged = EXTRA_GOODS_PREFIX + extraGoods.join('／')
