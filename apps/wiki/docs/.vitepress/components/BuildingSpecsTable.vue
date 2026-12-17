@@ -104,11 +104,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, nextTick, onMounted, watch } from 'vue'
 import { withBase } from 'vitepress'
 import specs from '../../wiki/building-specs-list.json'
 import BuildingCostList from './BuildingCostList.vue'
 import FilterBar from './FilterBar.vue'
+import { keepListInView } from './keepListInView'
 
 interface Cost { name: string; amount: number }
 interface Building {
@@ -164,6 +165,8 @@ onMounted(() => {
 
 /** 建物名の検索欄以外で、条件を指定している欄の数（スマホの［絞り込み］に出す） */
 const activeFilterCount = computed(() => [selRegion.value, selCategory.value, selPlacement.value].filter(Boolean).length)
+// 一覧を下までスクロールして絞り込んでも、結果が画面の外に出ないようにする
+watch([selName, selRegion, selCategory, selPlacement], () => nextTick(() => keepListInView('.bs-filters', '.bs-table-wrap, .bs-cards')))
 
 function resetFilters(): void {
   selName.value = ''
