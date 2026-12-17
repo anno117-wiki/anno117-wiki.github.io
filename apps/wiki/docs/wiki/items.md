@@ -87,9 +87,24 @@ function fmtNum(n: number): string {
   return String(n)
 }
 
-/** 効果や覚醒の条件の文の中の、4桁以上の整数を k・M の書き方にする（小数・分数の分母はそのまま） */
+/**
+ * 効果や覚醒の条件の文の、元データの表記の崩れを直す（元データは変えない）。
+ * - 末尾の「: 」を消す（「…追加で生産: 」）
+ * - 全角「：」と「：:」を半角「: 」にそろえる（「積荷による減速：-30%」「悪影響：: -10%」）
+ * - 「。: 」の句点を消す（「ネズミの危険性を抑える。: -20%」）
+ * - 値つきの「追加生産力：ゴマの生産力: +75%」は、先頭の「追加生産力：」を消す
+ */
+function tidyText(text: string): string {
+  return text
+    .replace(/^追加生産力：(.+: [+-].*)$/, '$1')
+    .replace(/：:?\s*/g, ': ')
+    .replace(/。: /g, ': ')
+    .replace(/:\s*$/, '')
+}
+
+/** 効果や覚醒の条件の文を表示用に整え、4桁以上の整数を k・M の書き方にする（小数・分数の分母はそのまま） */
 function fmtText(text: string): string {
-  return text.replace(/(?<![\d.])\d{4,}(?![\d.])/g, (m) => fmtNum(Number(m)))
+  return tidyText(text).replace(/(?<![\d.])\d{4,}(?![\d.])/g, (m) => fmtNum(Number(m)))
 }
 
 function fmtList(list: string[]): string {
