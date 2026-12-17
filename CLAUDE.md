@@ -54,7 +54,7 @@ Anno 117（PS5/Steam）の日本語攻略Wiki（表示名「Anno 117攻略Wiki�
 
 ## 公式ゲームデータ（最重要資産）
 - `_local/anno-official-data/`（gitignore・未追跡。Windows の開発PCにだけある）
-- **最新の一次ソース: `v3.0.1-steam/`**（PC版（Steam）から RDA 展開した完全な assets.xml・texts_japanese/english・templates・properties。2026-11-20）。`tools/assets_resolver.py` で既定値込みで読める。RDA 展開は `_local/tools/RdaConsole`（アイコンや建物の占有マスも取れる。手順は引き継ぎ書の「Steam版 assets.xml の抽出」節）
+- **最新の一次ソース: `v3.0.2-steam/`**（PC版（Steam）から RDA 展開した完全な assets.xml・texts_japanese/english・templates・properties。2026-12-10）。`tools/assets_resolver.py` で既定値込みで読める。建物サイズの `.ifo` だけは `v3.0.1-steam/` のものを使う。RDA 展開は `_local/tools/RdaConsole`（アイコンや建物の占有マスも取れる。手順は引き継ぎ書の「Steam版 assets.xml の抽出」節）
 - 古い版は版ごとのフォルダ（`v2.0.0.1/` `v2.1/`、Planner・annohead・Item Inspector 由来の `v3.0*`）に残してある。`official_master.csv`（GUID→公式日英名、30,719件）と軽量参照 `buildings-data.json` / `game-data.json` も同じ場所
 - スクリプトは `tools/` の `build-*.py`（建物・商品・クエスト・称賛・船など。`assets_*.py` が共通部品）。どれをどの順に流すかは引き継ぎ書を見る
 - 次のパッチでは版ごとの新フォルダを作って取り直す。**古い版は消さない・上書きしない**
