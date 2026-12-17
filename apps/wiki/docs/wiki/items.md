@@ -47,6 +47,21 @@ onUnmounted(() => {
   document.removeEventListener('click', hideSourcePopover)
 })
 
+/**
+ * 一覧を下までスクロールした状態で絞り込むと、一覧が縮んでページが短くなり、スクロール位置はそのままなので
+ * 画面にはページ下部（「対象の総称と内訳」）が映ってしまう。絞り込んだら、一覧の先頭が画面の上に隠れているときだけ
+ * 先頭を絞り込み欄の下へ戻す（一番上で入力するときは動かさない）。PCは表、スマホはカードなので、表示中の方を測る。
+ */
+function keepListInView(): void {
+  const bar = document.querySelector<HTMLElement>('.item-filters')
+  const list = [...document.querySelectorAll<HTMLElement>('.items-table-wrap, .items-card-list')].find((el) => el.offsetParent !== null)
+  if (!bar || !list) return
+  const barBottom = bar.getBoundingClientRect().bottom
+  const listTop = list.getBoundingClientRect().top
+  if (listTop < barBottom) window.scrollTo({ top: window.scrollY + listTop - barBottom - 8 })
+}
+watch([selRegion, selRarity, selNiche, selTarget, selName], () => nextTick(keepListInView))
+
 // 取得先ポップオーバー: PCはホバー(mouseenter/leave)、モバイルはタップ(click)で開閉する。
 // トリガーのclickはstopPropagationしているので、それ以外の場所をクリックするとdocument側の
 // リスナーでhideSourcePopoverが呼ばれて閉じる。
