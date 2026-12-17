@@ -59,6 +59,10 @@ Anno 117（PS5/Steam）の日本語攻略Wiki（表示名「Anno 117攻略Wiki�
 - スクリプトは `tools/` の `build-*.py`（建物・商品・クエスト・称賛・船など。`assets_*.py` が共通部品）。どれをどの順に流すかは引き継ぎ書を見る
 - 次のパッチでは版ごとの新フォルダを作って取り直す。**古い版は消さない・上書きしない**
 
+## 配信などの文字起こし
+- 音声認識モデル faster-whisper large-v3-turbo は、開発PCの `C:\Users\kojif\.cache\huggingface\hub\models--mobiuslabsgmbh--faster-whisper-large-v3-turbo` に残してある。**今後の文字起こしで使うので消さない**（`faster-whisper` 本体は常設していないので、使うときに用意する）
+- 起こしと調査メモは `_local/research/` に置く。配信の転載になるので起こしは公開しない。固有名詞は聞き違いがある
+
 ## 制作の基本行動【MUST】
 1. CLAUDE.mdは200行以内。超える場合は要約または分離
 2. 1ファイル1責務、処理を詰め込みすぎない
