@@ -50,10 +50,17 @@ interface Quest {
 const quests = data as Quest[]
 const DLCS = [...new Set(quests.map((q) => q.dlc))]
 const REGIONS = ['ラティウム', 'アルビオン', 'アイギュプト', '地域の指定なし']
+/** 依頼人の選択肢。依頼するクエストが多い順（同数なら名前順） */
+const GIVERS = (() => {
+  const counts = new Map<string, number>()
+  for (const q of quests) if (q.giver) counts.set(q.giver, (counts.get(q.giver) ?? 0) + 1)
+  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja')).map(([name]) => name)
+})()
 
 const selName = ref('')
 const selDlc = ref('')
 const selRegion = ref('')
+const selGiver = ref('')
 const onlyItems = ref(false)
 const opened = reactive(new Set<number>())
 
@@ -64,20 +71,22 @@ const filtered = computed(() => {
       && !q.items.some((r) => r.t.includes(name))) return false
     if (selDlc.value && q.dlc !== selDlc.value) return false
     if (selRegion.value && (q.region || '地域の指定なし') !== selRegion.value) return false
+    if (selGiver.value && q.giver !== selGiver.value) return false
     if (onlyItems.value && q.items.length === 0) return false
     return true
   })
 })
 
 /** 名前の検索欄以外で、条件を指定している欄の数（スマホの［絞り込み］に出す） */
-const activeFilterCount = computed(() => [selDlc.value, selRegion.value, onlyItems.value].filter(Boolean).length)
+const activeFilterCount = computed(() => [selDlc.value, selRegion.value, selGiver.value, onlyItems.value].filter(Boolean).length)
 // 一覧を下までスクロールして絞り込んでも、結果が画面の外に出ないようにする
-watch([selName, selDlc, selRegion, onlyItems], () => nextTick(() => keepListInView('.ql-filters', '.ql-quest')))
+watch([selName, selDlc, selRegion, selGiver, onlyItems], () => nextTick(() => keepListInView('.ql-filters', '.ql-quest')))
 
 function resetFilters() {
   selName.value = ''
   selDlc.value = ''
   selRegion.value = ''
+  selGiver.value = ''
   onlyItems.value = false
 }
 
@@ -193,6 +202,12 @@ function isEmpty(r?: Result) {
         <select v-model="selRegion">
           <option value="">すべて</option>
           <option v-for="r in REGIONS" :key="r" :value="r">{{ r }}</option>
+        </select>
+      </label>
+      <label><strong>依頼人:</strong>
+        <select v-model="selGiver">
+          <option value="">すべて</option>
+          <option v-for="g in GIVERS" :key="g" :value="g">{{ g }}</option>
         </select>
       </label>
       <label class="ql-check"><input v-model="onlyItems" type="checkbox" /> アイテムがもらえるものだけ</label>
@@ -412,5 +427,8 @@ function isEmpty(r?: Result) {
 
 @media (max-width: 959px) {
   .ql-filters input[type='text'] { width: 100%; }
+  /* 依頼人の選択肢は名前が長いものがあり、欄が選択肢の幅に広がって右にはみ出すので、欄の幅に収める */
+  .ql-filters label { max-width: 100%; }
+  .ql-filters select { min-width: 0; max-width: 100%; }
 }
 </style>
