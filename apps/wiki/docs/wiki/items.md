@@ -107,8 +107,24 @@ function fmtText(text: string): string {
   return tidyText(text).replace(/(?<![\d.])\d{4,}(?![\d.])/g, (m) => fmtNum(Number(m)))
 }
 
+const EXTRA_GOODS_PREFIX = '追加の品物: '
+
+/**
+ * 効果の一覧を1つの文字列にする。「追加の品物: 」が複数あるときは、最初の位置に1つにまとめる
+ * （例: 追加の品物: ワイン 1/10／蜂の巣 1/6）。場所をとるので、見出しを繰り返さない
+ */
 function fmtList(list: string[]): string {
-  return list.map(fmtText).join('、')
+  const texts = list.map(fmtText)
+  const extraGoods = texts.filter((t) => t.startsWith(EXTRA_GOODS_PREFIX)).map((t) => t.slice(EXTRA_GOODS_PREFIX.length))
+  if (extraGoods.length < 2) return texts.join('、')
+  const merged = EXTRA_GOODS_PREFIX + extraGoods.join('／')
+  let placed = false
+  const result: string[] = []
+  for (const t of texts) {
+    if (!t.startsWith(EXTRA_GOODS_PREFIX)) result.push(t)
+    else if (!placed) { result.push(merged); placed = true }
+  }
+  return result.join('、')
 }
 
 function fmtPrice(item: { price: string; obsidianPrice: number | null }): string {
