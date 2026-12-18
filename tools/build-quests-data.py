@@ -61,10 +61,14 @@ PLACEHOLDERS = [
 ]
 
 
+# 文の終わりに付く、中身の全く無い空欄（例: 「…を護衛する: （…）（（…）/（…））」）。実際の名前や数が入る所で、読者には意味が無い
+EMPTY_TAIL = re.compile(r"[:：]\s*（…）（（…）/（…））$")
+
+
 def readable(s):
     for pat, rep in PLACEHOLDERS:
         s = pat.sub(rep, s)
-    return s
+    return EMPTY_TAIL.sub("", s)
 
 
 def tr(line, limit=None):
