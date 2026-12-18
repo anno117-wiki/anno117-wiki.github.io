@@ -6,7 +6,8 @@
 読み方の約束（実データで確かめた）:
   - 比べる相手の値が省略された条件は「偽（0）」と比べている。例: 依頼を断ると true になる変数の条件で、
     「満たす」側が、断っていない場合に進む場面につながっている。
-  - 比べ方（ComparisonOperation）が省略されたものは「等しい」とみなす。
+  - 比べ方（ComparisonOperation）が省略されたものは「以上」（AtLeast）とみなす。ゲームの既定値（properties.xml の
+    ConditionCompareVariable の DefaultValues）がそうなっている。例: 「マンクスのローマ好感度が50以上」
 """
 
 # 真偽の変数: 変数名 -> (真のときの文, 偽のときの文)
@@ -91,7 +92,7 @@ NUM_VARS = {
     "RockfallCollectiblesCounter": ("落石で集めた品の数", {}),
     "Rockfall_CompletionType": ("落石の終わり方", {}),
     "SPQLW006_Virtue": ("徳の得点", {}),
-    "SPQL_ManxTendency": ("マンクスへの傾き", {}),
+    "SPQL_ManxTendency": ("マンクスのローマ好感度", {}),  # ゲームの説明文: 全クエストを通じたマンクスのローマへの感情。高いほどローマ寄り（初期値50）
     "SpeakerSentAround": ("弁士を追い払った回数", {}),
     "ThievesVariable": ("泥棒の進み具合", {}),
     "TilesTracker": ("タイルの進み具合", {}),
@@ -141,7 +142,7 @@ def variable_condition(p):
     var = p.get("VariableToCheck")
     if not var:
         return None
-    op = p.get("ComparisonOperation", "Equals")
+    op = p.get("ComparisonOperation", "AtLeast")
     value, other = _second(p)
 
     # 別の変数と比べる（例: グナエウスの勢力がユリアの勢力より多い）
