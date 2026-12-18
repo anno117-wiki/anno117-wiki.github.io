@@ -2,7 +2,7 @@
 
 使い方: python tools/build-quests-data.py   （そのあと bun run build:site）
 元データ:
-  - _local/anno-official-data/v3.0-annohead/anno.sqlite（annohead。クエスト・選択肢・報酬）
+  - _local/anno-official-data/v3.0.2-annohead/anno.sqlite（annohead 3.0.2版。クエスト・選択肢・報酬）
   - _local/anno-official-data/v3.0.1-planner/quests.json（Planner。依頼人）
 値は全て作者が変換したデータで、実機では未確認。ゲームの内部の変数を見る条件は、読める形にならないので「条件あり」とだけ出す。
 """
@@ -21,7 +21,7 @@ from assets_quest_effects import QuestEffectText  # noqa: E402  効果の中身�
 sys.stdout.reconfigure(encoding="utf-8")
 
 ROOT = Path(__file__).resolve().parent.parent
-DB = ROOT / "_local/anno-official-data/v3.0-annohead/anno.sqlite"
+DB = ROOT / "_local/anno-official-data/v3.0.2-annohead/anno.sqlite"
 PLANNER = ROOT / "_local/anno-official-data/v3.0.1-planner/quests.json"
 PLANNER_JA = ROOT / "_local/anno-official-data/v3.0.1-planner/quest_texts_japanese.json"  # annohead に無いクエストの題名
 OUT = ROOT / "apps/wiki/docs/wiki/quests-list.json"
@@ -622,7 +622,7 @@ for g, title, icon, reg, dlc, slug, series, idx in q("select * from questline or
         "steps": steps,
         # VitePress は見出しの id を NFD（濁点・半濁点を分けた形）で作るので、リンクの # 以降もそろえる
         **({"guide": unicodedata.normalize("NFD", GUIDE_LINKS[g])} if g in GUIDE_LINKS else {}),
-        **({"provisional": True, "prov": sorted(prov_texts, key=len, reverse=True)} if used_override else {}),
+        **({"provisional": True, "prov": sorted(prov_texts, key=lambda t: (-len(t), t))} if used_override else {}),
     })
     untranslated += [t for t in re.findall(r'"(?:text|title|name|t)": "([^"]*)"', json.dumps(quests[-1], ensure_ascii=False))
                      if re.search(r"[A-Za-z]{3,}", t) and not JP_CHAR.search(t)]
@@ -658,7 +658,7 @@ for story, item_ids in extra.items():
         "series": None,
         "items": dedupe(items),
         "steps": [],
-        **({"provisional": True, "prov": sorted(prov_texts, key=len, reverse=True)} if used_override else {}),
+        **({"provisional": True, "prov": sorted(prov_texts, key=lambda t: (-len(t), t))} if used_override else {}),
     })
 
 # annohead に記録が無いクエスト（皇帝の依頼・住民の依頼・総督の決定など）。
@@ -763,7 +763,7 @@ for meta in (json.loads(PLANNER.read_text(encoding="utf-8"))["quests"] if PLANNE
         "items": dedupe(items),
         "steps": steps,
         "auto": True,
-        **({"provisional": True, "prov": sorted(prov_texts, key=len, reverse=True)} if used_override else {}),
+        **({"provisional": True, "prov": sorted(prov_texts, key=lambda t: (-len(t), t))} if used_override else {}),
     })
 
 # 通知や目標の文だけで、効果（報酬）も選択肢も分岐も無いクエストは、一覧に載せない
