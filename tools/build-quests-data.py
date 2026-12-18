@@ -926,6 +926,35 @@ def _reachable(steps_by_id, start, cut):
     return seen
 
 
+# ヘロン承認が +1 になる選択肢（assets.xml 3.0.2 の変数 Heron を足す Decision から読んだもの。実機では未確認）。
+# 2回の判決の合計（0〜2）で、最後の書記の通知の金額が変わる: 0 は 20,000、1 は 40,000、2 は 60,000
+HERON_PLUS = {
+    "牛は合法的に購入されたものだと宣言する", "農場の半分を兄に与える", "書面による遺言がないため、農場をローマのものとして接収する",
+    "ローマの役人を非難する", "商人は生きていると宣告するが、補償は行わない", "何もしない。健全な議論はギリシャの制度だ。",
+    "ヤギ飼いの不注意を咎める", "彼が法的に生存していると宣言し、公開処刑する", "男を秘密裏に処刑して、過ちを隠蔽する",
+    "罰として彼女に未納の税金と利息を課す", "恥ずべき行為を働いたミイラ職人を処刑する",
+}
+HERON_MONEY = ["デナリウス 20,000", "デナリウス 40,000", "デナリウス 60,000"]
+HERON_NOTE = ("この依頼は、2回の判決で選んだ内容の合計（ヘロン承認）で、最後にもらえるお金が変わります。"
+              "「ヘロン承認 +1」と付いた選択肢を選ぶと、承認が1増えます。付いていない選択肢では増えません。"
+              "承認が0ならデナリウス 20,000、1なら 40,000、2なら 60,000 です。"
+              "ゲームのデータからの読み取りで、実機では未確認です。")
+
+
+def mark_heron(steps):
+    """+1 になる選択肢に印を付け、3段階の報酬にどの承認のときの額かを添える"""
+    plus = 0
+    for s in steps:
+        for o in s.get("options") or []:
+            if o["text"] in HERON_PLUS:
+                o["heron"] = 1
+                plus += 1
+            if [r["t"] for r in o.get("rewards", [])] == HERON_MONEY:
+                for r, label in zip(o["rewards"], ("承認が0のとき", "承認が1のとき", "承認が2のとき")):
+                    r["d"] = label
+    return plus
+
+
 def split_session_quest(quests):
     idx = next((i for i, x in enumerate(quests) if x["guid"] == SPLIT_SESSION_GUID), None)
     if idx is None:
@@ -946,7 +975,10 @@ def split_session_quest(quests):
             "guid": SPLIT_SESSION_GUID * 100 + n,
             "name": f"{src['name']}-{by_id[entry]['title']}",
             "steps": steps,
+            "note": HERON_NOTE,
         })
+        parts[-1]["heronPlus"] = mark_heron(steps)
+    print(f"ヘロン承認 +1 の選択肢: {sum(p.pop('heronPlus') for p in parts)}件")
     print(f"「{src['name']}」を事件ごとの {len(parts)}件に分けました")
     return quests[:idx] + parts + quests[idx + 1:]
 
