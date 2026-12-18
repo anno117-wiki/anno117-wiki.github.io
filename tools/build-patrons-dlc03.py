@@ -29,6 +29,9 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'patrons.json'
 ZW = '​'
 RENAME = {'牛牧場': 'オーロックス牧場'}
+# セベクの崇拝の効果（鳩小屋）を付けられる農園。assets.xml で鳩小屋(153816)を AdditionalModule に持つ5件。
+# 効果の対象プール(153820)にはナツメヤシ農場(152272)もあるが、鳩小屋の建設先に無いので載せない（ユーザー判断 2026-12-18）
+WONDER_TARGETS_SOBEK = ['オリーブ農家', 'ザクロ農場', 'ブドウ園', 'ラベンダー農家', '青スイレン農園']
 NEW_IDS = {153578: 'isis_bastet', 153802: 'sobek', 153803: 'thoth'}
 # 新祭神の局所効果2(行の見出し, 1段階あたりに掛ける倍率, 符号, 単位)。Planner の効果文(1段階あたりの値)から
 NEW_LOCAL2_DISPLAY = {
@@ -85,6 +88,8 @@ def main() -> None:
         wonder_text = plain(ja(p['wonderDescription']))
         wonder_name = ja(p['wonderName'])
         s['wonder']['descJa'] = f"{wonder_name}。{wonder_text}" if new and not wonder_text.startswith(wonder_name) else wonder_text
+        if guid == '153802':
+            s['wonder']['targets'] = WONDER_TARGETS_SOBEK
         if guid == '153578':  # イシス・バステト: 台詞だけでは効果が分からないため、実機で確認した効果を足す（2026-11-16）
             s['wonder']['descJa'] = WONDER_OVERRIDE_ISIS_BASTET
         dom = p['dominantEffects'][0]
