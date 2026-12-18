@@ -1,7 +1,7 @@
 ---
 title: クエスト一覧
 pageClass: no-outline
-description: Anno 117のクエスト279件の選択肢と報酬の一覧です。DLC・地域・依頼人・名前で絞り込めます。
+description: Anno 117のクエスト288件の選択肢と報酬の一覧です。DLC・地域・依頼人・名前で絞り込めます。
 ---
 
 <script setup>
