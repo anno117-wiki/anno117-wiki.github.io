@@ -6,6 +6,7 @@
   - _local/anno-official-data/v3.0.1-planner/quests.json（Planner。依頼人）
 値は全て作者が変換したデータで、実機では未確認。ゲームの内部の変数を見る条件は、読める形にならないので「条件あり」とだけ出す。
 """
+import copy
 import json
 import re
 import sqlite3
@@ -891,8 +892,69 @@ def drop_unnamed_next(node):
 drop_unnamed_next(quests)
 print(f"名前の無い「次のクエスト」の札と、出さない効果の札を、合わせて {removed_next}件 外しました")
 
+# 「執務日」(154082) は、事件が乱数で出る1本のクエスト。事件ごとの別項目に分ける（2026-12-18 ユーザー依頼）。
+# 1回目の事件5種(選択1-5)と、2回目の事件5種(選択15,16,12,14,13)。1回目の判決から2回目への「次」は、行き先が乱数なので外す
+SPLIT_SESSION_GUID = 154082
+SPLIT_SESSION_ENTRIES = ["選択1", "選択2", "選択3", "選択4", "選択5", "選択15", "選択16", "選択12", "選択14", "選択13"]
+
+
+def _cut_links(node, cut):
+    """next / par から cut に含まれる節を外す（入れ子の中も）"""
+    if isinstance(node, dict):
+        for key in ("next", "par"):
+            if isinstance(node.get(key), list):
+                node[key] = [n for n in node[key] if n not in cut]
+                if key == "par" and not node[key]:
+                    del node[key]
+        for v in node.values():
+            _cut_links(v, cut)
+    elif isinstance(node, list):
+        for v in node:
+            _cut_links(v, cut)
+
+
+def _reachable(steps_by_id, start, cut):
+    seen, todo = [], [start]
+    while todo:
+        sid = todo.pop(0)
+        if sid in seen or sid not in steps_by_id:
+            continue
+        seen.append(sid)
+        todo += [n for n in re.findall(r'"([^"]+)"', json.dumps(
+            [steps_by_id[sid].get(k) for k in steps_by_id[sid] if k not in ("id", "text", "title", "speaker")],
+            ensure_ascii=False)) if n in steps_by_id and n not in cut]
+    return seen
+
+
+def split_session_quest(quests):
+    idx = next((i for i, x in enumerate(quests) if x["guid"] == SPLIT_SESSION_GUID), None)
+    if idx is None:
+        print(f"注意: 分割対象のクエスト {SPLIT_SESSION_GUID} が見つかりません")
+        return quests
+    src = quests[idx]
+    by_id = {s["id"]: s for s in src["steps"]}
+    parts = []
+    for n, entry in enumerate(SPLIT_SESSION_ENTRIES, 1):
+        cut = set(SPLIT_SESSION_ENTRIES) - {entry}
+        ids = _reachable(by_id, entry, cut)
+        steps = copy.deepcopy([s for s in src["steps"] if s["id"] in ids])
+        _cut_links(steps, cut)
+        for s in steps:
+            s.pop("start", None)
+        parts.append({
+            **{k: v for k, v in src.items() if k not in ("guid", "name", "alt", "steps")},
+            "guid": SPLIT_SESSION_GUID * 100 + n,
+            "name": f"{src['name']}-{by_id[entry]['title']}",
+            "steps": steps,
+        })
+    print(f"「{src['name']}」を事件ごとの {len(parts)}件に分けました")
+    return quests[:idx] + parts + quests[idx + 1:]
+
+
+quests = split_session_quest(quests)
+
 # 札のうち、サイトのアイテム一覧に同じ名前があるものにリンクの印を付ける
-site_items = json.loads(SITE_ITEMS.read_text(encoding="utf-8"))
+site_items =json.loads(SITE_ITEMS.read_text(encoding="utf-8"))
 site_items = site_items if isinstance(site_items, list) else site_items.get("items", [])
 site_names = {i.get("nameJa") for i in site_items if i.get("nameJa")}
 unlinked = set()
