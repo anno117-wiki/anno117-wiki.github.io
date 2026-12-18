@@ -5,6 +5,7 @@
     <div class="patron-block wonder">
       <div class="block-label">崇拝の効果（世界の信仰 {{ wonderThreshold.toLocaleString() }} で解放）</div>
       <div class="block-body">{{ patron.wonder.descJa }}</div>
+      <div v-if="patron.wonder.targets?.length" class="block-body">対象：{{ patron.wonder.targets.join('、') }}</div>
     </div>
 
     <div class="patron-block">
@@ -85,7 +86,7 @@ interface LocalEffect {
 
 interface Patron {
   descJa: string
-  wonder: { descJa: string }
+  wonder: { descJa: string; targets?: string[] }
   local: LocalEffect[]
   dominant: { titleJa: string; descJa: string }
 }
