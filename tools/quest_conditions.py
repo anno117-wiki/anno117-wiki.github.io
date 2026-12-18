@@ -108,7 +108,7 @@ NUM_VARS = {
     "Campaign_GnaeusPower": ("グナエウスの勢力", {}),
     "Campaign_JuliaPower": ("ユリアの勢力", {}),
     "Campaign_PowerStruggleSolution": ("権力争いの決着", {0: "キャンペーンが終わっていない", 1: "カリドゥスが勝った", 2: "ユリアが勝った"}),
-    "Campaign_RememberRopeAmount": ("覚えている縄の量", {}),
+    "Campaign_RememberRopeAmount": ("第1幕の第6部で記録した貯蔵庫の縄の在庫", {}),  # 貯蔵庫の縄を10刻み（最大70）で記録し、島を取り戻すときに同じだけ縄を返す
     "Colosseum_AudienceFavor": ("観客の支持", {}),
     "Colosseum_NeutralFavor": ("中立の支持", {}),
     "Colosseum_PatricianFavor": ("パトリキの支持", {}),
