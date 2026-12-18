@@ -20,12 +20,15 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from assets_effect_lines import EffectLines, UnsupportedProperty  # noqa: E402
+from assets_effect_lines import ATTRIBUTES, EffectLines, UnsupportedProperty  # noqa: E402
 
 DURATION_KEY = '/Effect/TimedEffect/EffectDuration'
 ZERO_WIDTH = '\u200b'
 # 「収入を供給されたパンから提供する」は読みにくいので、サイトのアイテム一覧(items.md の tidyText)と同じ書き方にする
 SUPPLIED = re.compile(r'^(.+)を供給された(.+)から提供する$')
+# 効果の範囲（EffectScope）の呼び方。島全体・地域全体に効く効果は、対象の建物が無いのでこれを対象の欄に出す
+SCOPE_LABEL = {'Area': '島全体', 'AreasInSession': '地域全体'}
+BONUS = '/AreaNeedAttributeBuff/BonusAttributes/'
 
 
 def duration_text(ms: str | None) -> str:
@@ -44,9 +47,25 @@ def _ja(loca: dict | None) -> str:
     return text.strip().rstrip('：:').strip()
 
 
+class _QuestEffectLines(EffectLines):
+    """EffectLines に、範囲全体の需要の属性（名声・知識・信仰など。例: 知識 +250）の行を足したもの"""
+
+    @staticmethod
+    def _check_supported(bv: dict) -> None:
+        EffectLines._check_supported({k: v for k, v in bv.items() if not k.startswith(BONUS)})
+
+    def _for_buff(self, bv: dict):
+        yield from super()._for_buff(bv)
+        for attr in ATTRIBUTES:
+            raw = bv.get(f'{BONUS}{attr}/ValueOrPercent/Value')
+            if raw is not None:
+                percent = bv.get(f'{BONUS}{attr}/ValueOrPercent/Percental') == '1'
+                yield True, self._table(f'BuffAdditionalNeedAttributes/Attributes/{attr}/Text'), self._value(float(raw), '%' if percent else '')
+
+
 class QuestEffectText:
     def __init__(self) -> None:
-        self.lines = EffectLines()
+        self.lines = _QuestEffectLines()
 
     def text(self, effect_guid: int) -> str | None:
         """効果の中身の1行。文にできなければ None"""
@@ -58,12 +77,13 @@ class QuestEffectText:
         except UnsupportedProperty:
             return None
         story = _ja(self.lines._loca(asset['v'].get('/Standard/InfoDescription')))
+        scope = SCOPE_LABEL.get(asset['v'].get('/Effect/EffectScope'), '')
         # 対象ごとにまとめる（同じ対象の行は「、」でつなぎ、対象が違えば「／」で分ける）
         groups: list[tuple[str, list[str]]] = []
         for line in lines:
             if line['value'] is None and _ja(line['text']) == story:
                 continue  # 数値の無い効果が、物語の一文を行にしたもの
-            target = _ja(line['target'])
+            target = _ja(line['target']) or scope
             label = self._label(_ja(line['text']), line['value'])
             if not label:
                 continue
