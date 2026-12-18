@@ -101,6 +101,7 @@ function fmtNum(n: number): string {
  * - 「必要名声: 5000」は「使用に必要な名声: 5000」、「必要な労働力: プレブスの労働力」は「必要な労働力の種類: プレブス」にする
  * - 「品物の置換: 銀 → 鉄」は「原料の銀を鉄に置き換える」、「範囲効果: お粥の供給が必要」は「効果の条件: お粥の供給が必要」にする
  * - 「名声を供給された劇場から提供する: +1」は「劇場の供給を受けると、名声 +1」にする
+ *   （同じ供給元が続くときは1つにまとめる。例: 劇場の供給を受けると、収入 +2／名声 +0.5）
  * - 「ウェーダーの労働力も同量提供する」は「ウェーダーの労働力も、住居の労働力と同じ量だけ提供する」にする
  */
 function tidyText(text: string): string {
@@ -114,7 +115,6 @@ function tidyText(text: string): string {
     .replace(/^必要な労働力: (\S+)の労働力$/, '必要な労働力の種類: $1')
     .replace(/^品物の置換: (.+) → (.+)$/, '原料の$1を$2に置き換える')
     .replace(/^範囲効果: (.+)の供給が必要$/, '効果の条件: $1の供給が必要')
-    .replace(/^(.+)を供給された(.+)から提供する: ([+-].*)$/, '$2の供給を受けると、$1 $3')
     .replace(/^(.+)の労働力も同量提供する$/, '$1の労働力も、住居の労働力と同じ量だけ提供する')
 }
 
@@ -135,6 +135,28 @@ function mergeExtraCapacity(list: string[]): string[] {
   return merged.filter((_, i) => !used.has(i))
 }
 
+/** 同じ供給元の「〇〇を供給された△△から提供する: +N」を、最初の位置で1つにまとめる（→「△△の供給を受けると、収入 +2／名声 +0.5」） */
+const SUPPLY_RE = /^(.+)を供給された(.+)から提供する: ([+-].*)$/
+
+function mergeSupplyEffects(list: string[]): string[] {
+  const groups = new Map<string, string[]>()
+  for (const text of list) {
+    const m = text.match(SUPPLY_RE)
+    if (m) groups.set(m[2], [...(groups.get(m[2]) ?? []), `${m[1]} ${m[3]}`])
+  }
+  const placed = new Set<string>()
+  const result: string[] = []
+  for (const text of list) {
+    const m = text.match(SUPPLY_RE)
+    if (!m) result.push(text)
+    else if (!placed.has(m[2])) {
+      placed.add(m[2])
+      result.push(`${m[2]}の供給を受けると、${groups.get(m[2])!.join('／')}`)
+    }
+  }
+  return result
+}
+
 /** 効果や覚醒の条件の文を表示用に整え、4桁以上の整数を k・M の書き方にする（小数・分数の分母はそのまま） */
 function fmtText(text: string): string {
   return tidyText(text).replace(/(?<![\d.])\d{4,}(?![\d.])/g, (m) => fmtNum(Number(m)))
@@ -147,7 +169,7 @@ const EXTRA_GOODS_PREFIX = '追加の品物: '
  * （例: 追加の品物: ワイン 10サイクルに1t／蜂の巣 6サイクルに1t）。場所をとるので、見出しを繰り返さない
  */
 function fmtList(list: string[]): string {
-  const texts = mergeExtraCapacity(list).map(fmtText)
+  const texts = mergeSupplyEffects(mergeExtraCapacity(list)).map(fmtText)
   const extraGoods = texts.filter((t) => t.startsWith(EXTRA_GOODS_PREFIX)).map((t) => t.slice(EXTRA_GOODS_PREFIX.length))
   if (extraGoods.length < 2) return texts.join('、')
   const merged = EXTRA_GOODS_PREFIX + extraGoods.join('／')
