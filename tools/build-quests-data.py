@@ -754,6 +754,31 @@ for meta in (json.loads(PLANNER.read_text(encoding="utf-8"))["quests"] if PLANNE
         "auto": True,
     })
 
+# 通知や目標の文だけで、効果（報酬）も選択肢も分岐も無いクエストは、一覧に載せない
+# （例: 「執政官の地位を失った！」「チュートリアル: ゲストハウス」。読んでも何も分からず、札だけが増えるため）
+def has_nothing_to_show(x):
+    if x["items"] or any(st["kind"] not in ("notice", "objective") for st in x["steps"]):
+        return False
+    found = []
+
+    def walk(n):
+        if isinstance(n, dict):
+            if n.get("rewards") or n.get("options"):
+                found.append(1)
+            for v in n.values():
+                walk(v)
+        elif isinstance(n, list):
+            for v in n:
+                walk(v)
+
+    walk(x["steps"])
+    return not found
+
+
+_before = len(quests)
+quests = [x for x in quests if not has_nothing_to_show(x)]
+print(f"効果・選択肢・分岐の無いクエストを {_before - len(quests)}件 外しました（残り {len(quests)}件）")
+
 # 続き物の何番目か（questline の idx 順）と、前後のクエスト
 series_of = {g: (sr, ix) for g, sr, ix in q("select guid,series,idx from questline")}
 listed_guids = {x["guid"] for x in quests}
