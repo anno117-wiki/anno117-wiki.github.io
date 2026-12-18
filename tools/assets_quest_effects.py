@@ -35,7 +35,31 @@ PERCENT_SPECS = (
     ('/WarehouseUpgrade/AdditionalLoadingSpeedInPercent', 'BuffWarehouseLoadingSpeed/Text'),  # 積み込み速度
     ('/RecruitmentUpgrade/RecruitmentSpeedInPercent', 'BuffConstructionSpeed/RecruitmentText'),  # 兵士の募集速度
     ('/ResidenceUpgrade/ConsumptionModifierInPercent', 'BuffConsumptionModifier/Text'),  # 消費
+    ('/RecruitmentUpgrade/RecruitmentCostInPercent', 'BuffConstructionCost/RecruitmentText'),  # 兵士の募集費用
+    ('/RecruitmentUpgrade/ConstructionCostInPercent', 'BuffConstructionCost/ShipyardText'),  # 船の建造費
+    ('/RecruitmentUpgrade/ConstructionSpeedInPercent', 'BuffConstructionSpeed/ShipyardText'),  # 船の建造速度
+    ('/AreaPassiveTradeUpgrade/PassiveTradeProfitModifier', 'BuffPassiveTradeBonus/Text'),  # 交易収益
 )
+# 「<項目>/Value」と「<項目>/Percental」の組の項目: (バフの項目, 文言表の文言か「=」で始まる固定の文言)。
+# Percental が 1 のときだけ % を付ける。0 のときの単位は分かっていないので、数字のみで載せる
+VALUE_SPECS = (
+    ('/UnitUpgrade/AttackSpeedRangedPercentualUpgrade', 'BuffUnitAttackSpeedRangedPercentual/Text'),
+    ('/UnitUpgrade/AttackSpeedArcherModulePercentualUpgrade', 'BuffUnitAttackSpeedArcherModulePercentual/Text'),
+    ('/UnitUpgrade/AttackSpeedCatapultModulePercentualUpgrade', 'BuffUnitAttackSpeedCatapultModulePercentual/Text'),
+    ('/UnitUpgrade/AttackSpeedBallistaModulePercentualUpgrade', 'BuffUnitAttackSpeedBallistaModulePercentual/Text'),
+    ('/UnitUpgrade/OffenseMeleeUpgrade', 'BuffUnitOffenseMelee/Text'),
+    ('/UnitUpgrade/OffenseRangedUpgrade', 'BuffUnitOffenseRanged/Text'),
+    ('/UnitUpgrade/DefenseUpgrade', 'BuffUnitDefense/Text'),
+    ('/UnitUpgrade/MaximumMoraleUpgrade', 'BuffUnitMaximumMorale/Text'),
+    ('/TradeShipUpgrade/LoadingSpeedUpgrade', 'BuffLoadingSpeed/Text'),
+    ('/MaintenanceUpgrade/EncampedUnitScalingFactorUpgrade', 'BuffEncampedUnitScalingFactor/Text'),
+    ('/CityInstitutionUpgrade/ResolverUnitCountUpgrade', 'BuffCityInstitutionResolverUnitCount/Text'),
+    ('/AreaMaintenanceUpgrade/LandTax', 'BuffLandTax/Text'),
+    # ゲームの文言表に無い項目。効果の説明文（「納品された品物1つあたりのピラミッドの修復への貢献度が10%増加する」）から
+    ('/SessionBuff/EgyptSectorProjectAdditionalResourceDelivery', '=ピラミッドの修復への貢献度'),
+)
+WORKFORCE = '/AreaMaintenanceUpgrade/Workforce/Item[0]/'    # 全労働力など（WorkforceGUID の労働力の増減）
+GOOD_CONSUMPTION = '/ResidenceUpgrade/GoodConsumptionUpgrade/Item[0]/'  # 食料・パンなどの消費の増減（%）
 BASE_SPEED = '/MovementUpgrade/BuffBaseSpeedUpgrade/'  # 移動速度。Percental が 1 のときだけ % と分かる（0 のときの単位は不明で、数字のみ）
 
 
@@ -60,7 +84,7 @@ class _QuestEffectLines(EffectLines):
 
     @staticmethod
     def _check_supported(bv: dict) -> None:
-        own = tuple(path for path, _ in PERCENT_SPECS) + (BASE_SPEED,)
+        own = tuple(path for path, _ in PERCENT_SPECS + VALUE_SPECS) + (BASE_SPEED, WORKFORCE, GOOD_CONSUMPTION)
         EffectLines._check_supported({k: v for k, v in bv.items() if not k.startswith((BONUS, *own))})
 
     def _for_buff(self, bv: dict):
@@ -74,10 +98,20 @@ class _QuestEffectLines(EffectLines):
             raw = bv.get(path)
             if raw not in (None, '', '0'):
                 yield True, self._table(table_key), self._value(float(raw), '%')
-        raw = bv.get(f'{BASE_SPEED}Value')
-        if raw not in (None, '', '0'):
-            percent = bv.get(f'{BASE_SPEED}Percental') == '1'
-            yield True, self._table('BuffSpeed/Text'), self._value(float(raw), '%' if percent else '')
+        for path, table_key in (((BASE_SPEED[:-1], 'BuffSpeed/Text'),) + VALUE_SPECS):
+            raw = bv.get(f'{path}/Value')
+            if raw not in (None, '', '0'):
+                percent = bv.get(f'{path}/Percental') == '1'
+                text = self._plain(table_key[1:]) if table_key.startswith('=') else self._table(table_key)
+                yield True, text, self._value(float(raw), '%' if percent else '')
+        raw = bv.get(f'{WORKFORCE}Amount/Value')
+        if raw not in (None, '', '0') and bv.get(f'{WORKFORCE}WorkforceGUID'):
+            percent = bv.get(f'{WORKFORCE}Amount/Percental') == '1'
+            yield True, self._name_of(int(bv[f'{WORKFORCE}WorkforceGUID'])), self._value(float(raw), '%' if percent else '')
+        raw = bv.get(f'{GOOD_CONSUMPTION}AmountInPercent')
+        if raw not in (None, '', '0') and bv.get(f'{GOOD_CONSUMPTION}ProvidedNeedProduct'):
+            product = self._name_of(int(bv[f'{GOOD_CONSUMPTION}ProvidedNeedProduct']))
+            yield True, self._fill(self._plain('{}の消費'), product), self._value(float(raw), '%')
 
 
 class QuestEffectText:
