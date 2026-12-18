@@ -197,9 +197,18 @@ def effect_detail(guid):
     return _effect_text.text(guid)
 
 
+# 札ごと出さない効果（数値が無く、ゲーム内の通知のための見せかけの効果）
+HIDDEN_EFFECTS = {
+    68800,  # 「I. 解かれた呪い」: 「カリドゥス皇帝により、ラティウムでの建設を禁じられた！」の表示用。何も変えない
+}
+
+
 def with_effect_detail(r, kind, asset):
-    """効果の札に、中身を "d" として足す。名前の無い効果の札は、末尾の「: 」を付けない"""
+    """効果の札に、中身を "d" として足す。名前の無い効果の札は、末尾の「: 」を付けない。出さない効果には "hide" を付ける"""
     if kind != "effect":
+        return r
+    if asset in HIDDEN_EFFECTS:
+        r["hide"] = True
         return r
     if r["t"] == f"{KIND_LABEL['effect']}: ":
         r["t"] = KIND_LABEL["effect"]
@@ -804,7 +813,7 @@ def drop_unnamed_next(node):
         for v in node.values():
             drop_unnamed_next(v)
     elif isinstance(node, list):
-        keep = [v for v in node if not (isinstance(v, dict) and v.get("k") == "quest" and UNNAMED_NEXT.match(v.get("t", "")))]
+        keep = [v for v in node if not (isinstance(v, dict) and (v.get("hide") or (v.get("k") == "quest" and UNNAMED_NEXT.match(v.get("t", "")))))]
         removed_next += len(node) - len(keep)
         node[:] = keep
         for v in node:
@@ -812,7 +821,7 @@ def drop_unnamed_next(node):
 
 
 drop_unnamed_next(quests)
-print(f"名前の無い「次のクエスト」の札を {removed_next}件 外しました")
+print(f"名前の無い「次のクエスト」の札と、出さない効果の札を、合わせて {removed_next}件 外しました")
 
 # 札のうち、サイトのアイテム一覧に同じ名前があるものにリンクの印を付ける
 site_items = json.loads(SITE_ITEMS.read_text(encoding="utf-8"))
