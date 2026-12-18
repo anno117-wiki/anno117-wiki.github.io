@@ -794,6 +794,26 @@ def rename_items(node):
 
 rename_items(quests)
 
+# 名前を引けなかった「次のクエスト」の札（内部の仕掛けを指すもので、IDしか出せない）は外す
+UNNAMED_NEXT = re.compile(r"^次のクエスト: \d+$")
+removed_next = 0
+def drop_unnamed_next(node):
+    """「次のクエスト: <ID>」の札を、段や選択肢の中まで含めて取り除く"""
+    global removed_next
+    if isinstance(node, dict):
+        for v in node.values():
+            drop_unnamed_next(v)
+    elif isinstance(node, list):
+        keep = [v for v in node if not (isinstance(v, dict) and v.get("k") == "quest" and UNNAMED_NEXT.match(v.get("t", "")))]
+        removed_next += len(node) - len(keep)
+        node[:] = keep
+        for v in node:
+            drop_unnamed_next(v)
+
+
+drop_unnamed_next(quests)
+print(f"名前の無い「次のクエスト」の札を {removed_next}件 外しました")
+
 # 札のうち、サイトのアイテム一覧に同じ名前があるものにリンクの印を付ける
 site_items = json.loads(SITE_ITEMS.read_text(encoding="utf-8"))
 site_items = site_items if isinstance(site_items, list) else site_items.get("items", [])
