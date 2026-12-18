@@ -994,12 +994,24 @@ quests = split_session_quest(quests)
 # 敵との遭遇（カエソ・ウォアダ・カンディス）も同じ値の理由を使う（DecisionRoot の出力が OptionNice, OptionMean の順。カンディスは Nice/Rude intro）
 RIVAL_INTRO_NAMES = ("ライバルとの遭遇", "敵との遭遇")
 RIVAL_INTRO_NOTE = "最初の選択で、その相手との外交の傾向が変わります。値はゲームのデータからの読み取りで、実機では未確認です。"
+RIVAL_NICE_D = "停戦を求める +10、同盟を求める +5、防衛条約を求める +5、不可侵条約を求める +5、通商条約を求める +5（時間とともに薄れる）"
+RIVAL_MEAN_D = "停戦を求める -10、和平を結ぶ -25、同盟を求める -5、防衛条約を求める -5、不可侵条約を求める -5、通商条約を求める -10（時間とともに薄れる）"
 RIVAL_INTRO_EFFECTS = [
-    {"t": "外交: 好意的", "k": "effect",
-     "d": "停戦を求める +10、同盟を求める +5、防衛条約を求める +5、不可侵条約を求める +5、通商条約を求める +5（時間とともに薄れる）"},
-    {"t": "外交: 無礼", "k": "effect",
-     "d": "停戦を求める -10、和平を結ぶ -25、同盟を求める -5、防衛条約を求める -5、不可侵条約を求める -5、通商条約を求める -10（時間とともに薄れる）"},
+    {"t": "外交: 好意的", "k": "effect", "d": RIVAL_NICE_D},
+    {"t": "外交: 無礼", "k": "effect", "d": RIVAL_MEAN_D},
 ]
+# デキムス(181878)の2番目の選択。1番目の選択肢が「満足」(Pleased)、2番目が「侮辱」(Insulted)の解除を立てる（Decimus Intro (Post-Campaign)）。
+# 理由は主人公の性別（女性=マルシア、男性=マルクス）で分かれ、どれもキャンペーンのときの条件付き。
+# データの並びが不自然: 男性の「満足」は文面が好意的なのに無礼の値、女性の「侮辱」は好意的の理由を指していて何も起きない
+DECIMUS_GUID = 181878
+DECIMUS_SECOND = [
+    [{"t": "外交（女性主人公）: 好意的", "k": "effect", "d": RIVAL_NICE_D},
+     {"t": "外交（男性主人公）: 無礼", "k": "effect", "d": RIVAL_MEAN_D}],
+    [{"t": "外交（男性主人公）: 無礼", "k": "effect", "d": RIVAL_MEAN_D}],
+]
+DECIMUS_NOTE = ("2番目の選択は、データでは主人公の性別で値が分かれ、キャンペーンのときの条件が付いています。"
+                "女性主人公は「要求に従う」で好意的、「立ち去るように伝える」では変化なし。男性主人公はどちらを選んでも無礼です。"
+                "男性主人公の「要求に従う」は文面が好意的なのに値が無礼側で、データの誤りかもしれません。")
 _rival_done = 0
 for x in quests:
     if x["name"] not in RIVAL_INTRO_NAMES:
@@ -1012,6 +1024,14 @@ for x in quests:
         o["rewards"] = [*o.get("rewards", []), copy.deepcopy(eff)]
     x["note"] = RIVAL_INTRO_NOTE
     _rival_done += 1
+    if x["guid"] == DECIMUS_GUID:
+        second = next((st for st in x["steps"] if st["kind"] == "decision" and st["id"] == "選択2"), None)
+        if second and len(second.get("options", [])) == 2:
+            for o, effs in zip(second["options"], DECIMUS_SECOND):
+                o["rewards"] = [*o.get("rewards", []), *copy.deepcopy(effs)]
+            x["note"] += DECIMUS_NOTE
+        else:
+            print("注意: デキムスの2番目の選択が想定と違うので外交を足していません")
 print(f"「{'」「'.join(RIVAL_INTRO_NAMES)}」{_rival_done}件に外交の傾向を足しました")
 
 # 札のうち、サイトのアイテム一覧に同じ名前があるものにリンクの印を付ける
