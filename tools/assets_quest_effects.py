@@ -29,6 +29,14 @@ SUPPLIED = re.compile(r'^(.+)を供給された(.+)から提供する$')
 # 効果の範囲（EffectScope）の呼び方。島全体・地域全体に効く効果は、対象の建物が無いのでこれを対象の欄に出す
 SCOPE_LABEL = {'Area': '島全体', 'AreasInSession': '地域全体'}
 BONUS = '/AreaNeedAttributeBuff/BonusAttributes/'
+# 値がそのまま「±N%」の項目: (バフの項目, 文言表の文言)。文言はゲーム自身の効果の説明に使われているもの
+PERCENT_SPECS = (
+    ('/BuildingUpgrade/WorkforceModifierInPercent', 'BuffOutputWorkforce/Text'),         # 住民による労働力
+    ('/WarehouseUpgrade/AdditionalLoadingSpeedInPercent', 'BuffWarehouseLoadingSpeed/Text'),  # 積み込み速度
+    ('/RecruitmentUpgrade/RecruitmentSpeedInPercent', 'BuffConstructionSpeed/RecruitmentText'),  # 兵士の募集速度
+    ('/ResidenceUpgrade/ConsumptionModifierInPercent', 'BuffConsumptionModifier/Text'),  # 消費
+)
+BASE_SPEED = '/MovementUpgrade/BuffBaseSpeedUpgrade/'  # 移動速度。Percental が 1 のときだけ % と分かる（0 のときの単位は不明で、数字のみ）
 
 
 def duration_text(ms: str | None) -> str:
@@ -52,7 +60,8 @@ class _QuestEffectLines(EffectLines):
 
     @staticmethod
     def _check_supported(bv: dict) -> None:
-        EffectLines._check_supported({k: v for k, v in bv.items() if not k.startswith(BONUS)})
+        own = tuple(path for path, _ in PERCENT_SPECS) + (BASE_SPEED,)
+        EffectLines._check_supported({k: v for k, v in bv.items() if not k.startswith((BONUS, *own))})
 
     def _for_buff(self, bv: dict):
         yield from super()._for_buff(bv)
@@ -61,6 +70,14 @@ class _QuestEffectLines(EffectLines):
             if raw is not None:
                 percent = bv.get(f'{BONUS}{attr}/ValueOrPercent/Percental') == '1'
                 yield True, self._table(f'BuffAdditionalNeedAttributes/Attributes/{attr}/Text'), self._value(float(raw), '%' if percent else '')
+        for path, table_key in PERCENT_SPECS:
+            raw = bv.get(path)
+            if raw not in (None, '', '0'):
+                yield True, self._table(table_key), self._value(float(raw), '%')
+        raw = bv.get(f'{BASE_SPEED}Value')
+        if raw not in (None, '', '0'):
+            percent = bv.get(f'{BASE_SPEED}Percental') == '1'
+            yield True, self._table('BuffSpeed/Text'), self._value(float(raw), '%' if percent else '')
 
 
 class QuestEffectText:
