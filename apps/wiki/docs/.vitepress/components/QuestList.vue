@@ -14,6 +14,8 @@ interface Result { rewards: Reward[]; next: string[]; par?: string[]; alt?: Alt[
 interface Option extends Result { text: string; cost?: string; chance?: string; cond?: string; fail?: Result }
 interface Step {
   id: string
+  /** 全く同じ内容の目標が連続していた回数（2以上のときだけ） */
+  count?: number
   kind: 'decision' | 'notice' | 'objective' | 'check' | 'then'
   speaker?: string | null
   title?: string | null
@@ -302,7 +304,7 @@ function isEmpty(r?: Result) {
           </template>
 
           <template v-else-if="s.kind === 'objective'">
-            <div class="ql-step-head"><span class="ql-id">{{ s.id }}</span> <span class="ql-title">{{ s.text }}</span></div>
+            <div class="ql-step-head"><span class="ql-id">{{ s.id }}</span> <span class="ql-title">{{ s.text }}</span><span v-if="s.count" class="ql-count">×{{ s.count }}</span></div>
             <div v-for="[label, r] in branches(s)" :key="label" class="ql-result">
               <template v-if="r">
                 <span v-if="label" class="ql-label">{{ label }}</span>
@@ -406,6 +408,7 @@ function isEmpty(r?: Result) {
   background: var(--vp-c-bg);
 }
 /* 効果の札の隣に出す、効果の中身（例: パトリキの住居: 幸福度 +2（4時間）） */
+.ql-count { margin-left: 6px; font-size: 12px; font-weight: 600; color: var(--vp-c-brand-1); }
 .ql-reward-detail { font-size: 12px; color: var(--vp-c-text-2); margin-right: 8px; }
 .ql-next { font-size: 12px; color: var(--vp-c-brand-1); }
 .ql-tag-guide { color: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); text-decoration: none; }

@@ -832,6 +832,44 @@ def rename_items(node):
 
 rename_items(quests)
 
+
+# 連続して全く同じ内容の目標（行き先だけが違う「指定の場所まで航海する」など）は1つにまとめ、回数を "count" に持つ
+REF_KEYS = ("next", "par", "yes", "no")
+
+
+def merge_repeated_objectives(steps):
+    """連続する同一の目標の段（id 以外が全て同じ）を1つにして、他の段からの参照も付け替える。まとめた数を返す"""
+    def body(s):
+        return {k: v for k, v in s.items() if k not in ("id", "count")}
+
+    out, remap = [], {}
+    for s in steps:
+        prev = out[-1] if out else None
+        if prev and s["kind"] == "objective" and prev["kind"] == "objective" and body(prev) == body(s):
+            prev["count"] = prev.get("count", 1) + 1
+            remap[s["id"]] = prev["id"]
+            continue
+        out.append(s)
+
+    def fix(node):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k in REF_KEYS and isinstance(v, list) and all(isinstance(i, str) for i in v):
+                    node[k] = list(dict.fromkeys(remap.get(i, i) for i in v))
+                else:
+                    fix(v)
+        elif isinstance(node, list):
+            for v in node:
+                fix(v)
+
+    fix(out)
+    steps[:] = out
+    return len(remap)
+
+
+merged_objectives = sum(merge_repeated_objectives(x["steps"]) for x in quests)
+print(f"同じ内容の目標を {merged_objectives}段 まとめました")
+
 # 名前を引けなかった「次のクエスト」の札（内部の仕掛けを指すもので、IDしか出せない）は外す
 UNNAMED_NEXT = re.compile(r"^次のクエスト: \d+$")
 removed_next = 0
