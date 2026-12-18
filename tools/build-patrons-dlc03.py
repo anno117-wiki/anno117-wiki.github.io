@@ -32,6 +32,9 @@ RENAME = {'牛牧場': 'オーロックス牧場'}
 # セベクの崇拝の効果（鳩小屋）を付けられる農園。assets.xml で鳩小屋(153816)を AdditionalModule に持つ5件。
 # 効果の対象プール(153820)にはナツメヤシ農場(152272)もあるが、鳩小屋の建設先に無いので載せない（ユーザー判断 2026-12-18）
 WONDER_TARGETS_SOBEK = ['オリーブ農家', 'ザクロ農場', 'ブドウ園', 'ラベンダー農家', '青スイレン農園']
+# エポナの崇拝の効果（サイロ）を建てられる牧場。サイロ3種(77954・77955・152268)を AdditionalModule に持つ牧場を地域別に分けた。
+# 効果の対象(77958・77962・153817)と一致を確認済み（2026-12-18）
+WONDER_TARGET_GROUPS_EPONA = [{'label': 'ラティウム・アルビオン', 'names': ['羊牧場', '養豚場', '馬ブリーダー']}, {'label': 'アイギュプト', 'names': ['ラクダ牧場', '羊牧場', 'サンガ牛牧場', '馬ブリーダー']}]
 NEW_IDS = {153578: 'isis_bastet', 153802: 'sobek', 153803: 'thoth'}
 # 新祭神の局所効果2(行の見出し, 1段階あたりに掛ける倍率, 符号, 単位)。Planner の効果文(1段階あたりの値)から
 NEW_LOCAL2_DISPLAY = {
@@ -88,6 +91,8 @@ def main() -> None:
         wonder_text = plain(ja(p['wonderDescription']))
         wonder_name = ja(p['wonderName'])
         s['wonder']['descJa'] = f"{wonder_name}。{wonder_text}" if new and not wonder_text.startswith(wonder_name) else wonder_text
+        if guid == '80861':
+            s['wonder']['targetGroups'] = WONDER_TARGET_GROUPS_EPONA
         if guid == '153802':
             s['wonder']['targets'] = WONDER_TARGETS_SOBEK
         if guid == '153578':  # イシス・バステト: 台詞だけでは効果が分からないため、実機で確認した効果を足す（2026-11-16）
