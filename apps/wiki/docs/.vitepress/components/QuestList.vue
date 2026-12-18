@@ -258,7 +258,7 @@ function isEmpty(r?: Result) {
             <p v-if="s.text" class="ql-text">{{ s.text }}</p>
             <ul class="ql-opts">
               <li v-for="(o, i) in s.options" :key="i">
-                <div class="ql-opt-text">「{{ o.text }}」</div>
+                <div class="ql-opt-text" :class="{ 'ql-heron-text': o.heron }">「{{ o.text }}」</div>
                 <div v-if="o.cost || o.chance || o.cond || o.heron" class="ql-meta">
                   <span v-if="o.heron" class="ql-heron">ヘロン承認 +{{ o.heron }}</span>
                   <span v-if="o.cost">費用: {{ o.cost }}</span>
@@ -418,7 +418,8 @@ function isEmpty(r?: Result) {
 .ql-tag-guide { color: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); text-decoration: none; }
 .ql-tag-guide:hover { background: var(--vp-c-brand-soft); }
 .ql-tag-warn { color: var(--vp-c-warning-1); border-color: var(--vp-c-warning-2); }
-.ql-heron { font-weight: 700; color: var(--vp-c-brand-1); }
+.ql-heron { font-weight: 700; color: var(--vp-c-danger-1); }
+.ql-heron-text { color: var(--vp-c-danger-1); }
 .ql-note { font-size: 13px; color: var(--vp-c-text-2); margin: 4px 0 8px !important; }
 .ql-none { font-size: 12px; color: var(--vp-c-text-3); }
 .ql-alt { display: block; font-size: 12px; color: var(--vp-c-text-2); }

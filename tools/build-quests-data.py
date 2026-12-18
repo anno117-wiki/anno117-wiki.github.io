@@ -974,8 +974,11 @@ def split_session_quest(quests):
             **{k: v for k, v in src.items() if k not in ("guid", "name", "alt", "steps")},
             "guid": SPLIT_SESSION_GUID * 100 + n,
             "name": f"{src['name']}-{by_id[entry]['title']}",
+            # 続き物の札で 1/2（1回目の事件）・2/2（2回目の事件）と出す。次の事件は乱数なので、前後への移動ボタン(prev/nextQuest)は付けない
+            "series": src["name"],
+            "stage": "1/2" if n <= 5 else "2/2",
             "steps": steps,
-            "note": HERON_NOTE,
+            "note": ("+1 になる選択肢がありません。" if entry == "選択13" else "") + HERON_NOTE,
         })
         parts[-1]["heronPlus"] = mark_heron(steps)
     print(f"ヘロン承認 +1 の選択肢: {sum(p.pop('heronPlus') for p in parts)}件")
