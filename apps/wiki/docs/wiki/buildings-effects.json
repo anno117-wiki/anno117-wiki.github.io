@@ -1108,7 +1108,7 @@
       "health": 3,
       "happiness": 0,
       "fireSafety": 3,
-      "icon": "aqueduct_source"
+      "icon": "aqueduct_cistern"
     },
     {
       "id": "gambling_house",
@@ -2307,7 +2307,7 @@
       "health": 0,
       "happiness": 3,
       "fireSafety": 0,
-      "icon": "public_celtic_sportsfield"
+      "icon": "public_roman_theatre"
     },
     {
       "id": "albion_flax_farm",
@@ -2339,7 +2339,7 @@
       "health": 0,
       "happiness": 0,
       "fireSafety": 0,
-      "icon": "pelt_hat_goods"
+      "icon": "wig_base_goods"
     },
     {
       "id": "albion_horse_farm",
