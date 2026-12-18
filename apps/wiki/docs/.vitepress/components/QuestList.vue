@@ -11,7 +11,7 @@ interface Reward { t: string; k: string; rarity?: string | null; link?: boolean;
 interface Alt { cond: string; yes: string[]; no: string[] }
 /** next は進む先すべて。par は同時に始まる先、alt は間の分かれ道の条件で分かれる先（どちらもあれば表示に使う） */
 interface Result { rewards: Reward[]; next: string[]; par?: string[]; alt?: Alt[] }
-interface Option extends Result { text: string; cost?: string; chance?: string; cond?: string; fail?: Result }
+interface Option extends Result { text: string; cost?: string; chance?: string; cond?: string; fail?: Result; /** ヘロン承認が +1 になる選択肢（執務日） */ heron?: number }
 interface Step {
   id: string
   /** 全く同じ内容の目標が連続していた回数（2以上のときだけ） */
@@ -42,6 +42,8 @@ interface Quest {
   items: Reward[]
   steps: Step[]
   provisional?: boolean
+  /** クエスト全体の説明 */
+  note?: string
   guide?: string
   /** 続き物の何番目か（例 "2/5"）と、前後のクエストの guid */
   stage?: string
@@ -244,6 +246,7 @@ function isEmpty(r?: Result) {
           <button v-if="q.prev" type="button" class="ql-chain-btn" @click="goQuest(q.prev)">前: {{ byGuid.get(q.prev)?.name }}</button>
           <button v-if="q.nextQuest" type="button" class="ql-chain-btn" @click="goQuest(q.nextQuest)">次: {{ byGuid.get(q.nextQuest)?.name }}</button>
         </div>
+        <p v-if="q.note" class="ql-note">{{ q.note }}</p>
         <p v-if="q.provisional" class="ql-note">このクエストは、ゲームのデータに日本語の文が無い所があり、その部分はこのサイトで仮に訳しています。</p>
         <div v-for="s in visibleSteps(q)" :key="s.id" class="ql-step">
           <template v-if="s.kind === 'decision'">
@@ -256,7 +259,8 @@ function isEmpty(r?: Result) {
             <ul class="ql-opts">
               <li v-for="(o, i) in s.options" :key="i">
                 <div class="ql-opt-text">「{{ o.text }}」</div>
-                <div v-if="o.cost || o.chance || o.cond" class="ql-meta">
+                <div v-if="o.cost || o.chance || o.cond || o.heron" class="ql-meta">
+                  <span v-if="o.heron" class="ql-heron">ヘロン承認 +{{ o.heron }}</span>
                   <span v-if="o.cost">費用: {{ o.cost }}</span>
                   <span v-if="o.chance">成功率 {{ o.chance }}</span>
                   <span v-if="o.cond">条件: {{ o.cond }}</span>
@@ -414,6 +418,7 @@ function isEmpty(r?: Result) {
 .ql-tag-guide { color: var(--vp-c-brand-1); border-color: var(--vp-c-brand-1); text-decoration: none; }
 .ql-tag-guide:hover { background: var(--vp-c-brand-soft); }
 .ql-tag-warn { color: var(--vp-c-warning-1); border-color: var(--vp-c-warning-2); }
+.ql-heron { font-weight: 700; color: var(--vp-c-brand-1); }
 .ql-note { font-size: 13px; color: var(--vp-c-text-2); margin: 4px 0 8px !important; }
 .ql-none { font-size: 12px; color: var(--vp-c-text-3); }
 .ql-alt { display: block; font-size: 12px; color: var(--vp-c-text-2); }
