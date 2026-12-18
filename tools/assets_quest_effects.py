@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from assets_effect_lines import ATTRIBUTES, EffectLines, UnsupportedProperty  # noqa: E402
+from assets_effect_lines import ATTRIBUTES, EffectLines, UnsupportedProperty, _items  # noqa: E402
 
 DURATION_KEY = '/Effect/TimedEffect/EffectDuration'
 ZERO_WIDTH = '\u200b'
@@ -58,6 +58,7 @@ VALUE_SPECS = (
     # ゲームの文言表に無い項目。効果の説明文（「納品された品物1つあたりのピラミッドの修復への貢献度が10%増加する」）から
     ('/SessionBuff/EgyptSectorProjectAdditionalResourceDelivery', '=ピラミッドの修復への貢献度'),
 )
+FORWARD = '/EffectForward/'  # 効果を周囲（Radius）の建物へ転送する仕掛け（例: 野営地から近くの生産施設へ）
 WORKFORCE = '/AreaMaintenanceUpgrade/Workforce/Item[0]/'    # 全労働力など（WorkforceGUID の労働力の増減）
 GOOD_CONSUMPTION = '/ResidenceUpgrade/GoodConsumptionUpgrade/Item[0]/'  # 食料・パンなどの消費の増減（%）
 BASE_SPEED = '/MovementUpgrade/BuffBaseSpeedUpgrade/'  # 移動速度。Percental が 1 のときだけ % と分かる（0 のときの単位は不明で、数字のみ）
@@ -84,8 +85,27 @@ class _QuestEffectLines(EffectLines):
 
     @staticmethod
     def _check_supported(bv: dict) -> None:
-        own = tuple(path for path, _ in PERCENT_SPECS + VALUE_SPECS) + (BASE_SPEED, WORKFORCE, GOOD_CONSUMPTION)
+        own = tuple(path for path, _ in PERCENT_SPECS + VALUE_SPECS) + (BASE_SPEED, WORKFORCE, GOOD_CONSUMPTION, FORWARD)
         EffectLines._check_supported({k: v for k, v in bv.items() if not k.startswith((BONUS, *own))})
+
+    def _loca(self, line_id) -> dict | None:
+        if line_id and not str(line_id).lstrip('-').isdigit():
+            return None  # 文言IDが数値でない説明文（日本語の文が引けない）
+        return super()._loca(line_id)
+
+    def _for_effect(self, effect: int) -> list[dict]:
+        lines = super()._for_effect(effect)
+        ev = self.R.get(effect)['v']
+        targets = [int(x) for _, x in sorted(_items(ev, '/Effect/Targets', 'GUID'))]
+        source = self._name_of(targets[0]) if targets else None
+        for _, buff in sorted(_items(ev, '/Effect/Buffs', 'GUID')):
+            bv = self.R.get(int(buff))['v']
+            forward = bv.get(f'{FORWARD}ForwardEffect')
+            if forward and bv.get(f'{FORWARD}ForwardEffectScope') == 'Radius':
+                # 転送先の対象は品目の長い一覧（「花崗岩、…の生産」）なので、「<転送元>の近くの生産施設」にまとめる
+                near = self._plain(f"{_ja(source)}の近くの生産施設")
+                lines += [{**line, 'target': near} for line in super()._for_effect(int(forward))]
+        return lines
 
     def _for_buff(self, bv: dict):
         yield from super()._for_buff(bv)
