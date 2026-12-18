@@ -45,6 +45,7 @@ planner_ja = json.loads(PLANNER_JA.read_text(encoding="utf-8")) if PLANNER_JA.ex
 JA_OVERRIDES = {k: v for k, v in json.loads(OVERRIDES.read_text(encoding="utf-8")).items() if not k.startswith("_")}
 JP_CHAR = re.compile(r"[ぁ-んァ-ヶ一-龠]")
 used_override = False  # 今のクエストで仮訳を使ったか（クエストごとに戻す）
+prov_texts = set()  # 今のクエストで使った仮訳の文（表示で赤くする。クエストごとに戻す）
 
 # ゲームが実行時に埋め込む差し込み → 読める言葉（上から順に当てる）
 PLACEHOLDERS = [
@@ -85,15 +86,19 @@ def tr(line, limit=None):
         s301 = " ".join(planner_ja.get(str(line), "").replace("​", "").replace("\r", "").split())
         if JP_CHAR.search(s301):
             s = s301
+    applied = False
     if not JP_CHAR.search(s) and s in JA_OVERRIDES:
         s = JA_OVERRIDES[s]
         used_override = True
+        applied = True
     s = readable(s)
     for tag in ("<b>", "</b>", "<i>", "</i>", "<br>", "<br/>"):
         s = s.replace(tag, " ")
     s = " ".join(s.split())
     if limit and len(s) > limit:
         s = s[:limit] + "…"
+    if applied and s:
+        prov_texts.add(s)
     return s or None
 
 
@@ -581,6 +586,7 @@ for g, title, icon, reg, dlc, slug, series, idx in q("select * from questline or
     if g in EXCLUDED:
         continue
     used_override = False
+    prov_texts.clear()
     qname = quest_title(g) or slug
     steps = fix_steps(g, build_story(g))
     all_rewards = []
@@ -616,7 +622,7 @@ for g, title, icon, reg, dlc, slug, series, idx in q("select * from questline or
         "steps": steps,
         # VitePress は見出しの id を NFD（濁点・半濁点を分けた形）で作るので、リンクの # 以降もそろえる
         **({"guide": unicodedata.normalize("NFD", GUIDE_LINKS[g])} if g in GUIDE_LINKS else {}),
-        **({"provisional": True} if used_override else {}),
+        **({"provisional": True, "prov": sorted(prov_texts, key=len, reverse=True)} if used_override else {}),
     })
     untranslated += [t for t in re.findall(r'"(?:text|title|name|t)": "([^"]*)"', json.dumps(quests[-1], ensure_ascii=False))
                      if re.search(r"[A-Za-z]{3,}", t) and not JP_CHAR.search(t)]
@@ -633,6 +639,7 @@ for kind, sg, ig in q("select s.kind,s.source_guid,s.item_guid from item_source 
     extra.setdefault(story, []).append(ig)
 for story, item_ids in extra.items():
     used_override = False
+    prov_texts.clear()
     title = q("select title_text from storyline where guid=?", story)
     qrow = q("select name_text from quest where storyline_guid=? limit 1", story)
     nm = quest_title(story) or (tr(title[0][0]) if title else None) or (tr(qrow[0][0]) if qrow else None) or name(story) or str(story)
@@ -651,6 +658,7 @@ for story, item_ids in extra.items():
         "series": None,
         "items": dedupe(items),
         "steps": [],
+        **({"provisional": True, "prov": sorted(prov_texts, key=len, reverse=True)} if used_override else {}),
     })
 
 # annohead に記録が無いクエスト（皇帝の依頼・住民の依頼・総督の決定など）。
@@ -729,6 +737,7 @@ for meta in (json.loads(PLANNER.read_text(encoding="utf-8"))["quests"] if PLANNE
     if not JP_CHAR.search(title):
         continue  # 日本語の題名が無いものは、内部の追跡用のクエスト（ピラミッド事業の追跡など）
     used_override = False
+    prov_texts.clear()
     steps = PlannerSteps(meta, planner_text, asset_name, planner_reward, readable, TEXT_LIMIT).build()
     items = _planner_result_items(steps)
     for n in meta.get("nodes", []):
@@ -754,6 +763,7 @@ for meta in (json.loads(PLANNER.read_text(encoding="utf-8"))["quests"] if PLANNE
         "items": dedupe(items),
         "steps": steps,
         "auto": True,
+        **({"provisional": True, "prov": sorted(prov_texts, key=len, reverse=True)} if used_override else {}),
     })
 
 # 通知や目標の文だけで、効果（報酬）も選択肢も分岐も無いクエストは、一覧に載せない
@@ -891,6 +901,18 @@ def drop_unnamed_next(node):
 
 drop_unnamed_next(quests)
 print(f"名前の無い「次のクエスト」の札と、出さない効果の札を、合わせて {removed_next}件 外しました")
+
+# 依頼人「皇帝」（2026-12-18 ユーザー依頼）。皇帝は男（Emperor 01 カリドゥス, 31637）と女（Emperor 02 ユリア, 31722）の2人で、どちらも「皇帝」にまとめる。
+# 対象は、Planner の依頼人が皇帝のプロフィールのもの、と、Planner で皇帝の依頼（group=emperor、未使用・孤立でない）に分類されるもの（依頼人が空欄の「皇帝の要求」系）
+EMPEROR_PROFILES = {31637, 31722}
+EMPEROR_GIVER = "皇帝"
+_emperor_set = 0
+for x in quests:
+    meta = planner_meta.get(x["guid"], {})
+    if meta.get("giver") in EMPEROR_PROFILES or (meta.get("group") == "emperor" and not meta.get("unused") and not meta.get("orphan")):
+        x["giver"] = EMPEROR_GIVER
+        _emperor_set += 1
+print(f"依頼人を「{EMPEROR_GIVER}」にしたクエスト: {_emperor_set}件")
 
 # 「執務日」(154082) は、事件が乱数で出る1本のクエスト。事件ごとの別項目に分ける（2026-12-18 ユーザー依頼）。
 # 1回目の事件5種(選択1-5)と、2回目の事件5種(選択15,16,12,14,13)。1回目の判決から2回目への「次」は、行き先が乱数なので外す

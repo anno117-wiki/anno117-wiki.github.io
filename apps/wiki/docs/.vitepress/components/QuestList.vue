@@ -42,6 +42,8 @@ interface Quest {
   items: Reward[]
   steps: Step[]
   provisional?: boolean
+  /** 仮訳の文（表示で赤くする） */
+  prov?: string[]
   /** クエスト全体の説明 */
   note?: string
   guide?: string
@@ -52,6 +54,26 @@ interface Quest {
 }
 
 const quests = data as Quest[]
+
+/** 仮訳の文（q.prov）に当たる部分だけを赤くした HTML にする。元の文は HTML として無害にしてから包む */
+const escapeHtml = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+function hl(q: Quest, text: string): string {
+  const prov = q.prov
+  if (!prov?.length) return escapeHtml(text)
+  const hits: [number, number][] = []
+  for (const p of prov) {
+    for (let i = text.indexOf(p); i >= 0; i = text.indexOf(p, i + p.length)) hits.push([i, i + p.length])
+  }
+  hits.sort((a, b) => a[0] - b[0] || b[1] - a[1])
+  let out = ''
+  let pos = 0
+  for (const [a, b] of hits) {
+    if (a < pos) continue
+    out += escapeHtml(text.slice(pos, a)) + `<span class="ql-prov">${escapeHtml(text.slice(a, b))}</span>`
+    pos = b
+  }
+  return out + escapeHtml(text.slice(pos))
+}
 const DLCS = [...new Set(quests.map((q) => q.dlc))]
 const REGIONS = ['ラティウム', 'アルビオン', 'アイギュプト', '地域の指定なし']
 /** 依頼人の選択肢。依頼するクエストが多い順（同数なら名前順） */
@@ -220,7 +242,7 @@ function isEmpty(r?: Result) {
 
     <details v-for="q in filtered" :id="`quest-${q.guid}`" :key="q.guid" class="ql-quest" @toggle="onToggle(q.guid, $event)">
       <summary>
-        <span class="ql-name">{{ q.name }}</span>
+        <span class="ql-name" v-html="hl(q, q.name)"></span>
         <span v-if="q.alt" class="ql-alt">受ける画面の見出し: {{ q.alt }}</span>
         <span class="ql-tags">
           <span class="ql-tag">{{ q.dlc }}</span>
@@ -229,7 +251,6 @@ function isEmpty(r?: Result) {
           <span v-if="q.giver" class="ql-tag">依頼人: {{ q.giver }}</span>
           <span v-if="q.series" class="ql-tag">続き物: {{ q.series }}<template v-if="q.stage">（{{ q.stage }}）</template></span>
           <span v-if="q.provisional" class="ql-tag ql-tag-warn">仮訳あり</span>
-          <span v-if="q.auto" class="ql-tag ql-tag-warn">自動読み取り</span>
           <a v-if="q.guide" :href="withBase(q.guide)" class="ql-tag ql-tag-guide" @click.stop>詳しい説明（流れ図）</a>
         </span>
         <span v-if="q.items.length" class="ql-items">
@@ -252,13 +273,13 @@ function isEmpty(r?: Result) {
           <template v-if="s.kind === 'decision'">
             <div class="ql-step-head">
               <span class="ql-id">{{ s.id }}</span>
-              <span v-if="s.title" class="ql-title">{{ s.title }}</span>
+              <span v-if="s.title" class="ql-title" v-html="hl(q, s.title)"></span>
               <span v-if="s.speaker" class="ql-speaker">（{{ s.speaker }}）</span>
             </div>
-            <p v-if="s.text" class="ql-text">{{ s.text }}</p>
+            <p v-if="s.text" class="ql-text" v-html="hl(q, s.text)"></p>
             <ul class="ql-opts">
               <li v-for="(o, i) in s.options" :key="i">
-                <div class="ql-opt-text" :class="{ 'ql-heron-text': o.heron }">「{{ o.text }}」</div>
+                <div class="ql-opt-text" :class="{ 'ql-heron-text': o.heron }" v-html="hl(q, `「${o.text}」`)"></div>
                 <div v-if="o.cost || o.chance || o.cond || o.heron" class="ql-meta">
                   <span v-if="o.heron" class="ql-heron">ヘロン承認 +{{ o.heron }}</span>
                   <span v-if="o.cost">費用: {{ o.cost }}</span>
@@ -267,7 +288,7 @@ function isEmpty(r?: Result) {
                 </div>
                 <div class="ql-result">
                   <span v-if="o.chance" class="ql-label">成功</span>
-                  <template v-for="r in o.rewards" :key="r.t"><span class="ql-reward" :class="'ql-k-' + r.k">{{ r.t }}</span><span v-if="r.d" class="ql-reward-detail">{{ r.d }}</span></template>
+                  <template v-for="r in o.rewards" :key="r.t"><span class="ql-reward" :class="'ql-k-' + r.k" v-html="hl(q, r.t)"></span><span v-if="r.d" class="ql-reward-detail">{{ r.d }}</span></template>
                   <template v-if="!inlined(q).byOption.has(s.id + ':' + i)">
                     <span v-for="t in nextLines(o)" :key="t" class="ql-next">{{ t }}</span>
                   </template>
@@ -276,17 +297,17 @@ function isEmpty(r?: Result) {
                 <div v-if="inlined(q).byOption.get(s.id + ':' + i)" class="ql-inline">
                   <div class="ql-step-head">
                     <span class="ql-id">{{ inlined(q).byOption.get(s.id + ':' + i)!.id }}</span>
-                    <span class="ql-title">{{ inlined(q).byOption.get(s.id + ':' + i)!.text }}</span>
+                    <span class="ql-title" v-html="hl(q, inlined(q).byOption.get(s.id + ':' + i)!.text ?? '')"></span>
                   </div>
                   <div v-for="[label, r] in branches(inlined(q).byOption.get(s.id + ':' + i)!)" :key="label" class="ql-result">
                     <span v-if="label" class="ql-label">{{ label }}</span>
-                    <template v-for="x in r.rewards" :key="x.t"><span class="ql-reward" :class="'ql-k-' + x.k">{{ x.t }}</span><span v-if="x.d" class="ql-reward-detail">{{ x.d }}</span></template>
+                    <template v-for="x in r.rewards" :key="x.t"><span class="ql-reward" :class="'ql-k-' + x.k" v-html="hl(q, x.t)"></span><span v-if="x.d" class="ql-reward-detail">{{ x.d }}</span></template>
                     <span v-for="t in nextLines(r)" :key="t" class="ql-next">{{ t }}</span>
                   </div>
                 </div>
                 <div v-if="o.fail" class="ql-result">
                   <span class="ql-label">失敗</span>
-                  <template v-for="r in o.fail.rewards" :key="r.t"><span class="ql-reward" :class="'ql-k-' + r.k">{{ r.t }}</span><span v-if="r.d" class="ql-reward-detail">{{ r.d }}</span></template>
+                  <template v-for="r in o.fail.rewards" :key="r.t"><span class="ql-reward" :class="'ql-k-' + r.k" v-html="hl(q, r.t)"></span><span v-if="r.d" class="ql-reward-detail">{{ r.d }}</span></template>
                   <span v-for="t in nextLines(o.fail)" :key="t" class="ql-next">{{ t }}</span>
                   <span v-if="isEmpty(o.fail)" class="ql-none">報酬なし</span>
                 </div>
@@ -297,22 +318,22 @@ function isEmpty(r?: Result) {
           <template v-else-if="s.kind === 'notice'">
             <div class="ql-step-head">
               <span class="ql-id">{{ s.id }}</span>
-              <span v-if="s.title" class="ql-title">{{ s.title }}</span>
+              <span v-if="s.title" class="ql-title" v-html="hl(q, s.title)"></span>
               <span v-if="s.speaker" class="ql-speaker">（{{ s.speaker }}）</span>
             </div>
-            <p v-if="s.text" class="ql-text">{{ s.text }}</p>
+            <p v-if="s.text" class="ql-text" v-html="hl(q, s.text)"></p>
             <div v-if="s.result && !isEmpty(s.result)" class="ql-result">
-              <template v-for="r in s.result.rewards" :key="r.t"><span class="ql-reward" :class="'ql-k-' + r.k">{{ r.t }}</span><span v-if="r.d" class="ql-reward-detail">{{ r.d }}</span></template>
+              <template v-for="r in s.result.rewards" :key="r.t"><span class="ql-reward" :class="'ql-k-' + r.k" v-html="hl(q, r.t)"></span><span v-if="r.d" class="ql-reward-detail">{{ r.d }}</span></template>
               <span v-for="t in nextLines(s.result)" :key="t" class="ql-next">{{ t }}</span>
             </div>
           </template>
 
           <template v-else-if="s.kind === 'objective'">
-            <div class="ql-step-head"><span class="ql-id">{{ s.id }}</span> <span class="ql-title">{{ s.text }}</span><span v-if="s.count" class="ql-count">×{{ s.count }}</span></div>
+            <div class="ql-step-head"><span class="ql-id">{{ s.id }}</span> <span class="ql-title" v-html="hl(q, s.text ?? '')"></span><span v-if="s.count" class="ql-count">×{{ s.count }}</span></div>
             <div v-for="[label, r] in branches(s)" :key="label" class="ql-result">
               <template v-if="r">
                 <span v-if="label" class="ql-label">{{ label }}</span>
-                <template v-for="x in r.rewards" :key="x.t"><span class="ql-reward" :class="'ql-k-' + x.k">{{ x.t }}</span><span v-if="x.d" class="ql-reward-detail">{{ x.d }}</span></template>
+                <template v-for="x in r.rewards" :key="x.t"><span class="ql-reward" :class="'ql-k-' + x.k" v-html="hl(q, x.t)"></span><span v-if="x.d" class="ql-reward-detail">{{ x.d }}</span></template>
                 <span v-for="t in nextLines(r)" :key="t" class="ql-next">{{ t }}</span>
               </template>
             </div>
@@ -326,7 +347,7 @@ function isEmpty(r?: Result) {
             <div v-for="[label, r] in branches(s)" :key="label" class="ql-result">
               <template v-if="r">
                 <span v-if="label" class="ql-label">{{ label }}</span>
-                <template v-for="x in r.rewards" :key="x.t"><span class="ql-reward" :class="'ql-k-' + x.k">{{ x.t }}</span><span v-if="x.d" class="ql-reward-detail">{{ x.d }}</span></template>
+                <template v-for="x in r.rewards" :key="x.t"><span class="ql-reward" :class="'ql-k-' + x.k" v-html="hl(q, x.t)"></span><span v-if="x.d" class="ql-reward-detail">{{ x.d }}</span></template>
                 <span v-for="t in nextLines(r)" :key="t" class="ql-next">{{ t }}</span>
               </template>
             </div>
@@ -420,6 +441,7 @@ function isEmpty(r?: Result) {
 .ql-tag-warn { color: var(--vp-c-warning-1); border-color: var(--vp-c-warning-2); }
 .ql-heron { font-weight: 700; color: var(--vp-c-danger-1); }
 .ql-heron-text { color: var(--vp-c-danger-1); }
+:deep(.ql-prov) { color: var(--vp-c-danger-1); }
 .ql-note { font-size: 13px; color: var(--vp-c-text-2); margin: 4px 0 8px !important; }
 .ql-none { font-size: 12px; color: var(--vp-c-text-3); }
 .ql-alt { display: block; font-size: 12px; color: var(--vp-c-text-2); }
