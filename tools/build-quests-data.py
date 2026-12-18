@@ -988,6 +988,32 @@ def split_session_quest(quests):
 
 quests = split_session_quest(quests)
 
+# 「ライバルとの遭遇」「敵との遭遇」の最初の選択（1番目が好意的・2番目が無礼）は、外交の理由（DiplomacyReason の Introduction_Nice / _Mean）を1回だけ発動する。
+# 値は assets.xml 3.0.2 の Impact_IntroductionNice/Mean_Decaying（時間とともに薄れる）。8人とも同じ値。実機では未確認。
+# デキムスの2番目の選択（マルシア・マルクス）の理由は組み合わせが複雑で読み切れていないので、載せない
+# 敵との遭遇（カエソ・ウォアダ・カンディス）も同じ値の理由を使う（DecisionRoot の出力が OptionNice, OptionMean の順。カンディスは Nice/Rude intro）
+RIVAL_INTRO_NAMES = ("ライバルとの遭遇", "敵との遭遇")
+RIVAL_INTRO_NOTE = "最初の選択で、その相手との外交の傾向が変わります。値はゲームのデータからの読み取りで、実機では未確認です。"
+RIVAL_INTRO_EFFECTS = [
+    {"t": "外交: 好意的", "k": "effect",
+     "d": "停戦を求める +10、同盟を求める +5、防衛条約を求める +5、不可侵条約を求める +5、通商条約を求める +5（時間とともに薄れる）"},
+    {"t": "外交: 無礼", "k": "effect",
+     "d": "停戦を求める -10、和平を結ぶ -25、同盟を求める -5、防衛条約を求める -5、不可侵条約を求める -5、通商条約を求める -10（時間とともに薄れる）"},
+]
+_rival_done = 0
+for x in quests:
+    if x["name"] not in RIVAL_INTRO_NAMES:
+        continue
+    first = next((st for st in x["steps"] if st["kind"] == "decision" and st["id"] == "選択1"), None)
+    if not first or len(first.get("options", [])) != 2:
+        print(f"注意: {x['guid']} の最初の選択が想定と違うので外交を足していません")
+        continue
+    for o, eff in zip(first["options"], RIVAL_INTRO_EFFECTS):
+        o["rewards"] = [*o.get("rewards", []), copy.deepcopy(eff)]
+    x["note"] = RIVAL_INTRO_NOTE
+    _rival_done += 1
+print(f"「{'」「'.join(RIVAL_INTRO_NAMES)}」{_rival_done}件に外交の傾向を足しました")
+
 # 札のうち、サイトのアイテム一覧に同じ名前があるものにリンクの印を付ける
 site_items =json.loads(SITE_ITEMS.read_text(encoding="utf-8"))
 site_items = site_items if isinstance(site_items, list) else site_items.get("items", [])
