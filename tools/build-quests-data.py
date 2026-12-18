@@ -902,6 +902,31 @@ def drop_unnamed_next(node):
 drop_unnamed_next(quests)
 print(f"名前の無い「次のクエスト」の札と、出さない効果の札を、合わせて {removed_next}件 外しました")
 
+# 「ディアナのコレクション」(96954) の報酬。annohead では量が変数（ArtifactMoneyReward など）のため、金額も品物の名前も空になる。
+# assets.xml 3.0.2 の Reward Choice Decision（96960）から読んだ値。実機では未確認。
+DIANA_COLLECTION_GUID = 96954
+DIANA_GOODS_POOL = ("木板・モザイク・大理石（この3つは出にくい）、オリーブオイル、竪琴、肘掛け椅子、牡蠣のキャビア添え、首輪、外套、"
+                    "鳥舌肉アスピック、チーズ、サンダル、石鹸、手鏡、ワイン、帆布、かつら、縄、ガルム、ネックレス")
+DIANA_COLLECTION_REWARDS = [
+    [{"t": "デナリウス 10,000〜100,000", "k": "money",
+      "d": "進行度で変わる: 序盤 10,000／中盤の初め 20,000／中盤 25,000／中盤の後半 30,000／終盤 50,000／最終盤 100,000"}],
+    [{"t": "アイテム: ランダムな専門家 1", "k": "goods", "d": "コモン 約59%・レア 約34%・エピック 約7%"}],
+    [{"t": "品物: ランダムな品物 50", "k": "goods", "d": "次のどれか1種類: " + DIANA_GOODS_POOL}],
+]
+DIANA_RICE_WINE = {"t": "デナリウス（米酒の納品分）", "k": "money", "d": "納めた米酒1つにつき 1,000。米酒の納品は任意で、数に上限はありません"}
+DIANA_COLLECTION_NOTE = "報酬の量や品物は、ゲームのデータの読み取りで、実機では未確認です。"
+for x in quests:
+    if x["guid"] != DIANA_COLLECTION_GUID:
+        continue
+    first = next((st for st in x["steps"] if st["kind"] == "decision" and st["id"] == "選択1"), None)
+    if not first or len(first.get("options", [])) != 3:
+        print("注意: ディアナのコレクションの選択が想定と違うので報酬を直していません")
+        break
+    for o, rw in zip(first["options"], DIANA_COLLECTION_REWARDS):
+        o["rewards"] = [*copy.deepcopy(rw), copy.deepcopy(DIANA_RICE_WINE)]
+    x["note"] = DIANA_COLLECTION_NOTE
+    print("「ディアナのコレクション」の報酬を直しました")
+
 # 依頼人「皇帝」（2026-12-18 ユーザー依頼）。皇帝は男（Emperor 01 カリドゥス, 31637）と女（Emperor 02 ユリア, 31722）の2人で、どちらも「皇帝」にまとめる。
 # 対象は、Planner の依頼人が皇帝のプロフィールのもの、と、Planner で皇帝の依頼（group=emperor、未使用・孤立でない）に分類されるもの（依頼人が空欄の「皇帝の要求」系）
 EMPEROR_PROFILES = {31637, 31722}
