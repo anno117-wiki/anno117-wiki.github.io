@@ -2,7 +2,7 @@
 
 使い方: python tools/build-quest-flow-nymphaeus.py            # ガイドの図を差し替える（そのあと bun run build:site）
         python tools/build-quest-flow-nymphaeus.py out.svg    # ファイルに書き出すだけ
-値の元は annohead の3.0データ（_local/anno-official-data/v3.0-annohead/）。見た目は custom.css の .qsvg を使う。
+値は手で書いたもので、元は annohead の3.0データ（_local/anno-official-data/v3.0-annohead/）。3.0.2版（v3.0.2-annohead/）とも、選択肢・報酬・結果が同じことを確認済み（2026-12-18）。見た目は custom.css の .qsvg を使う。
 """
 import sys
 from pathlib import Path
