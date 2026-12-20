@@ -147,6 +147,43 @@ function toObsidianPrice(price: string, source: string[]): number | null {
   return n / OBSIDIAN_RATE
 }
 
+// 入手先の区分（絞り込み用）。取得先の文は「ウァレリアとの取引（1.018%）」のように、相手と確率が付いているので、
+// 確率を除いて、種類で9つにまとめる。1つのアイテムが複数の区分に入ることがある。
+const SOURCE_KIND_ORDER = [
+  '交易商・祭りでランダム入手',
+  '来訪者イベントの報酬',
+  '取引',
+  '契約',
+  '敵の撃破ドロップ',
+  'スキルの報酬',
+  'クエストの報酬',
+  '祭りの報酬',
+  '栄誉の殿堂',
+]
+
+function sourceKindOf(source: string): string | null {
+  const s = source.replace(/（[\d.]+%）$/, '')
+  if (s.startsWith('多数の交易商')) return SOURCE_KIND_ORDER[0]
+  if (s.startsWith('来訪者イベント')) return SOURCE_KIND_ORDER[1]
+  if (s.includes('との取引')) return SOURCE_KIND_ORDER[2]
+  if (s.includes('との契約')) return SOURCE_KIND_ORDER[3]
+  if (s.includes('との撃破ドロップ') || s.endsWith('を撃破')) return SOURCE_KIND_ORDER[4]
+  if (s.startsWith('スキル「')) return SOURCE_KIND_ORDER[5]
+  if (s.startsWith('クエスト')) return SOURCE_KIND_ORDER[6]
+  if (s.includes('祭の報酬')) return SOURCE_KIND_ORDER[7]
+  if (s.startsWith('栄誉の殿堂')) return SOURCE_KIND_ORDER[8]
+  return null
+}
+
+function sourceKindsOf(sources: string[]): string[] {
+  const kinds = new Set<string>()
+  for (const s of sources) {
+    const kind = sourceKindOf(s)
+    if (kind) kinds.add(kind)
+  }
+  return SOURCE_KIND_ORDER.filter((k) => kinds.has(k))
+}
+
 interface ItemEntry {
   guid: string
   nameJa: string
@@ -170,12 +207,14 @@ interface ItemEntry {
   boostEffects: string[]
   boostCondition: string
   source: string[]
+  /** 入手先の区分（絞り込み用。表には出さない） */
+  sourceKinds: string[]
   sourceCaution: boolean
   allocation: string
 }
 
 export default {
-  load(): { items: ItemEntry[]; niches: string[]; rarities: string[]; targets: string[]; regionOptions: { value: string; label: string }[]; pools: { name: string; buildings: string[] }[] } {
+  load(): { items: ItemEntry[]; niches: string[]; rarities: string[]; targets: string[]; regionOptions: { value: string; label: string }[]; pools: { name: string; buildings: string[] }[]; sourceKinds: string[] } {
     const nicheIndex = Object.fromEntries(NICHE_ORDER.map((n, i) => [n, i]))
 
     const items: ItemEntry[] = (itemsFull as any[])
@@ -198,6 +237,7 @@ export default {
         boostEffects: Array.isArray(row.boostEffects) ? row.boostEffects : [],
         boostCondition: row.boostCondition ?? '',
         source: Array.isArray(row.source) ? row.source : [],
+        sourceKinds: sourceKindsOf(Array.isArray(row.source) ? row.source : []),
         sourceCaution: Boolean(row.sourceCaution),
         allocation: row.allocation ?? '',
         _nicheRank: nicheIndex[row.niche] ?? 99,
@@ -243,6 +283,8 @@ export default {
 
     const pools = [...(itemTargetPoolsJson as { name: string; buildings: string[] }[])].sort((a, b) => a.name.localeCompare(b.name, 'ja'))
 
-    return { items, niches, rarities, targets, regionOptions, pools }
+    const sourceKinds = SOURCE_KIND_ORDER.filter((k) => items.some((i) => i.sourceKinds.includes(k)))
+
+    return { items, niches, rarities, targets, regionOptions, pools, sourceKinds }
   },
 }

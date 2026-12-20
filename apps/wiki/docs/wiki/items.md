@@ -13,6 +13,7 @@ import FilterBar from '../.vitepress/components/FilterBar.vue'
 const selRegion = ref('')
 const selRarity = ref('')
 const selNiche = ref('')
+const selSource = ref('')
 const selTarget = ref('')
 const selName = ref('')
 // 対象の総称と内訳で、建物がこれより多い総称（生産施設など）は折りたたむ
@@ -28,6 +29,7 @@ const filtered = computed(() => data.items.filter(i =>
   (!selRegion.value || i.regions.length === 0 || i.regions.includes(selRegion.value)) &&
   (!selRarity.value || i.rarityJa === selRarity.value) &&
   (!selNiche.value || i.nicheJa === selNiche.value) &&
+  (!selSource.value || i.sourceKinds.includes(selSource.value)) &&
   (!selTarget.value.trim() || (exactTarget.value ? i.targetBuildings : [...i.targets.split('、'), ...i.targetBuildings]).some(matchTarget)) &&
   (!selName.value || i.nameJa.includes(selName.value.trim()))
 ))
@@ -49,7 +51,7 @@ onUnmounted(() => {
 })
 
 // 一覧を下までスクロールして絞り込んでも、結果が画面の外に出ないようにする（PCは表、スマホはカード）
-watch([selRegion, selRarity, selNiche, selTarget, selName], () => nextTick(() => keepListInView('.item-filters', '.items-table-wrap, .items-card-list')))
+watch([selRegion, selRarity, selNiche, selSource, selTarget, selName], () => nextTick(() => keepListInView('.item-filters', '.items-table-wrap, .items-card-list')))
 
 // 取得先ポップオーバー: PCはホバー(mouseenter/leave)、モバイルはタップ(click)で開閉する。
 // トリガーのclickはstopPropagationしているので、それ以外の場所をクリックするとdocument側の
@@ -74,12 +76,13 @@ function toggleSourcePopover(item: ItemRow, event: MouseEvent) {
 }
 
 /** アイテム名の検索欄以外で、条件を指定している欄の数（スマホの［絞り込み］に出す） */
-const activeFilterCount = computed(() => [selRegion.value, selRarity.value, selNiche.value, selTarget.value.trim()].filter(Boolean).length)
+const activeFilterCount = computed(() => [selRegion.value, selRarity.value, selNiche.value, selSource.value, selTarget.value.trim()].filter(Boolean).length)
 
 function resetFilters(): void {
   selRegion.value = ''
   selRarity.value = ''
   selNiche.value = ''
+  selSource.value = ''
   selTarget.value = ''
   selName.value = ''
 }
@@ -202,7 +205,7 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
 
 - 下の絞り込み欄で表を絞れます。複数指定すると、すべてに当てはまるアイテムだけが残ります。
   - アイテム名: 名前の一部を入れると絞り込めます。
-  - 地域・レアリティ・分類: 一覧から選びます。
+  - 地域・レアリティ・分類・入手先: 一覧から選びます。入手先は、取得先の種類（来訪者イベントの報酬・取引・契約・敵の撃破ドロップなど）で絞れます。確率の違いは区別せず、表の「取得先」欄で確かめます。
   - 対象名: 名前の一部を入れると絞り込めます。入力すると候補も出ます。「生産チェーン」や「農場」のような総称が対象のアイテムも、中の建物名（カイク工房など）で探せます。
 - 「リセット」で、指定した条件をすべて解除します。右側の件数は、表示中のアイテム数です。
 - 「対象」欄の名前をクリックすると、その建物・生産チェーン・住居のページに移動します。
@@ -237,6 +240,12 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
     <select v-model="selNiche">
       <option value="">すべて</option>
       <option v-for="n in data.niches" :key="n" :value="n">{{ n }}</option>
+    </select>
+  </label>
+  <label><strong>入手先:</strong>
+    <select v-model="selSource">
+      <option value="">すべて</option>
+      <option v-for="k in data.sourceKinds" :key="k" :value="k">{{ k }}</option>
     </select>
   </label>
   <label><strong>対象:</strong>
