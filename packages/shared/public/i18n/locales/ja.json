@@ -210,6 +210,8 @@
     "noActiveModifiers": "有効な補正の設定はありません。",
     "savedConfigurationsDesc": "現在の補正の設定を保存し、後でワンクリックで読み込むことができます。",
     "presetNamePlaceholder": "プリセット名",
+    "resetAllSettings": "すべてリセット",
+    "resetAllSettingsDesc": "専門家アイテムを含む全設定を、初期値に戻します。",
     "close": "閉じる",
     "nodeBonus": "補正",
     "nodeBonusGranary": "穀物庫",

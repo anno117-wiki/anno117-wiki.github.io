@@ -2,6 +2,18 @@
   <div class="modifier-panel">
     <h2 class="modifier-panel-title">{{ $t('ui.modifierSettings') }}</h2>
 
+    <div class="settings-reset-row">
+      <button
+        id="reset-all-settings-btn"
+        type="button"
+        class="preset-delete-btn"
+        @click="handleResetAll"
+      >
+        {{ $t('ui.resetAllSettings') }}
+      </button>
+      <span class="setting-description">{{ $t('ui.resetAllSettingsDesc') }}</span>
+    </div>
+
     <div class="modifier-sections">
       <div
         v-for="modifier in modifiers"
@@ -90,6 +102,10 @@ const loadModifiers = () => {
 
 const isActive = (key: string): boolean => {
   return activeToggles.value.has(key);
+};
+
+const handleResetAll = () => {
+  settingsManager.resetAll();
 };
 
 const handleToggle = (key: string) => {

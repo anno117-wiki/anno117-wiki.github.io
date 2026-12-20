@@ -210,6 +210,8 @@
     "noActiveModifiers": "No active modifier toggles.",
     "savedConfigurationsDesc": "Save your current modifier setup and load it later with one click.",
     "presetNamePlaceholder": "Preset name",
+    "resetAllSettings": "Reset All",
+    "resetAllSettingsDesc": "Resets all settings, including specialist items, to defaults.",
     "close": "Close",
     "nodeBonus": "Bonuses",
     "nodeBonusGranary": "Granary",

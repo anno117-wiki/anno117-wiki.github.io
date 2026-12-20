@@ -130,6 +130,17 @@ export class SettingsManager {
         this.renderStoragePanel();
     }
 
+    /**
+     * 設定をすべて初期値（未保存の状態）に戻す。専門家アイテムのチェックも含む。
+     * 保存済みのプリセットは消さない
+     */
+    resetAll(): void {
+        this.config = {};
+        this.persist();
+        this.notify();
+        this.renderStoragePanel();
+    }
+
     deletePreset(id: string): void {
         this.presets = this.presets.filter((entry) => entry.id !== id);
         this.persistPresets();

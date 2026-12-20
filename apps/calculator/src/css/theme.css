@@ -1245,6 +1245,14 @@ input[type="number"]:focus,
   line-height: 1.4;
 }
 
+.settings-reset-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
 .preset-save-row {
   display: flex;
   gap: 0.5rem;
