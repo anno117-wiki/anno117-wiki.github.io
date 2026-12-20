@@ -1,8 +1,22 @@
-# 引き継ぎ: 次回セッション向け（2026-12-21 更新・第96版）
+# 引き継ぎ: 次回セッション向け（2026-12-21 夜 更新・第97版）
 
 この文書には「今の状態・次の任務・保留・注意点」だけを書く。完了した作業の記録は `docs-notes/handover-archive.md` に移してあり、開始時に読む必要はない（文中の「アーカイブX節」で必要な箇所だけ引く）。
 
 ## git状態
+- **（2026-12-21 夜・第97版）効果文の assets.xml 化を途中まで進めた（未完。コミット済みだが `apply-items-v3.py` には未接続・未 push）**
+  - **目的**: `apply-items-v3.py` が Planner のカタログ（`item_catalog.json`）から作っている、2.1に無かった61件の効果文・強化後の効果文・名前の表を、assets.xml に置き換える（ユーザー判断「全部 assets.xml 化」。計画書は `C:\Users\kojif\.claude\plans\` の plan-for-review.md）。2.1からある479件の効果文は `items-full.json` にすでにあり、Planner を読んでいない。
+  - **新しい未接続のモジュール `tools/assets_item_effects.py`**（`ItemEffectText`。`assets_quest_effects._QuestEffectLines` を継ぐ）: `effect_lines(guid)`・`boost_lines(guid)` が、`apply-items-v3.py` の `lines()` と同じ形の文字列（「生産性: +20%」「<対象>: <文言> <値>」「1tの鉱物をサイクル毎に追加で生産: 」）を返す。並びは Planner と同じにそろえる途中。知らない項目が値を持っていたら `UnsupportedProperty` で止まる。
+  - **試験の結果（61件、Planner の文と全件比較。ファイルを作ったときの数）**: 効果 52件一致・9件違う・1件未対応、強化 52件一致・8件違う・2件未対応。比較は、試験用スクリプトを `%TEMP%` に置いていたが消えるので、`ItemEffectText` と `apply-items-v3.py` の `lines()`（Planner の buffs の `lines`・`functional`）を61件（`items-2.1.csv` に無い GUID）で突き合わせる形で作り直す。
+  - **残りの差と直し方（調べがついている分）**:
+    1. 単位: `AccuracyUpgrade`・`AccuracyArcherModuleUpgrade`・`AccuracyCatapultModuleUpgrage`・`AttackSpeedTorchPercentualUpgrade`・`DistanceAttackRange*PercentualUpgrade`・`SelfHealUpgrade` は `Percental` が無くても `%` が付く（Planner の文）。`ITEM_VALUE_SPECS` に単位を持たせる。`OffenseArcher/CatapultModuleRanged`・`RewardMoneyPerDestroyedShip`・`BuffFavorableWindAngle` は単位なし。
+    2. 文言: `/WarehouseUpgrade/AdditionalLoadingSpeedInPercent` と `/TradeShipUpgrade/LoadingSpeedUpgrade` は「品物の移送速度」（表のキーは `BuffLoadingSpeed/Text`）。`PERCENT_SPECS` の `BuffWarehouseLoadingSpeed/Text`（「積み込み速度」）ではない。
+    3. `/ResidenceUpgrade/NeedProvidedNeedAttributes/ChangeNeedAttributesOf` は `Item[0]`・`Item[1]`… の複数（175090 は劇場と改修されたピラミッド）。並びは属性ごと・その中で供給元ごと。
+    4. `/FactoryUpgrade/AdditionalOutput/Item[n]` も複数（183256 の銀と金）。
+    5. 並び: Planner は 追加の属性（名声など）→ 生産性 → 追加の品物 → 残りは XML の順。追加の品物を生産性より後ろに置く。
+    6. 未対応: `/ResidenceUpgrade/ProvidedNeedUpgrade/Item[0]/ProvidedNeed`（175089）と、`NeedProvidedNeedAttributes` で `ChangeNeedAttributesOf` が無い形（183259 の幸福度 +2・信仰 +3。表の `BuffResidenceAdditionalNeedDemand/Text`「{}を要求する」が関係するか）。意味と単位を確かめてから足す。
+    7. 3.0.2で変わっている項目（Planner は3.0.1）: 185142 プラウトゥス（幸福度→知識）、185136 セベクホテプ、185162（強化の追加の品物・生産性）。assets.xml の方が新しい。`apply-items-v3.py` には `BOOST_NOTE`・`HEROIC_FIX` などの手の直しがあるので、接続後に差分を一件ずつ確認し、消さない。
+  - **接続の手順（未）**: 61件が全件一致するまで直す→`apply-items-v3.py` の手順3（新しい項目の作成）を `assets_items.py`（名前・レア度・分野・価格・対象）と `ItemEffectText` に切り替える。`allocation`（住居・船）の探し場所は未調査（`/Item[0]/Allocation` ではなかった。`ItemWithBoost` の別の項目を探す）。名前の表（`name()`）は `assets_items.Assets` に置き換える。→ 切り替え前後の `items-full.json` の差分が0件になるのを確かめる（出た差分は一件ずつ判断）→ `build:site` → ソースと `docs/` を別にコミット。
+  - **その他の状態**: この版の前の変更（取得先・クエスト・栄誉の殿堂・更新履歴）は全て push 済み（公開の最新 `60365308`）。bun は 1.4.4 のまま（1.5.1 以降まで様子見）。
 - **（2026-12-21・第96版）アイテムの取得先を assets.xml から作る方式にした（クエスト・栄誉の殿堂も）: 取得先の確率つき分までは push 済み（`b8529ea6`）。クエスト・栄誉の殿堂の分はコミット済み・未 push。更新履歴は1件足した（計175件）**
   - **きっかけ**: 「小宇宙学者-マクロビウス・ミヌキアヌス」(80221) の取得先にヘロン地方長官が無かった。原因は `apply-items-v3.py` が、2.1に無い新しい項目の取得先しか作り直さず、2.1由来の項目は2.1のデータ（Item Inspector）の古い文面のままだったこと（DLC03で加わったヘロン・カンディス・新しい祭り4種が抜けていた）。
   - **新モジュール `tools/assets_item_sources.py`**: v3.0.2-steam の assets.xml の抽選プールから、取引・契約・撃破ドロップ・祭り・来訪者・スキルの報酬・ライバル撃破の取得先と確率を計算する（`assets_items.py` と同じ作り）。商人の `/Trader/OfferedItems`・`/ContractProvider/ItemRewards/Item[n]/ItemRewardPool`（n=0,1,2 が並・良・最高）・`/Participant/ShipDropRewardPool`、祭りの `/Festival/ItemRewardPool`、来訪者の `/VisitorsConfig/VisitorPools`、研究の `/Tech/Rewards/Items/Item[n]/ItemAsset`。重み0の枠は入手先にしない。
