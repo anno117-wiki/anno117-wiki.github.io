@@ -34,6 +34,17 @@ EXTRA_QUEST_SOURCES = {
     "166421": [153567],  # 泥ふるい ← 平和を切り開く
     "179657": [153150],  # スイレン採集者 ← 騒乱の声
     "184794": [152807, 153567],  # マルクス・トライウス・ベローナ ← パンドラのアンフォラ・平和を切り開く
+    # assets.xml のクエストの報酬(Sequence の部品)に、アイテムを加える行動がある（2026-12-21 ユーザー判断。tools/assets_item_sources.py と同じ見方）
+    "44112": [50951],    # ブドウ潰し ← 行方不明の商品
+    "159507": [96954],   # ミウト、水鳥の脅威 ← ディアナのコレクション（報酬が確実かは未確認）
+}
+
+# 元の入手先の場面の見出しを、assets.xml でその報酬を持つクエストの名前に置き換える（アイテムの GUID → {元の名前: クエスト一覧の guid}）
+# 2026-12-21 ユーザー判断。報酬の部品があるクエストは assets.xml から分かる（画面の見出しとの食い違いは実機で未確認）
+REPLACE_QUEST_SOURCES = {
+    "71438": {"双子の原石": 55099},    # 富の双子 → チュートリアル: 生産力
+    "71441": {"双子の原石": 55099},    # 政治の双子 → チュートリアル: 生産力
+    "94567": {"外交: ケルトの捕虜": 110410},  # エイダン → 外交: 先人たちのルーツ
 }
 
 
@@ -83,6 +94,11 @@ for item in items:
         if guid not in title_of:
             sys.exit(f"EXTRA_QUEST_SOURCES の guid がクエスト一覧にありません: {item['nameJa']} → {guid}")
         sources = [f"クエスト「{title_of[guid]}」"] + [x for x in sources if x != f"クエスト「{title_of[guid]}」"]
+        item["source"] = sources
+    for old, guid in REPLACE_QUEST_SOURCES.get(str(item["guid"]), {}).items():
+        if guid not in title_of:
+            sys.exit(f"REPLACE_QUEST_SOURCES の guid がクエスト一覧にありません: {item['nameJa']} → {guid}")
+        sources = [f"クエスト「{title_of[guid]}」" if x == f"クエスト「{old}」" else x for x in sources]
         item["source"] = sources
     if not sources:
         continue
