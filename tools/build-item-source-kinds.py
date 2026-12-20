@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """アイテムごとの入手先の区分を作る（アイテム一覧の「入手先」絞り込み用）。
 
-入力 : _local/anno-official-data/v3.0.2-steam/assets.xml （取引・契約・撃破ドロップ・祭り・来訪者・スキルの報酬の元データ。tools/assets_item_sources.py）
-       _local/anno-official-data/v3.0.1-planner/item_catalog.json （クエスト・栄誉の殿堂の元データ。assets.xml からはまだ作っていない）
+入力 : _local/anno-official-data/v3.0.2-steam/assets.xml （取得先の元データ。取引・契約・撃破ドロップ・祭り・来訪者・スキルの報酬は tools/assets_item_sources.py、クエスト・栄誉の殿堂は tools/assets_quest_sources.py）
+       _local/anno-official-data/v3.0.1-planner/item_catalog.json （アイテムの GUID の一覧だけ）
        packages/shared/public/data/items-full.json （アイテムの一覧。guid の突き合わせ先と、表示用の取得先の文）
        _local/anno-official-data/official_master.csv （祭りの名前）
 出力 : apps/wiki/docs/wiki/item-source-kinds.json   {guid: [区分, ...]}
@@ -27,6 +27,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from assets_item_sources import load_item_sources  # noqa: E402
+from assets_quest_sources import load_quest_and_fame_sources  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-planner' / 'item_catalog.json'
@@ -118,11 +119,10 @@ def main() -> int:
         return 1
     planner = json.loads(CATALOG.read_text(encoding='utf-8'))
     planner = planner if isinstance(planner, list) else next(v for v in planner.values() if isinstance(v, list))
-    # 確率つきの取得先は assets.xml から、クエスト・栄誉の殿堂は Planner から
+    # 取得先は、すべて assets.xml から（クエスト・栄誉の殿堂も）
     from_assets = load_item_sources()
-    catalog = [{'guid': q['guid'],
-                'sources': from_assets.get(int(q['guid']), []) + [x for x in q.get('sources', []) if x['kind'] in ('quest', 'hallOfFame')]}
-               for q in planner]
+    extra = load_quest_and_fame_sources(from_assets)
+    catalog = [{'guid': q['guid'], 'sources': from_assets.get(int(q['guid']), []) + extra.get(int(q['guid']), [])} for q in planner]
     kinds_by_guid: dict[str, set[str]] = {}
     unknown_kinds: set[str] = set()
     for it in catalog:

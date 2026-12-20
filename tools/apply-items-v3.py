@@ -18,7 +18,7 @@
    - 取得先: build-items-ja.py と同じ書式にする(「NPC名との取引・契約・撃破ドロップ」「祭りの報酬」「来訪者イベントの報酬」など)。
      取引・祭りなどの確率つきの取得先が11件以上ある項目は「多数の交易商・祭りからランダム入手（低確率）」にまとめる
 3b. 全項目の確率つきの取得先(取引・契約・撃破ドロップ・祭り・来訪者・スキルの報酬)を assets.xml から作り直す(tools/assets_item_sources.py)。
-    表示する行が11件以上なら、まとめ表示にする。クエスト・栄誉の殿堂・ライバル撃破の行はそのまま残す
+    表示する行が11件以上なら、まとめ表示にする。クエスト・栄誉の殿堂も assets.xml から作る(tools/assets_quest_sources.py)。ライバル撃破の行はそのまま残す
 4. 手で確かめた直しを当てる
 5. 全項目の説明文・覚醒のヒントと条件を assets.xml の値にする
 """
@@ -31,6 +31,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from assets_item_conditions import load_item_texts  # noqa: E402
 from assets_item_sources import load_item_sources  # noqa: E402
+from assets_quest_sources import load_quest_and_fame_sources  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PLANNER = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-planner'
@@ -43,6 +44,10 @@ EN_TEXTS = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-item-inspector' / 'l
 # 2.1にあった項目(これ以外が3.0の新しい項目で、毎回作り直す)
 ITEMS_V21 = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-item-inspector' / 'items-2.1.csv'
 ITEMS = ROOT / 'packages' / 'shared' / 'public' / 'data' / 'items-full.json'
+# クエスト一覧（クエストの名前。tools/build-quests-data.py が作る）
+QUESTS_LIST = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'quests-list.json'
+# 3.0.2で、どの入手元にも無いアイテム（栄誉の殿堂）の数。変わったら警告する
+HALL_OF_FAME_COUNT = 11
 ZW = '​'
 # 90573: 3.0で消えた「花形の潜り手」。157067: 「厄介な監査」はクエストで付く負の効果で、専門家ではない(分類なし・Quest)
 REMOVED = {'90573', '157067'}
@@ -298,6 +303,11 @@ def main() -> None:
     #     「何も出ない枠」を数えておらず、値が大きい。tools/assets_item_sources.py はその枠も数える(2.1の旧データと一致を確認済み)。
     #     クエスト・栄誉の殿堂・ライバル撃破の行はそのまま残す。表示する行が11件以上なら、まとめ表示にする
     item_sources = load_item_sources()
+    extra_sources = load_quest_and_fame_sources(item_sources)
+    quest_title = {q['guid']: q['name'] for q in json.loads(QUESTS_LIST.read_text(encoding='utf-8'))}
+    fame = [g for g, v in extra_sources.items() if v[0]['kind'] == 'hallOfFame']
+    if len(fame) != HALL_OF_FAME_COUNT:
+        print(f'[警告] 栄誉の殿堂（どの入手元にも無いアイテム）が {len(fame)}件です（以前は {HALL_OF_FAME_COUNT}件）: {sorted(fame)}')
     pool_line = re.compile(r'（[\d.]+%）$')
     refreshed = 0
     for it in items:
@@ -320,8 +330,13 @@ def main() -> None:
             key = (kind, s.get('tier'), owner)
             order = (POOL_KIND_ORDER[kind], list(SHOWN_OWNER.values()).index(owner) if owner in SHOWN_OWNER.values() else 0, s.get('tier') or 0)
             shown[key] = (order, max(s['chance'], shown.get(key, (None, 0))[1]))
-        kept = [x for x in it.get('source', []) if not pool_line.search(x)
-                and x not in ('多数の交易商・祭りからランダム入手（低確率）', '来訪者イベントの報酬')]
+        # クエスト（クエスト一覧に無いクエストは出さない。使われていない部品など）と栄誉の殿堂も assets.xml から作る
+        fixed = [f"クエスト「{quest_title[s['owner']]}」" for s in sorted(extra_sources.get(int(guid), []), key=lambda s: s.get('owner', 0))
+                 if s['kind'] == 'quest' and s['owner'] in quest_title]
+        if any(s['kind'] == 'hallOfFame' for s in extra_sources.get(int(guid), [])):
+            fixed.append('栄誉の殿堂')
+        kept = fixed + [x for x in it.get('source', []) if not pool_line.search(x) and not x.startswith('クエスト「') and x != '栄誉の殿堂'
+                        and x not in ('多数の交易商・祭りからランダム入手（低確率）', '来訪者イベントの報酬')]
         if entries >= POOL_THRESHOLD:
             lines_new = kept + ['多数の交易商・祭りからランダム入手（低確率）']
         else:
