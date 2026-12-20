@@ -25,28 +25,30 @@ from assets_quest_effects import BASE_SPEED, BONUS, FORWARD, GOOD_CONSUMPTION, P
 
 ZW = '​'
 
-# 「<項目>/Value」と「<項目>/Percental」の組で、アイテムの効果に出てくる項目: (バフの項目, 文言表の文言, 符号を逆にするか)
+# 「<項目>/Value」と「<項目>/Percental」の組で、アイテムの効果に出てくる項目: (バフの項目, 文言表の文言, 符号を逆にするか, Percental が無くても % を付けるか)
 # 文言は、ゲーム自身の効果の説明（ItemInfotipTextFeature の BuffUpgradeTextAndIcons）に使われているもの
 ITEM_VALUE_SPECS = (
-    ('/FactoryUpgrade/NeededAreaUpgrade', 'BuffNeededAreaPercent/Text', False),
-    ('/HealthUpgrade/SelfHealUpgrade', 'BuffSelfHeal/Text', False),
-    ('/HealthUpgrade/EncampedUnitSelfHealMultiplierUpgrade', 'BuffEncampedUnitSelfHealMultiplier/Text', False),
-    ('/MovementUpgrade/BuffReduceDamageImpactUpgrade', 'BuffReduceSpeedImpactOfDamage/Text', True),
-    ('/MovementUpgrade/BuffFavorableWindAngle', 'BuffFavorableWindAngle/Text', False),
-    ('/UnitUpgrade/AccuracyUpgrade', 'BuffUnitAccuracy/Text', False),
-    ('/UnitUpgrade/AccuracyArcherModuleUpgrade', 'BuffUnitAccuracyArcherModule/Text', False),
-    ('/UnitUpgrade/AccuracyCatapultModuleUpgrage', 'BuffUnitAccuracyCatapultModule/Text', False),  # 「Upgrage」はゲームの綴り
-    ('/UnitUpgrade/AttackSpeedTorchPercentualUpgrade', 'BuffUnitAttackSpeedTorchPercentual/Text', False),
-    ('/UnitUpgrade/OffenseArcherModuleRangedUpgrade', 'BuffUnitOffenseArcherModuleRanged/Text', False),
-    ('/UnitUpgrade/OffenseCatapultModuleRangedUpgrade', 'BuffUnitOffenseCatapultModuleRanged/Text', False),
-    ('/UnitUpgrade/RewardMoneyPerDestroyedShipUpgrade', 'BuffUnitRewardMoneyPerDestroyedShip/Text', False),
-    ('/UnitUpgrade/DistanceAttackRangeArcherModulePercentualUpgrade', 'BuffUnitDistanceAttackRangeArcherModulePercentual/Text', False),
-    ('/UnitUpgrade/DistanceAttackRangeCatapultModulePercentualUpgrade', 'BuffUnitDistanceAttackRangeCatapultModulePercentual/Text', False),
+    ('/FactoryUpgrade/NeededAreaUpgrade', 'BuffNeededAreaPercent/Text', False, False),
+    ('/HealthUpgrade/SelfHealUpgrade', 'BuffSelfHeal/Text', False, True),
+    ('/HealthUpgrade/EncampedUnitSelfHealMultiplierUpgrade', 'BuffEncampedUnitSelfHealMultiplier/Text', False, False),
+    ('/MovementUpgrade/BuffReduceDamageImpactUpgrade', 'BuffReduceSpeedImpactOfDamage/Text', True, True),
+    ('/MovementUpgrade/BuffFavorableWindAngle', 'BuffFavorableWindAngle/Text', False, False),
+    ('/UnitUpgrade/AccuracyUpgrade', 'BuffUnitAccuracy/Text', False, True),
+    ('/UnitUpgrade/AccuracyArcherModuleUpgrade', 'BuffUnitAccuracyArcherModule/Text', False, True),
+    ('/UnitUpgrade/AccuracyCatapultModuleUpgrage', 'BuffUnitAccuracyCatapultModule/Text', False, True),  # 「Upgrage」はゲームの綴り
+    ('/UnitUpgrade/AttackSpeedTorchPercentualUpgrade', 'BuffUnitAttackSpeedTorchPercentual/Text', False, True),
+    ('/UnitUpgrade/OffenseArcherModuleRangedUpgrade', 'BuffUnitOffenseArcherModuleRanged/Text', False, False),
+    ('/UnitUpgrade/OffenseCatapultModuleRangedUpgrade', 'BuffUnitOffenseCatapultModuleRanged/Text', False, False),
+    ('/UnitUpgrade/RewardMoneyPerDestroyedShipUpgrade', 'BuffUnitRewardMoneyPerDestroyedShip/Text', False, False),
+    ('/UnitUpgrade/DistanceAttackRangeArcherModulePercentualUpgrade', 'BuffUnitDistanceAttackRangeArcherModulePercentual/Text', False, True),
+    ('/UnitUpgrade/DistanceAttackRangeCatapultModulePercentualUpgrade', 'BuffUnitDistanceAttackRangeCatapultModulePercentual/Text', False, True),
 )
 # 値がそのまま「±N%」の項目で、アイテムに出てくるもの
 ITEM_PERCENT_SPECS = (
     ('/TradeShipUpgrade/ActiveTradePriceInPercent', 'BuffActiveTradePrice/Text'),
 )
+# アイテムの効果では、倉庫の積み込み速度も「品物の移送速度」と呼ぶ（Planner と同じ。クエストの効果は「積み込み速度」）
+ITEM_TABLE_KEY = {'BuffWarehouseLoadingSpeed/Text': 'BuffLoadingSpeed/Text'}
 SKIP_PREFIX = ('/Standard', '/Text', '/Buff/', '/Locked')
 # 値が 0 や意味のない既定値のときは何もしない（FertilityPercent は工場の肥沃度の既定値、EffectScaleApplyToAmount は追加の品物の付属）
 IGNORED = {'/FactoryUpgrade/FertilityPercent', '/FactoryUpgrade/AdditionalOutput/EffectScaleApplyToAmount'}
@@ -111,9 +113,14 @@ class ItemEffectText(_QuestEffectLines):
             take('/DistributionUpgrade/AddDeltas')
             amount = float(bv.get(f'/DistributionUpgrade/AddDeltas/Item[{i}]/Amount', 0))
             add('/DistributionUpgrade/AddDeltas', self._name_of(int(product)), self._value(amount))
-        # 追加の品物
-        base = '/FactoryUpgrade/AdditionalOutput/Item[0]'
-        if bv.get(f'{base}/Amount'):
+        # 追加の品物（Planner は生産性の直後に置く。複数あれば Item[n] の順）
+        out_pos = at('/FactoryUpgrade/AdditionalOutput')
+        if '/FactoryUpgrade/ProductivityUpgrade/Value' in bv:
+            out_pos = at('/FactoryUpgrade/ProductivityUpgrade') + 0.5
+        for n, _ in sorted(_items(bv, '/FactoryUpgrade/AdditionalOutput', 'Amount')):
+            base = f'/FactoryUpgrade/AdditionalOutput/Item[{n}]'
+            if not float(bv.get(f'{base}/Amount') or 0):
+                continue
             take('/FactoryUpgrade/AdditionalOutput')
             amount = self._plain(self._number(float(bv[f'{base}/Amount'])))
             cycle = int(float(bv.get(f'{base}/AdditionalOutputCycle', 1)))
@@ -125,17 +132,21 @@ class ItemEffectText(_QuestEffectLines):
                 key = 'TextWithSpecifiedProductEveryCycle' if every else 'TextWithSpecifiedProduct'
                 text = self._fill(self._table(f'BuffAdditionalFactoryOutput/{key}'), amount, self._name_of(int(bv[f'{base}/Product'])),
                                   *(() if every else (self._plain(str(cycle)),)))
-            add('/FactoryUpgrade/AdditionalOutput', text, '')
+            rows.append((out_pos, _ja(text), ''))
         # 範囲内の需要の属性、追加の肥沃度、肥沃度、効果範囲、NPCへの売却（EffectLines と同じ）
-        provided = bv.get('/ResidenceUpgrade/NeedProvidedNeedAttributes/ChangeNeedAttributesOf/Item[0]/ProvidedProduct')
-        if provided:
-            for attr in ATTRIBUTES:
-                raw = bv.get(f'/ResidenceUpgrade/NeedProvidedNeedAttributes/AdditionalNeedAttributes/{attr}/AmountOrPercent/Value')
-                if raw is not None:
-                    take('/ResidenceUpgrade/NeedProvidedNeedAttributes')
+        sources = [int(x) for _, x in sorted(_items(bv, '/ResidenceUpgrade/NeedProvidedNeedAttributes/ChangeNeedAttributesOf', 'ProvidedProduct'))]
+        for attr in ATTRIBUTES:
+            raw = bv.get(f'/ResidenceUpgrade/NeedProvidedNeedAttributes/AdditionalNeedAttributes/{attr}/AmountOrPercent/Value')
+            if raw is not None:
+                take('/ResidenceUpgrade/NeedProvidedNeedAttributes')  # 供給元が無い形は、効果に出さない（Planner と同じ）
+                for provided in sources:
                     text = self._fill(self._table('BuffAdditionalNeedAttributes/AttributeFromProvidedNeed'),
-                                      self._table(f'BuffAdditionalNeedAttributes/Attributes/{attr}/Text'), self._name_of(int(provided)))
+                                      self._table(f'BuffAdditionalNeedAttributes/Attributes/{attr}/Text'), self._name_of(provided))
                     add('/ResidenceUpgrade/NeedProvidedNeedAttributes', text, self._value(float(raw)))
+        # 「<品物>の供給が必要」（住民の需要が増える）
+        for n, need in sorted(_items(bv, '/ResidenceUpgrade/ProvidedNeedUpgrade', 'ProvidedNeed')):
+            take('/ResidenceUpgrade/ProvidedNeedUpgrade')
+            add('/ResidenceUpgrade/ProvidedNeedUpgrade', self._fill(self._table('BuffResidenceProvidedNeedText'), self._name_of(int(need))), '')
         added = bv.get('/FactoryUpgrade/AddedFertility')
         if added:
             take('/FactoryUpgrade/AddedFertility')
@@ -160,6 +171,7 @@ class ItemEffectText(_QuestEffectLines):
                 percent = bv.get(f'{BONUS}{attr}/ValueOrPercent/Percental') == '1'
                 add(f'{BONUS}{attr}', self._table(f'BuffAdditionalNeedAttributes/Attributes/{attr}/Text'), self._value(float(raw), '%' if percent else ''))
         for path, table_key in PERCENT_SPECS + ITEM_PERCENT_SPECS:
+            table_key = ITEM_TABLE_KEY.get(table_key, table_key)
             raw = bv.get(path)
             if raw not in (None, '', '0'):
                 take(self._prop_of(path))
@@ -168,14 +180,14 @@ class ItemEffectText(_QuestEffectLines):
             raw = bv.get(f'{path}/Value')
             if raw not in (None, '', '0'):
                 take(self._prop_of(path))
-                percent = bv.get(f'{path}/Percental') == '1'
+                percent = bv.get(f'{path}/Percental') == '1' or 'Percentual' in path  # 名前に Percentual が付く項目は % で表示される
                 text = self._plain(table_key[1:]) if table_key.startswith('=') else self._table(table_key)
                 add(path, text, self._value(float(raw), '%' if percent else ''))
-        for path, table_key, flip in ITEM_VALUE_SPECS:
+        for path, table_key, flip, always_percent in ITEM_VALUE_SPECS:
             raw = bv.get(f'{path}/Value')
             if raw not in (None, '', '0'):
                 take(self._prop_of(path))
-                percent = bv.get(f'{path}/Percental') == '1'
+                percent = always_percent or bv.get(f'{path}/Percental') == '1'
                 add(path, self._table(table_key), self._value(float(raw), '%' if percent else '', flip))
         raw = bv.get(f'{WORKFORCE}Amount/Value')
         if raw not in (None, '', '0') and bv.get(f'{WORKFORCE}WorkforceGUID'):
