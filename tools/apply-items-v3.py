@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """アイテムの items-full.json に、ゲーム3.0の変更を当てる。
 
-入力 : _local/anno-official-data/v3.0.1-planner/item_catalog.json (Anno 117 Planner v1.0.0。効果文)
-       _local/anno-official-data/v3.0.2-steam/assets.xml (確率つきの取得先。tools/assets_item_sources.py)
-       説明文・覚醒のヒントと条件は assets.xml (tools/assets_item_conditions.py)
+入力 : _local/anno-official-data/v3.0.2-steam/assets.xml
+         新しい項目の名前・レア度・分野・価格・対象・配分(tools/assets_items.py)、効果文(tools/assets_item_effects.py)、
+         確率つきの取得先(tools/assets_item_sources.py)、説明文・覚醒のヒントと条件(tools/assets_item_conditions.py)
 出力 : packages/shared/public/data/items-full.json (既存の項目は直接直し、新しい項目を足す)
 
 注意: tools/build-items-ja.py は2.1のゲームデータ(assets.xml)から全件を作り直すスクリプトで、3.0のデータでは動かない。
@@ -14,7 +14,7 @@
 1. 3.0で値が変わった既存の項目を直す(水道スペシャリスト2件。他の既存項目は、カタログの数値と突き合わせて差が無いことを確認済み)
 2. 3.0で消えた項目(90573 花形の潜り手)と、専門家ではない項目(157067 厄介な監査)を取り除く
 3. 2.1に無かった項目(DLC03の専門家・船長)を足す(あれば作り直す)
-   - 効果文: カタログの効果行から「項目: 値」「対象: 項目 値」を作る
+   - 効果文: assets.xml のバフから「項目: 値」「対象: 項目 値」を作る
    - 取得先: build-items-ja.py と同じ書式にする(「NPC名との取引・契約・撃破ドロップ」「祭りの報酬」「来訪者イベントの報酬」など)。
      取引・祭りなどの確率つきの取得先が11件以上ある項目は「多数の交易商・祭りからランダム入手（低確率）」にまとめる
 3b. 全項目の確率つきの取得先(取引・契約・撃破ドロップ・祭り・来訪者・スキルの報酬)を assets.xml から作り直す(tools/assets_item_sources.py)。
@@ -30,17 +30,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from assets_item_conditions import load_item_texts  # noqa: E402
+from assets_item_effects import ItemEffectText  # noqa: E402
+from assets_items import load_item_catalog  # noqa: E402
 from assets_item_sources import load_item_sources  # noqa: E402
 from assets_quest_sources import load_quest_and_fame_sources  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-PLANNER = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-planner'
-CATALOG = PLANNER / 'item_catalog.json'
-# クエストの名前: 取得先のクエスト(GUID) -> 題名の文字ID(quests.json) -> 日本語(quest_texts_japanese.json)
-QUESTS = PLANNER / 'quests.json'
-QUEST_TEXTS = PLANNER / 'quest_texts_japanese.json'
-# 日本語の題名が空のクエストは、英語の題名を出す(Item Inspector の英語テキストに入っている)
-EN_TEXTS = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-item-inspector' / 'loca' / 'english.json'
 # 2.1にあった項目(これ以外が3.0の新しい項目で、毎回作り直す)
 ITEMS_V21 = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-item-inspector' / 'items-2.1.csv'
 ITEMS = ROOT / 'packages' / 'shared' / 'public' / 'data' / 'items-full.json'
@@ -186,21 +181,12 @@ def tx(t) -> str:
 
 
 def main() -> None:
-    cat = json.loads(CATALOG.read_text(encoding='utf-8'))
+    cat = load_item_catalog()
     assets = cat['assets']
+    effect_text = ItemEffectText()
     known = {r['GUID'] for r in csv.DictReader(ITEMS_V21.open(encoding='utf-8'))}
     items = json.loads(ITEMS.read_text(encoding='utf-8'))
-    quest_texts = json.loads(QUEST_TEXTS.read_text(encoding='utf-8'))
-    en_texts = json.loads(EN_TEXTS.read_text(encoding='utf-8'))
-    quest_name = {}
-    for q in json.loads(QUESTS.read_text(encoding='utf-8'))['quests']:
-        title = str(q.get('title'))
-        ja_name = quest_texts.get(title, '').replace(ZW, '')
-        en_name = en_texts.get(title, '').replace(ZW, '')
-        if ja_name:
-            quest_name[str(q['guid'])] = f'クエスト「{ja_name}」'
-        elif en_name:
-            quest_name[str(q['guid'])] = f'クエスト「{en_name}」（日本語名は未確認です）'
+    item_sources = load_item_sources()
 
     def name(guid) -> str:
         a = assets.get(str(guid))
@@ -209,45 +195,10 @@ def main() -> None:
     def pool_names(guids) -> str:
         return '、'.join(n for n in (name(g) for g in guids) if n)
 
-    def lines(buffs) -> list[str]:
-        out = []
-        for b in buffs or []:
-            for l in b.get('lines', []):
-                out.append(f"{tx(l['text'])}: {l['value']}")
-            f = b.get('functional')
-            if f:
-                target = pool_names(f.get('targets', []))
-                for fb in f['buffs']:
-                    for l in fb.get('lines', []):
-                        out.append(f"{target}: {tx(l['text'])} {l['value']}" if target else f"{tx(l['text'])}: {l['value']}")
-        return out
-
-    def sources(item) -> tuple[list[str], bool]:
-        fixed, pool, caution = [], [], False
-        for s in item['sources']:
-            kind, pct = s['kind'], f"{s['chance'] * 100:.3f}%" if 'chance' in s else ''
-            owner = name(s['owner']) if 'owner' in s else ''
-            if kind == 'trader' and owner:
-                pool.append(f'{owner}との取引（{pct}）')
-            elif kind == 'contract' and owner:
-                pool.append(f"{owner}との契約（{CONTRACT_TIER_JA.get(s.get('tier'), '？')}）（{pct}）")
-            elif kind == 'shipDrop' and owner:
-                pool.append(f'{owner}との撃破ドロップ（{pct}）')
-            elif kind == 'festival' and owner:
-                pool.append(f'{owner}の報酬（{pct}）')
-            elif kind == 'visitors':
-                pool.append(f'来訪者イベントの報酬（{pct}）')
-            elif kind == 'quest' and quest_name.get(str(s.get('owner'))):
-                fixed.append(quest_name[str(s['owner'])])
-            elif kind == 'hallOfFame':
-                fixed.append('栄誉の殿堂')
-            elif kind == 'rival' and owner:
-                fixed.append(f'{owner}を撃破')
-            else:
-                fixed.append('未確認です')
-                caution = True
-        results = fixed + (['多数の交易商・祭りからランダム入手（低確率）'] if len(pool) >= POOL_THRESHOLD else pool)
-        return list(dict.fromkeys(results)), caution
+    def sources(guid: int) -> list[str]:
+        """手順3で作る取得先。ここではライバル撃破の行だけを作る（残りは手順3bが assets.xml から作る）"""
+        out = [f"{name(s['owner'])}を撃破" for s in item_sources.get(guid, []) if s['kind'] == 'rival' and name(s['owner'])]
+        return list(dict.fromkeys(out))
 
     # 1. 値の修正と 2. 削除
     for it in items:
@@ -270,8 +221,7 @@ def main() -> None:
         guid = str(q['guid'])
         if guid in known or guid in REMOVED:
             continue
-        src, caution = sources(q)
-        boost = q.get('boost')
+        has_boost = q['template'] == 'ItemWithBoost'
         entry = {
             'guid': guid,
             'nameJa': tx(q['loca']),
@@ -280,16 +230,16 @@ def main() -> None:
             'niche': q['niche'],
             'price': str(int(q['tradePrice'])) if q.get('tradePrice') else '',
             'description': '',  # 手順5で入れる
-            'effects': lines(q['effect'].get('buffs')),
+            'effects': effect_text.effect_lines(q['guid']),
         }
-        if boost:
-            entry['boostHint'] = tx(boost.get('hint'))
-            entry['boostEffects'] = lines(boost.get('buffs'))
+        if has_boost:
+            entry['boostHint'] = ''  # 手順5で入れる
+            entry['boostEffects'] = effect_text.boost_lines(q['guid'])
             entry['boostCondition'] = ''  # 手順5で入れる
         entry['targets'] = pool_names(q['effect'].get('targets', []))
-        entry['source'] = src
-        entry['sourceCaution'] = caution
-        entry['allocation'] = ALLOCATION_JA.get(q['allocation'], q['allocation'])
+        entry['source'] = sources(q['guid'])
+        entry['sourceCaution'] = False
+        entry['allocation'] = ALLOCATION_JA.get(effect_text.R.get(q['guid'])['v'].get('/Item[0]/Allocation') or 'Villa', '')
         index = next((n for n, i in enumerate(items) if str(i['guid']) == guid), None)
         if index is None:
             items.append(entry)
@@ -302,7 +252,6 @@ def main() -> None:
     #     2.1の文のままだと、3.0で加わった相手(ヘロン・カンディス)が抜ける。Planner の確率は契約・撃破ドロップで
     #     「何も出ない枠」を数えておらず、値が大きい。tools/assets_item_sources.py はその枠も数える(2.1の旧データと一致を確認済み)。
     #     クエスト・栄誉の殿堂・ライバル撃破の行はそのまま残す。表示する行が11件以上なら、まとめ表示にする
-    item_sources = load_item_sources()
     extra_sources = load_quest_and_fame_sources(item_sources)
     quest_title = {q['guid']: q['name'] for q in json.loads(QUESTS_LIST.read_text(encoding='utf-8'))}
     fame = [g for g, v in extra_sources.items() if v[0]['kind'] == 'hallOfFame']
