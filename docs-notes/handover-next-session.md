@@ -1,8 +1,17 @@
-# 引き継ぎ: 次回セッション向け（2026-12-20 夜 更新・第95版）
+# 引き継ぎ: 次回セッション向け（2026-12-21 更新・第96版）
 
 この文書には「今の状態・次の任務・保留・注意点」だけを書く。完了した作業の記録は `docs-notes/handover-archive.md` に移してあり、開始時に読む必要はない（文中の「アーカイブX節」で必要な箇所だけ引く）。
 
 ## git状態
+- **（2026-12-21・第96版）アイテムの取得先を assets.xml から作る方式にした: 全て push 済み（公開の最新 `b8529ea6`）。更新履歴は足していない（未決）**
+  - **きっかけ**: 「小宇宙学者-マクロビウス・ミヌキアヌス」(80221) の取得先にヘロン地方長官が無かった。原因は `apply-items-v3.py` が、2.1に無い新しい項目の取得先しか作り直さず、2.1由来の項目は2.1のデータ（Item Inspector）の古い文面のままだったこと（DLC03で加わったヘロン・カンディス・新しい祭り4種が抜けていた）。
+  - **新モジュール `tools/assets_item_sources.py`**: v3.0.2-steam の assets.xml の抽選プールから、取引・契約・撃破ドロップ・祭り・来訪者・スキルの報酬・ライバル撃破の取得先と確率を計算する（`assets_items.py` と同じ作り）。商人の `/Trader/OfferedItems`・`/ContractProvider/ItemRewards/Item[n]/ItemRewardPool`（n=0,1,2 が並・良・最高）・`/Participant/ShipDropRewardPool`、祭りの `/Festival/ItemRewardPool`、来訪者の `/VisitorsConfig/VisitorPools`、研究の `/Tech/Rewards/Items/Item[n]/ItemAsset`。重み0の枠は入手先にしない。
+  - **Planner の契約・撃破ドロップの確率は間違い**: 契約の報酬プールにある「何も出ない枠」（重みだけあってアイテムが無い）を数えておらず、契約(並)は約10倍、(良)は約3.3倍、(最高)は2倍の値。assets.xml の計算は、2.1由来の旧データ（取引・契約・撃破ドロップ235行・祭り75行）と全件一致。取引・祭り・来訪者・スキルは Planner と一致。DLC03の33件に入っていた Planner の誤った契約・撃破の確率も直った。
+  - **`apply-items-v3.py` の手順3b**: 全項目の確率つき取得先を assets.xml から作り直す。表示する行（表示する相手・祭り・来訪者・スキル）が11件以上ならまとめ表示（`POOL_THRESHOLD`）。クエスト・栄誉の殿堂・ライバル撃破の行はそのまま残す。表示する相手は `SHOWN_OWNER`（ユリア・アウグスタとライバルは出さない。ウァレリアは2人いるので確率の高い方）。`build-item-source-kinds.py` も同じ元データ（クエスト・栄誉の殿堂だけ Planner）。結果として 44118・54023 はまとめ表示になった。2.1由来の項目で消えた行・値が変わった行は無い（増えたのはヘロン・カンディス・DLC03の祭り4種）。
+  - **クエストの取得先**: assets.xml をたどる方法（StoryLine の `/StoryLine/StartConnector` から部品の参照をたどり、報酬の行動 `ActionAddGoodsToItemContainer`・`ActionAddItemToMetaStorage`・`/Reward/RewardAssets`・`ActionReplaceItem` の NewItem・`ActionBindItemToQuest` を探す）で、449件中437件が Planner と同じ部品の集合、報酬91件中80件がサイトと一致した。たどり方が広すぎて、共有の報酬部品から別のクエスト（例: 150118 噴火の総督の判断）まで入る例がある。**まだ assets.xml 化していない**（`items-full.json` のクエスト行は、既存の文と `normalize-item-quest-sources.py` のまま）。ユーザー判断で5件を直した（`normalize-item-quest-sources.py` の `EXTRA_QUEST_SOURCES` と新しい `REPLACE_QUEST_SOURCES`）: 71438・71441「双子の原石」→「チュートリアル: 生産力」、94567「外交: ケルトの捕虜」→「外交: 先人たちのルーツ」、44112 に「行方不明の商品」、159507 に「ディアナのコレクション」を追加。いずれも画面の見出しとの食い違い・報酬が確実かは実機で未確認。145271・147974 の 150118 は足していない。
+  - **未着手**: 栄誉の殿堂（11件）の assets.xml での探し方／クエストの assets.xml 化（上記）／更新履歴の追記／`apply-items-v3.py` はまだ Planner のカタログ（効果文・新しい項目の作成）を読む。
+  - **bun**: このPCは 1.4.4。1.5 は 2026-12-18 に出たが、ユーザー判断で 1.5.1 以降まで様子見（調査: `bun.lock` や scripts への影響は見当たらないが、Windows の libuv 廃止で IPC・fs が15〜17%以上遅くなる。移行ガイドは未確認）。更新するなら先に `C:\Users\kojif\.bun\bin\bun.exe` をコピーして退避し、`bun install`・`git diff bun.lock`・`build:site`・`check:mobile` で確かめる。
+  - **落とし穴**: 取得先を直すときは `python -I tools/apply-items-v3.py` → `normalize-item-quest-sources.py` → `build-item-source-kinds.py` → `bun run build:site` の順。`apply-items-v3.py` は再実行しても差分が出ない（冪等）ことを確かめてある。
 - **（2026-12-20 夜・第95版）取引アイテムの2ページ・パッケージ更新・計算機のリセットボタンを公開した: 全て push 済み（公開の最新 `f8dd3710`。以降は引き継ぎ書のみの更新）・作業ツリーはクリーン・デプロイ success**。経緯はアーカイブBV節。
   - **新ページ**: `/wiki/trader-stock`「交易商別取引アイテム」（取引できる401件を交易商10人ごとに。確率・価格・他の取引相手・並べ替え）と、`/wiki/trader-items`「特定の取引相手から購入できるアイテム」（1人の交易商だけのアイテム82件。切替・並べ替え・確率）。左メニューと上部メニューにも載せた。
   - **確率は assets.xml（3.0.2）から再現できる**（報酬プールの重み。Planner の2,094組と完全一致）。取引の相手も3.0.2と一致。確率は実機では未確認（ページに「未確認」の注記つき）。
