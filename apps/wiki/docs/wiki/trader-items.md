@@ -8,6 +8,7 @@ import { ref, computed } from 'vue'
 import { withBase } from 'vitepress'
 import { data } from './items.data.ts'
 import { fmtList, fmtPrice } from './items-format'
+import { SORTS, useTradeSort } from './trader-sort'
 
 // 「取引」の相手が1人だけのアイテムを、相手ごとにまとめる（件数の多い順）
 const groups = computed(() => {
@@ -26,6 +27,14 @@ const total = computed(() => groups.value.reduce((n, g) => n + g.items.length, 0
 // 見ている交易商（件数の多い順の先頭から始める）
 const selected = ref(groups.value[0]?.trader ?? '')
 const current = computed(() => groups.value.find((g) => g.trader === selected.value) ?? { trader: '', items: [] })
+
+/** 取引1回でそのアイテムが出る確率（元データは0〜1）。値が無いときは「—」 */
+function fmtChance(chance: number | undefined): string {
+  return chance === undefined ? '—' : `${(chance * 100).toFixed(2)}%`
+}
+
+const { sortKey, descending, chooseSort, sortItems } = useTradeSort(selected)
+const rows = computed(() => sortItems(current.value.items))
 </script>
 
 # 特定の取引相手から購入できるアイテム
@@ -35,7 +44,7 @@ const current = computed(() => groups.value.find((g) => g.trader === selected.va
 - 他の入手先（クエストの報酬・契約など）も持つアイテムを含みます。
 - ウァレリアは、ラティウムとアイギュプトにそれぞれいるので、別の相手として分けています。
 - カエシリアとの取引は、黒曜石で払います（価格の欄は黒曜石の枚数です）。
-- 取引の相手は、ゲーム内データ（アップデート3.0.2）の交易商の品ぞろえと照合しています。全アイテムの絞り込みは[アイテム一覧](/wiki/items)で行えます。
+- 取引の相手は、ゲーム内データ（アップデート3.0.2）の交易商の品ぞろえと照合しています。確率は Planner（3.0.1）のデータで、実機での確認はまだです。全アイテムの絞り込みは[アイテム一覧](/wiki/items)で行えます。
 
 <div class="trader-tabs">
 <button v-for="g in groups" :key="g.trader" type="button" :class="{ active: g.trader === selected }" @click="selected = g.trader">{{ g.trader }}（{{ g.items.length }}）</button>
@@ -43,11 +52,16 @@ const current = computed(() => groups.value.find((g) => g.trader === selected.va
 
 ## {{ current.trader }}（{{ current.items.length }}件）
 
+<div class="trader-tabs sort-tabs">
+<span>並べ替え:</span>
+<button v-for="s in SORTS" :key="s.key" type="button" :class="{ active: s.key === sortKey }" @click="chooseSort(s.key)">{{ s.label }}<template v-if="s.key === sortKey">（{{ descending ? '高い順' : '低い順' }}）</template></button>
+</div>
+
 <div class="stack-table">
 <table>
-<thead><tr><th>名前</th><th>レアリティ</th><th>分類</th><th>効果</th><th>対象</th><th>価格</th></tr></thead>
+<thead><tr><th>名前</th><th>レアリティ</th><th>分類</th><th>効果</th><th>対象</th><th>確率</th><th>価格</th></tr></thead>
 <tbody>
-<tr v-for="item in current.items" :key="item.guid">
+<tr v-for="item in rows" :key="item.guid">
 <td data-label="名前">{{ item.nameJa }}</td>
 <td data-label="レアリティ">{{ item.rarityJa }}</td>
 <td data-label="分類">{{ item.nicheJa }}</td>
@@ -58,6 +72,7 @@ const current = computed(() => groups.value.find((g) => g.trader === selected.va
 </template>
 <template v-else>—</template>
 </td>
+<td data-label="確率">{{ fmtChance(item.tradeChances[selected]) }}</td>
 <td data-label="価格">{{ fmtPrice(item) }}</td>
 </tr>
 </tbody>

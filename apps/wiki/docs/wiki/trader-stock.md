@@ -7,6 +7,7 @@ description: Anno 117（アノ117）の交易商ごとに、取引で買える�
 import { ref, computed } from 'vue'
 import { data } from './items.data.ts'
 import { fmtList, fmtPrice } from './items-format'
+import { SORTS, useTradeSort } from './trader-sort'
 
 // 「取引」で買えるアイテムだけを取り出し、交易商ごとにまとめる（アイテムの多い順）
 const tradeItems = data.items.filter((i) => (i.sourceOwners['取引'] ?? []).length > 0)
@@ -20,42 +21,8 @@ const traders = (() => {
 
 const selected = ref(traders[0]?.name ?? '')
 
-// 並べ替え。選ぶと「高い順」、同じボタンをもう一度押すと「低い順」。同じ値のときは名前の五十音順
-const RARITY_ORDER = ['ヒロイック', 'レジェンダリー', 'ユニーク', 'エピック', 'レア', 'アンコモン', 'コモン', 'クエストアイテム']
-const SORTS = [
-  { key: 'rarity', label: 'レアリティ順' },
-  { key: 'chance', label: '確率順' },
-  { key: 'price', label: '価格順' },
-] as const
-const sortKey = ref<(typeof SORTS)[number]['key']>('rarity')
-const descending = ref(true)
-
-function chooseSort(key: typeof sortKey.value): void {
-  if (sortKey.value === key) descending.value = !descending.value
-  else {
-    sortKey.value = key
-    descending.value = true
-  }
-}
-
-type TradeItem = (typeof tradeItems)[number]
-const rarityRank = (i: TradeItem) => RARITY_ORDER.indexOf(i.rarityJa) === -1 ? RARITY_ORDER.length : RARITY_ORDER.indexOf(i.rarityJa)
-// 価格が無いものは最後にする。コインと黒曜石は元データの価格（コイン換算）で比べる
-const priceValue = (i: TradeItem) => Number(i.price) || 0
-const chanceValue = (i: TradeItem) => i.tradeChances[selected.value] ?? 0
-
-const rows = computed(() => {
-  const list = tradeItems.filter((i) => i.sourceOwners['取引'].includes(selected.value))
-  const byName = (a: TradeItem, b: TradeItem) => a.nameJa.localeCompare(b.nameJa, 'ja')
-  // 「高い順」の値の差（正なら a が後ろ）。レアリティは順位の小さい方が高い
-  const diff: Record<string, (a: TradeItem, b: TradeItem) => number> = {
-    rarity: (a, b) => rarityRank(a) - rarityRank(b),
-    chance: (a, b) => chanceValue(b) - chanceValue(a),
-    price: (a, b) => priceValue(b) - priceValue(a),
-  }
-  const sign = descending.value ? 1 : -1
-  return [...list].sort((a, b) => sign * diff[sortKey.value](a, b) || byName(a, b))
-})
+const { sortKey, descending, chooseSort, sortItems } = useTradeSort(selected)
+const rows = computed(() => sortItems(tradeItems.filter((i) => i.sourceOwners['取引'].includes(selected.value))))
 
 /** 取引1回でそのアイテムが出る確率（元データは0〜1）。値が無いときは「—」 */
 function fmtChance(chance: number | undefined): string {
