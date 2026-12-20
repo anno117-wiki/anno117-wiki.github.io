@@ -44,7 +44,7 @@ const rows = computed(() => sortItems(current.value.items))
 - 他の入手先（クエストの報酬・契約など）も持つアイテムを含みます。
 - ウァレリアは、ラティウムとアイギュプトにそれぞれいるので、別の相手として分けています。
 - カエシリアとの取引は、黒曜石で払います（価格の欄は黒曜石の枚数です）。
-- 取引の相手は、ゲーム内データ（アップデート3.0.2）の交易商の品ぞろえと照合しています。確率は Planner（3.0.1）のデータで、実機での確認はまだです。全アイテムの絞り込みは[アイテム一覧](/wiki/items)で行えます。
+- 取引の相手と確率は、ゲーム内データ（アップデート3.0.2）の交易商の品ぞろえから確かめています。確率は、実機では未確認です。全アイテムの絞り込みは[アイテム一覧](/wiki/items)で行えます。
 
 <div class="trader-tabs">
 <button v-for="g in groups" :key="g.trader" type="button" :class="{ active: g.trader === selected }" @click="selected = g.trader">{{ g.trader }}（{{ g.items.length }}）</button>
