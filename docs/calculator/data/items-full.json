@@ -408,7 +408,7 @@
     "boostCondition": "",
     "targets": "市場",
     "source": [
-      "クエスト「双子の原石」"
+      "クエスト「チュートリアル: 生産力」"
     ],
     "sourceCaution": false,
     "allocation": "住居"
@@ -429,7 +429,7 @@
     "boostCondition": "",
     "targets": "住居",
     "source": [
-      "クエスト「双子の原石」"
+      "クエスト「チュートリアル: 生産力」"
     ],
     "sourceCaution": false,
     "allocation": "住居"
@@ -473,7 +473,7 @@
     "boostCondition": "",
     "targets": "住居",
     "source": [
-      "クエスト「外交: ケルトの捕虜」"
+      "クエスト「外交: 先人たちのルーツ」"
     ],
     "sourceCaution": false,
     "allocation": "住居"
@@ -5001,6 +5001,7 @@
     "boostCondition": "",
     "targets": "ワイン醸造業者、ブドウ園、養蜂場",
     "source": [
+      "クエスト「行方不明の商品」",
       "多数の交易商・祭りからランダム入手（低確率）"
     ],
     "sourceCaution": false,
@@ -12557,6 +12558,7 @@
     "boostCondition": "有効な島の祭神: イシス・バステト",
     "targets": "総督のヴィラ",
     "source": [
+      "クエスト「ディアナのコレクション」",
       "クエスト「パンドラのアンフォラ」"
     ],
     "sourceCaution": false,
