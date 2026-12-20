@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """アイテムの items-full.json に、ゲーム3.0の変更を当てる。
 
-入力 : _local/anno-official-data/v3.0.1-planner/item_catalog.json (Anno 117 Planner v1.0.0。効果文・取得先つき)
+入力 : _local/anno-official-data/v3.0.1-planner/item_catalog.json (Anno 117 Planner v1.0.0。効果文)
+       _local/anno-official-data/v3.0.2-steam/assets.xml (確率つきの取得先。tools/assets_item_sources.py)
        説明文・覚醒のヒントと条件は assets.xml (tools/assets_item_conditions.py)
 出力 : packages/shared/public/data/items-full.json (既存の項目は直接直し、新しい項目を足す)
 
@@ -16,6 +17,8 @@
    - 効果文: カタログの効果行から「項目: 値」「対象: 項目 値」を作る
    - 取得先: build-items-ja.py と同じ書式にする(「NPC名との取引・契約・撃破ドロップ」「祭りの報酬」「来訪者イベントの報酬」など)。
      取引・祭りなどの確率つきの取得先が11件以上ある項目は「多数の交易商・祭りからランダム入手（低確率）」にまとめる
+3b. 全項目の確率つきの取得先(取引・契約・撃破ドロップ・祭り・来訪者・スキルの報酬)を assets.xml から作り直す(tools/assets_item_sources.py)。
+    表示する行が11件以上なら、まとめ表示にする。クエスト・栄誉の殿堂・ライバル撃破の行はそのまま残す
 4. 手で確かめた直しを当てる
 5. 全項目の説明文・覚醒のヒントと条件を assets.xml の値にする
 """
@@ -27,6 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from assets_item_conditions import load_item_texts  # noqa: E402
+from assets_item_sources import load_item_sources  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 PLANNER = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-planner'
@@ -171,7 +175,7 @@ SHOWN_OWNER = {
     37494: 'ウォアダ', 37495: 'カエソ', 145051: 'カエシリア', 153067: 'ヘロン地方長官',
     153069: 'カシュタのカンディス', 31637: 'カリドゥス',
 }
-POOL_KIND_ORDER = {'visitors': 0, 'festival': 1, 'trader': 2, 'contract': 3, 'shipDrop': 4}
+POOL_KIND_ORDER = {'research': 0, 'visitors': 1, 'festival': 2, 'trader': 3, 'contract': 4, 'shipDrop': 5}
 def tx(t) -> str:
     return (t.get('japanese', '') if isinstance(t, dict) else str(t or '')).replace(ZW, '')
 
@@ -289,36 +293,43 @@ def main() -> None:
         added.append(entry['nameJa'])
 
 
-    # 3b. 2.1からある項目の取得先のうち、確率つきの抽選分(取引・契約・撃破ドロップ・祭り・来訪者)を3.0の元データで作り直す。
-    #     2.1の文のままだと、3.0で加わった相手(ヘロン・カンディス)が抜け、契約の確率も古い。
-    #     クエスト・栄誉の殿堂・ライバル撃破・スキルの報酬の行はそのまま残す。候補が11件以上なら、手順3と同じくまとめ表示にする
-    catalog_by_guid = {str(q['guid']): q for q in cat['items']}
+    # 3b. 全項目の取得先のうち、確率つきの抽選分(取引・契約・撃破ドロップ・祭り・来訪者・スキルの報酬)を assets.xml から作り直す。
+    #     2.1の文のままだと、3.0で加わった相手(ヘロン・カンディス)が抜ける。Planner の確率は契約・撃破ドロップで
+    #     「何も出ない枠」を数えておらず、値が大きい。tools/assets_item_sources.py はその枠も数える(2.1の旧データと一致を確認済み)。
+    #     クエスト・栄誉の殿堂・ライバル撃破の行はそのまま残す。表示する行が11件以上なら、まとめ表示にする
+    item_sources = load_item_sources()
     pool_line = re.compile(r'（[\d.]+%）$')
     refreshed = 0
     for it in items:
-        q = catalog_by_guid.get(str(it['guid']))
-        if q is None or str(it['guid']) not in known:
-            continue
-        entries = [s for s in q['sources'] if s['kind'] in POOL_KIND_ORDER]
+        guid = str(it['guid'])
         shown = {}  # (種類, 契約の段階, 相手) -> (並び順, 確率)。ウァレリアのように同じ名前が2人いるものは、確率の高い方を出す
-        for s in entries:
+        entries = 0
+        for s in item_sources.get(int(guid), []):
             kind = s['kind']
-            owner = name(s['owner']) if kind == 'festival' else SHOWN_OWNER.get(s.get('owner'), '')
-            if kind in ('trader', 'contract', 'shipDrop') and not owner:
+            if kind == 'rival':
                 continue
+            if kind == 'research' or kind == 'festival':
+                owner = name(s['owner'])
+            elif kind == 'visitors':
+                owner = ''
+            else:
+                owner = SHOWN_OWNER.get(s['owner'], '')
+                if not owner:
+                    continue
+            entries += 1
             key = (kind, s.get('tier'), owner)
             order = (POOL_KIND_ORDER[kind], list(SHOWN_OWNER.values()).index(owner) if owner in SHOWN_OWNER.values() else 0, s.get('tier') or 0)
             shown[key] = (order, max(s['chance'], shown.get(key, (None, 0))[1]))
-        kept = [x for x in it.get('source', []) if not (pool_line.search(x) and not x.startswith('スキル「'))
+        kept = [x for x in it.get('source', []) if not pool_line.search(x)
                 and x not in ('多数の交易商・祭りからランダム入手（低確率）', '来訪者イベントの報酬')]
-        skill_lines = [x for x in kept if x.startswith('スキル「')]
-        if len(entries) + len(skill_lines) >= POOL_THRESHOLD:
-            lines_new = [x for x in kept if x not in skill_lines] + ['多数の交易商・祭りからランダム入手（低確率）']
+        if entries >= POOL_THRESHOLD:
+            lines_new = kept + ['多数の交易商・祭りからランダム入手（低確率）']
         else:
             texts_new = []
             for (kind, tier, owner), (order, chance) in sorted(shown.items(), key=lambda kv: kv[1][0]):
                 pct = f'{chance * 100:.3f}%'
                 texts_new.append('来訪者イベントの報酬（' + pct + '）' if kind == 'visitors'
+                                 else f'スキル「{owner}」の報酬（{pct}）' if kind == 'research'
                                  else f'{owner}の報酬（{pct}）' if kind == 'festival'
                                  else f'{owner}との取引（{pct}）' if kind == 'trader'
                                  else f'{owner}との契約（{CONTRACT_TIER_JA.get(tier, "？")}）（{pct}）' if kind == 'contract'

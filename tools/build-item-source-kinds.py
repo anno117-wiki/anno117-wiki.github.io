@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """アイテムごとの入手先の区分を作る（アイテム一覧の「入手先」絞り込み用）。
 
-入力 : _local/anno-official-data/v3.0.1-planner/item_catalog.json （取得先の元データ。種類 kind つき）
+入力 : _local/anno-official-data/v3.0.2-steam/assets.xml （取引・契約・撃破ドロップ・祭り・来訪者・スキルの報酬の元データ。tools/assets_item_sources.py）
+       _local/anno-official-data/v3.0.1-planner/item_catalog.json （クエスト・栄誉の殿堂の元データ。assets.xml からはまだ作っていない）
        packages/shared/public/data/items-full.json （アイテムの一覧。guid の突き合わせ先と、表示用の取得先の文）
        _local/anno-official-data/official_master.csv （祭りの名前）
 出力 : apps/wiki/docs/wiki/item-source-kinds.json   {guid: [区分, ...]}
@@ -23,6 +24,9 @@ import json
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from assets_item_sources import load_item_sources  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-planner' / 'item_catalog.json'
@@ -112,8 +116,13 @@ def main() -> int:
     if not CATALOG.exists():
         print(f'[ERROR] 元データがありません: {CATALOG}\n  （_local/ は Windows の開発PCにだけあります）', file=sys.stderr)
         return 1
-    catalog = json.loads(CATALOG.read_text(encoding='utf-8'))
-    catalog = catalog if isinstance(catalog, list) else next(v for v in catalog.values() if isinstance(v, list))
+    planner = json.loads(CATALOG.read_text(encoding='utf-8'))
+    planner = planner if isinstance(planner, list) else next(v for v in planner.values() if isinstance(v, list))
+    # 確率つきの取得先は assets.xml から、クエスト・栄誉の殿堂は Planner から
+    from_assets = load_item_sources()
+    catalog = [{'guid': q['guid'],
+                'sources': from_assets.get(int(q['guid']), []) + [x for x in q.get('sources', []) if x['kind'] in ('quest', 'hallOfFame')]}
+               for q in planner]
     kinds_by_guid: dict[str, set[str]] = {}
     unknown_kinds: set[str] = set()
     for it in catalog:
@@ -169,6 +178,9 @@ def main() -> int:
 
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     OUT_OWNERS.write_text(json.dumps(owners_out, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+    # 相手の並びは NPC_NAME の順にそろえる（毎回同じ並びにして、差分を小さくする）
+    npc_order = list(NPC_NAME.values())
+    chances_out = {g: dict(sorted(c.items(), key=lambda kv: npc_order.index(kv[0]))) for g, c in chances_out.items()}
     OUT_CHANCES.write_text(json.dumps(chances_out, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     names = sorted({n for v in owners_out.values() for ns in v.values() for n in ns})
     print(f'{OUT_OWNERS.relative_to(ROOT)}: {len(owners_out)}件・相手 {len(names)}種')
