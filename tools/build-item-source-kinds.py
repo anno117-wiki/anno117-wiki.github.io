@@ -52,12 +52,16 @@ CATALOG_KIND = {
 # 元データには、キャンペーン専用の交易商（ユリア・アウグスタ）、皇帝（ユリア）、ライバル（契約の相手）も入っているが、
 # 取得先の文には出していないので、ここにも入れない（入れると、文と絞り込みが食い違う）。
 NPC_NAME = {
-    27079: 'マンクス', 27124: 'コルヴィヌス', 32777: 'ディアナ', 32778: 'ウァレリア', 153068: 'ウァレリア',
+    27079: 'マンクス', 27124: 'コルヴィヌス', 32777: 'ディアナ', 32778: 'ウァレリア（ラティウム）', 153068: 'ウァレリア（アイギュプト）',
     37494: 'ウォアダ', 37495: 'カエソ', 145051: 'カエシリア', 153067: 'ヘロン地方長官',
     153069: 'カシュタのカンディス', 31637: 'カリドゥス',
 }
 OWNER_KIND = {'trader': '取引', 'contract': '契約', 'shipDrop': '敵の撃破ドロップ', 'festival': '祭りの報酬'}
 TEXT_SUFFIX = {'取引': 'との取引', '契約': 'との契約', '敵の撃破ドロップ': 'との撃破ドロップ', '祭りの報酬': 'の報酬'}
+# ウァレリアは、元データに2人いる（32778 はラティウムの交易商、153068 はアイギュプトの交易商。AllowedRegions で確認）。
+# 取得先の文は両方を「ウァレリア」と書くので、絞り込みでは地域を付けて分ける。文から拾う名前は、地域が分からないので入れない
+# （元データの相手で足りる。文にだけあるウァレリアは無いことを確認済み）
+UNSPLIT_TEXT_NAMES = {'ウァレリア'}
 # 取得先の文に出ていない祭り（元データにあるが、名前が公式データに無いもの）は入れない
 
 
@@ -152,7 +156,7 @@ def main() -> int:
         owners = {k: set(v) for k, v in owners_by_guid.get(guid, {}).items()}
         for source in item.get('source') or []:
             parsed = owners_from_text(source)
-            if parsed:
+            if parsed and parsed[1] not in UNSPLIT_TEXT_NAMES:
                 owners.setdefault(parsed[0], set()).add(parsed[1])
         if owners:
             owners_out[guid] = {k: sorted(owners[k]) for k in KIND_ORDER if k in owners}
