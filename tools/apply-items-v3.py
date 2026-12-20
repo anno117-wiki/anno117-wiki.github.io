@@ -164,6 +164,14 @@ VILLA_ITEMS = {'159507', '181026'}  # ミウト、キャットゥルス
 ALLOCATION_JA = {'Villa': '住居', 'Ship': '船'}
 CONTRACT_TIER_JA = {0: '並', 1: '良', 2: '最高'}
 POOL_THRESHOLD = 11
+# 2.1からある項目の取得先を作り直すときに表示する相手(元データの GUID -> 表示名)。tools/build-item-source-kinds.py の NPC_NAME と同じ。
+# 元データには、キャンペーン専用の交易商・皇帝(ユリア・アウグスタ)、ライバル(契約の相手)も入っているが、取得先の文には出さない。
+SHOWN_OWNER = {
+    27079: 'マンクス', 27124: 'コルヴィヌス', 32777: 'ディアナ', 32778: 'ウァレリア', 153068: 'ウァレリア',
+    37494: 'ウォアダ', 37495: 'カエソ', 145051: 'カエシリア', 153067: 'ヘロン地方長官',
+    153069: 'カシュタのカンディス', 31637: 'カリドゥス',
+}
+POOL_KIND_ORDER = {'visitors': 0, 'festival': 1, 'trader': 2, 'contract': 3, 'shipDrop': 4}
 def tx(t) -> str:
     return (t.get('japanese', '') if isinstance(t, dict) else str(t or '')).replace(ZW, '')
 
@@ -280,6 +288,47 @@ def main() -> None:
             items[index] = entry
         added.append(entry['nameJa'])
 
+
+    # 3b. 2.1からある項目の取得先のうち、確率つきの抽選分(取引・契約・撃破ドロップ・祭り・来訪者)を3.0の元データで作り直す。
+    #     2.1の文のままだと、3.0で加わった相手(ヘロン・カンディス)が抜け、契約の確率も古い。
+    #     クエスト・栄誉の殿堂・ライバル撃破・スキルの報酬の行はそのまま残す。候補が11件以上なら、手順3と同じくまとめ表示にする
+    catalog_by_guid = {str(q['guid']): q for q in cat['items']}
+    pool_line = re.compile(r'（[\d.]+%）$')
+    refreshed = 0
+    for it in items:
+        q = catalog_by_guid.get(str(it['guid']))
+        if q is None or str(it['guid']) not in known:
+            continue
+        entries = [s for s in q['sources'] if s['kind'] in POOL_KIND_ORDER]
+        shown = {}  # (種類, 契約の段階, 相手) -> (並び順, 確率)。ウァレリアのように同じ名前が2人いるものは、確率の高い方を出す
+        for s in entries:
+            kind = s['kind']
+            owner = name(s['owner']) if kind == 'festival' else SHOWN_OWNER.get(s.get('owner'), '')
+            if kind in ('trader', 'contract', 'shipDrop') and not owner:
+                continue
+            key = (kind, s.get('tier'), owner)
+            order = (POOL_KIND_ORDER[kind], list(SHOWN_OWNER.values()).index(owner) if owner in SHOWN_OWNER.values() else 0, s.get('tier') or 0)
+            shown[key] = (order, max(s['chance'], shown.get(key, (None, 0))[1]))
+        kept = [x for x in it.get('source', []) if not (pool_line.search(x) and not x.startswith('スキル「'))
+                and x not in ('多数の交易商・祭りからランダム入手（低確率）', '来訪者イベントの報酬')]
+        skill_lines = [x for x in kept if x.startswith('スキル「')]
+        if len(entries) + len(skill_lines) >= POOL_THRESHOLD:
+            lines_new = [x for x in kept if x not in skill_lines] + ['多数の交易商・祭りからランダム入手（低確率）']
+        else:
+            texts_new = []
+            for (kind, tier, owner), (order, chance) in sorted(shown.items(), key=lambda kv: kv[1][0]):
+                pct = f'{chance * 100:.3f}%'
+                texts_new.append('来訪者イベントの報酬（' + pct + '）' if kind == 'visitors'
+                                 else f'{owner}の報酬（{pct}）' if kind == 'festival'
+                                 else f'{owner}との取引（{pct}）' if kind == 'trader'
+                                 else f'{owner}との契約（{CONTRACT_TIER_JA.get(tier, "？")}）（{pct}）' if kind == 'contract'
+                                 else f'{owner}との撃破ドロップ（{pct}）')
+            lines_new = kept + texts_new
+        lines_new = list(dict.fromkeys(lines_new))
+        if lines_new != it.get('source'):
+            it['source'] = lines_new
+            refreshed += 1
+
     # 対象の直しは、3.0の項目を作り直した後に当てる
     for it in items:
         for old, new in TARGET_FIX.get(str(it['guid']), []):
@@ -345,7 +394,7 @@ def main() -> None:
                 it[key] = value
 
     ITEMS.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding='utf-8', newline='\n')
-    print(f'削除 {removed}件、追加 {len(added)}件、合計 {len(items)}件')
+    print(f'削除 {removed}件、追加 {len(added)}件、取得先を作り直した既存項目 {refreshed}件、合計 {len(items)}件')
 
 
 if __name__ == '__main__':
