@@ -11,6 +11,8 @@ import itemTargetBuildingsJson from './item-target-buildings.json'
 import itemTargetPoolsJson from './item-target-pools.json'
 // アイテムごとの入手先の区分。tools/build-item-source-kinds.py で生成
 import itemSourceKindsJson from './item-source-kinds.json'
+// アイテムごとの入手先の相手（交易商など・祭り）。同じスクリプトで生成
+import itemSourceOwnersJson from './item-source-owners.json'
 
 // 対象名 -> リンク先の解決に使う対応表
 const GOOD_ID_BY_NAME_JA: Record<string, string> = {}
@@ -163,6 +165,8 @@ const SOURCE_KIND_ORDER = [
   '栄誉の殿堂',
 ]
 
+const FESTIVAL_KIND = '祭りの報酬'
+
 interface ItemEntry {
   guid: string
   nameJa: string
@@ -188,12 +192,14 @@ interface ItemEntry {
   source: string[]
   /** 入手先の区分（絞り込み用。表には出さない） */
   sourceKinds: string[]
+  /** 入手先の相手（区分ごと。「取引」→[ウァレリア, ...]）。絞り込み用で、表には出さない */
+  sourceOwners: Record<string, string[]>
   sourceCaution: boolean
   allocation: string
 }
 
 export default {
-  load(): { items: ItemEntry[]; niches: string[]; rarities: string[]; targets: string[]; regionOptions: { value: string; label: string }[]; pools: { name: string; buildings: string[] }[]; sourceKinds: string[] } {
+  load(): { items: ItemEntry[]; niches: string[]; rarities: string[]; targets: string[]; regionOptions: { value: string; label: string }[]; pools: { name: string; buildings: string[] }[]; sourceKinds: string[]; sourceOwnerOptions: { group: string; names: string[] }[] } {
     const nicheIndex = Object.fromEntries(NICHE_ORDER.map((n, i) => [n, i]))
 
     const items: ItemEntry[] = (itemsFull as any[])
@@ -217,6 +223,7 @@ export default {
         boostCondition: row.boostCondition ?? '',
         source: Array.isArray(row.source) ? row.source : [],
         sourceKinds: (itemSourceKindsJson as Record<string, string[]>)[row.guid] ?? [],
+        sourceOwners: (itemSourceOwnersJson as Record<string, Record<string, string[]>>)[row.guid] ?? {},
         sourceCaution: Boolean(row.sourceCaution),
         allocation: row.allocation ?? '',
         _nicheRank: nicheIndex[row.niche] ?? 99,
@@ -264,6 +271,19 @@ export default {
 
     const sourceKinds = SOURCE_KIND_ORDER.filter((k) => items.some((i) => i.sourceKinds.includes(k)))
 
-    return { items, niches, rarities, targets, regionOptions, pools, sourceKinds }
+    // 相手の選択肢: 交易商など（取引・契約・撃破ドロップの相手）と、祭り
+    const traderNames = new Set<string>()
+    const festivalNames = new Set<string>()
+    for (const item of items) {
+      for (const [kind, names] of Object.entries(item.sourceOwners)) {
+        for (const name of names) (kind === FESTIVAL_KIND ? festivalNames : traderNames).add(name)
+      }
+    }
+    const sourceOwnerOptions = [
+      { group: '交易商など', names: [...traderNames].sort((a, b) => a.localeCompare(b, 'ja')) },
+      { group: '祭り', names: [...festivalNames].sort((a, b) => a.localeCompare(b, 'ja')) },
+    ].filter((g) => g.names.length > 0)
+
+    return { items, niches, rarities, targets, regionOptions, pools, sourceKinds, sourceOwnerOptions }
   },
 }

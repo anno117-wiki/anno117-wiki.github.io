@@ -3,7 +3,10 @@
 
 入力 : _local/anno-official-data/v3.0.1-planner/item_catalog.json （取得先の元データ。種類 kind つき）
        packages/shared/public/data/items-full.json （アイテムの一覧。guid の突き合わせ先と、表示用の取得先の文）
-出力 : apps/wiki/docs/wiki/item-source-kinds.json  {guid: [区分, ...]}
+       _local/anno-official-data/official_master.csv （祭りの名前）
+出力 : apps/wiki/docs/wiki/item-source-kinds.json   {guid: [区分, ...]}
+       apps/wiki/docs/wiki/item-source-owners.json  {guid: {区分: [相手の名前, ...]}}
+         相手 = 取引・契約・撃破ドロップの交易商など、祭りの名前（「どの相手から入るか」の絞り込み用）
 
 なぜ元データから作るか:
   items-full.json の取得先は、確率つきの取得先が11件以上ある項目を
@@ -24,6 +27,8 @@ ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-planner' / 'item_catalog.json'
 ITEMS = ROOT / 'packages' / 'shared' / 'public' / 'data' / 'items-full.json'
 OUT = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'item-source-kinds.json'
+OUT_OWNERS = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'item-source-owners.json'
+MASTER = ROOT / '_local' / 'anno-official-data' / 'official_master.csv'
 
 # 絞り込みの選択肢の並び（apps/wiki/docs/wiki/items.data.ts の SOURCE_KIND_ORDER と同じ）
 KIND_ORDER = [
@@ -41,6 +46,38 @@ CATALOG_KIND = {
     'festival': '祭りの報酬',
     'hallOfFame': '栄誉の殿堂',
 }
+
+
+# 相手の名前。アイテム一覧の取得先の文（「ウァレリアとの取引」など）と同じ表記にそろえる。
+# 元データには、キャンペーン専用の交易商（ユリア・アウグスタ）、皇帝（ユリア）、ライバル（契約の相手）も入っているが、
+# 取得先の文には出していないので、ここにも入れない（入れると、文と絞り込みが食い違う）。
+NPC_NAME = {
+    27079: 'マンクス', 27124: 'コルヴィヌス', 32777: 'ディアナ', 32778: 'ウァレリア', 153068: 'ウァレリア',
+    37494: 'ウォアダ', 37495: 'カエソ', 145051: 'カエシリア', 153067: 'ヘロン地方長官',
+    153069: 'カシュタのカンディス', 31637: 'カリドゥス',
+}
+OWNER_KIND = {'trader': '取引', 'contract': '契約', 'shipDrop': '敵の撃破ドロップ', 'festival': '祭りの報酬'}
+TEXT_SUFFIX = {'取引': 'との取引', '契約': 'との契約', '敵の撃破ドロップ': 'との撃破ドロップ', '祭りの報酬': 'の報酬'}
+# 取得先の文に出ていない祭り（元データにあるが、名前が公式データに無いもの）は入れない
+
+
+def festival_names() -> dict[int, str]:
+    import csv
+    names: dict[int, str] = {}
+    for row in csv.DictReader(MASTER.open(encoding='utf-8')):
+        if row.get('template') == 'Festival' and row.get('officialJA'):
+            names[int(row['\ufeffguid'])] = row['officialJA'].replace('\u200b', '')
+    return names
+
+
+def owners_from_text(source: str) -> tuple[str, str] | None:
+    """表示用の取得先の文（「ウァレリアとの取引（1.018%）」）から、区分と相手の名前を取り出す"""
+    s = re.sub(r'（[^（）]*%）$', '', source)
+    s = re.sub(r'（(並|良|最高)）$', '', s)
+    for kind, suffix in TEXT_SUFFIX.items():
+        if s.endswith(suffix) and not s.startswith(('来訪者', 'スキル', 'クエスト')):
+            return kind, s[: -len(suffix)]
+    return None
 
 
 def kind_from_text(source: str) -> str | None:
@@ -84,7 +121,20 @@ def main() -> int:
     if unknown_kinds:
         print(f'[注意] 区分に対応しない元データの kind があります: {sorted(unknown_kinds)}')
 
+    festivals = festival_names()
+    owners_by_guid: dict[str, dict[str, set[str]]] = {}
+    for it in catalog:
+        d = owners_by_guid.setdefault(str(it['guid']), {})
+        for s in it.get('sources', []):
+            kind = OWNER_KIND.get(s['kind'])
+            if not kind:
+                continue
+            name = festivals.get(s['owner']) if kind == '祭りの報酬' else NPC_NAME.get(s['owner'])
+            if name:
+                d.setdefault(kind, set()).add(name)
+
     items = json.loads(ITEMS.read_text(encoding='utf-8'))
+    owners_out: dict[str, dict[str, list[str]]] = {}
     result: dict[str, list[str]] = {}
     only_text: list[str] = []      # 表示の文にあって、元データに無い区分
     no_catalog: list[str] = []
@@ -99,8 +149,18 @@ def main() -> int:
             only_text.append(f'{guid} {item.get("nameJa")}: {sorted(extra)}')
         merged = from_catalog | from_text
         result[guid] = [k for k in KIND_ORDER if k in merged]
+        owners = {k: set(v) for k, v in owners_by_guid.get(guid, {}).items()}
+        for source in item.get('source') or []:
+            parsed = owners_from_text(source)
+            if parsed:
+                owners.setdefault(parsed[0], set()).add(parsed[1])
+        if owners:
+            owners_out[guid] = {k: sorted(owners[k]) for k in KIND_ORDER if k in owners}
 
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+    OUT_OWNERS.write_text(json.dumps(owners_out, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+    names = sorted({n for v in owners_out.values() for ns in v.values() for n in ns})
+    print(f'{OUT_OWNERS.relative_to(ROOT)}: {len(owners_out)}件・相手 {len(names)}種')
     counts = {k: sum(1 for v in result.values() if k in v) for k in KIND_ORDER}
     print(f'{OUT.relative_to(ROOT)}: {len(result)}件')
     for k, n in counts.items():
