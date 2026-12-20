@@ -5,6 +5,7 @@
        packages/shared/public/data/items-full.json （アイテムの一覧。guid の突き合わせ先と、表示用の取得先の文）
        _local/anno-official-data/official_master.csv （祭りの名前）
 出力 : apps/wiki/docs/wiki/item-source-kinds.json   {guid: [区分, ...]}
+       apps/wiki/docs/wiki/item-trade-chances.json  {guid: {交易商の名前: 取引1回でそのアイテムが出る確率(0〜1)}}（元データの取引のみ。カエシリアは固定の品なので無い）
        apps/wiki/docs/wiki/item-source-owners.json  {guid: {区分: [相手の名前, ...]}}
          相手 = 取引・契約・撃破ドロップの交易商など、祭りの名前（「どの相手から入るか」の絞り込み用）
 
@@ -28,6 +29,7 @@ CATALOG = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-planner' / 'item_cata
 ITEMS = ROOT / 'packages' / 'shared' / 'public' / 'data' / 'items-full.json'
 OUT = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'item-source-kinds.json'
 OUT_OWNERS = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'item-source-owners.json'
+OUT_CHANCES = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'item-trade-chances.json'
 MASTER = ROOT / '_local' / 'anno-official-data' / 'official_master.csv'
 
 # 絞り込みの選択肢の並び（apps/wiki/docs/wiki/items.data.ts の SOURCE_KIND_ORDER と同じ）
@@ -127,9 +129,13 @@ def main() -> int:
 
     festivals = festival_names()
     owners_by_guid: dict[str, dict[str, set[str]]] = {}
+    chances_out: dict[str, dict[str, float]] = {}
     for it in catalog:
         d = owners_by_guid.setdefault(str(it['guid']), {})
         for s in it.get('sources', []):
+            if s['kind'] == 'trader' and s['owner'] in NPC_NAME:
+                c = chances_out.setdefault(str(it['guid']), {})
+                c[NPC_NAME[s['owner']]] = max(c.get(NPC_NAME[s['owner']], 0), s['chance'])
             kind = OWNER_KIND.get(s['kind'])
             if not kind:
                 continue
@@ -163,6 +169,7 @@ def main() -> int:
 
     OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     OUT_OWNERS.write_text(json.dumps(owners_out, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+    OUT_CHANCES.write_text(json.dumps(chances_out, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     names = sorted({n for v in owners_out.values() for ns in v.values() for n in ns})
     print(f'{OUT_OWNERS.relative_to(ROOT)}: {len(owners_out)}件・相手 {len(names)}種')
     counts = {k: sum(1 for v in result.values() if k in v) for k in KIND_ORDER}

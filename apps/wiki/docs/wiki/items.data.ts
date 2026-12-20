@@ -13,6 +13,8 @@ import itemTargetPoolsJson from './item-target-pools.json'
 import itemSourceKindsJson from './item-source-kinds.json'
 // アイテムごとの入手先の相手（交易商など・祭り）。同じスクリプトで生成
 import itemSourceOwnersJson from './item-source-owners.json'
+// アイテムごとの、交易商ごとの取引の確率（0〜1）。同じスクリプトで生成
+import itemTradeChancesJson from './item-trade-chances.json'
 
 // 対象名 -> リンク先の解決に使う対応表
 const GOOD_ID_BY_NAME_JA: Record<string, string> = {}
@@ -194,6 +196,8 @@ interface ItemEntry {
   sourceKinds: string[]
   /** 入手先の相手（区分ごと。「取引」→[ウァレリア, ...]）。絞り込み用で、表には出さない */
   sourceOwners: Record<string, string[]>
+  /** 取引1回でこのアイテムが出る確率（0〜1）。交易商の名前ごと。取引の相手でない交易商は無い */
+  tradeChances: Record<string, number>
   sourceCaution: boolean
   allocation: string
 }
@@ -224,6 +228,7 @@ export default {
         source: Array.isArray(row.source) ? row.source : [],
         sourceKinds: (itemSourceKindsJson as Record<string, string[]>)[row.guid] ?? [],
         sourceOwners: (itemSourceOwnersJson as Record<string, Record<string, string[]>>)[row.guid] ?? {},
+        tradeChances: (itemTradeChancesJson as Record<string, Record<string, number>>)[row.guid] ?? {},
         sourceCaution: Boolean(row.sourceCaution),
         allocation: row.allocation ?? '',
         _nicheRank: nicheIndex[row.niche] ?? 99,

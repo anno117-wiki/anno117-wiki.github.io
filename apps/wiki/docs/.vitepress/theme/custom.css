@@ -130,6 +130,8 @@
   padding: 3px;
   white-space: normal;
   word-break: keep-all;
+  /* 長い項目名（「特定の取引相手から購入できるアイテム」など）が項目の枠からはみ出さず、折り返して枠に収まるようにする */
+  overflow-wrap: anywhere;
 }
 
 /* コンテンツ左余白縮小 */
@@ -707,4 +709,34 @@
   .VPDoc {
     padding-left: 32px !important;
   }
+}
+
+/* 交易商ごとの取引アイテム（trader-stock.md）: 交易商の切替ボタン */
+.vp-doc .trader-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.vp-doc .trader-tabs button {
+  padding: 6px 12px;
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 16px;
+  background-color: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.vp-doc .trader-tabs button.active {
+  border-color: var(--vp-c-brand-1);
+  background-color: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+  font-weight: 600;
+}
+.vp-doc .trader-tabs.sort-tabs {
+  align-items: center;
+}
+.vp-doc .trader-tabs.sort-tabs span {
+  font-size: 0.9rem;
+  color: var(--vp-c-text-2);
 }

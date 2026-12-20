@@ -307,7 +307,11 @@ export default defineConfig({
           },
           {
             text: 'アイテム',
-            items: [{ text: 'アイテム一覧', link: '/wiki/items' }],
+            items: [
+              { text: 'アイテム一覧', link: '/wiki/items' },
+              { text: '交易商別取引アイテム', link: '/wiki/trader-stock' },
+              { text: '特定の取引相手から購入できるアイテム', link: '/wiki/trader-items' },
+            ],
           },
           {
             text: 'クエスト・称賛',
@@ -412,7 +416,11 @@ export default defineConfig({
         },
         {
           text: 'アイテム',
-          items: [{ text: 'アイテム一覧', link: '/wiki/items' }],
+          items: [
+            { text: 'アイテム一覧', link: '/wiki/items' },
+            { text: '交易商別取引アイテム', link: '/wiki/trader-stock' },
+            { text: '特定の取引相手から購入できるアイテム', link: '/wiki/trader-items' },
+          ],
         },
         {
           text: 'クエスト・称賛',
