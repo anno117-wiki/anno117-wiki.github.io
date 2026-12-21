@@ -42,6 +42,29 @@ ITEM_VALUE_SPECS = (
     ('/UnitUpgrade/RewardMoneyPerDestroyedShipUpgrade', 'BuffUnitRewardMoneyPerDestroyedShip/Text', False, False),
     ('/UnitUpgrade/DistanceAttackRangeArcherModulePercentualUpgrade', 'BuffUnitDistanceAttackRangeArcherModulePercentual/Text', False, True),
     ('/UnitUpgrade/DistanceAttackRangeCatapultModulePercentualUpgrade', 'BuffUnitDistanceAttackRangeCatapultModulePercentual/Text', False, True),
+    ('/UnitUpgrade/AccuracyBallistaModuleUpgrage', 'BuffUnitAccuracyBallistaModule/Text', False, True),
+    ('/UnitUpgrade/AttackCone_BallistaModule', 'BuffUnitAttackConeBallistaModule/Text', False, False),
+    ('/UnitUpgrade/AttackCone_CatapultModule', 'BuffUnitAttackConeCatapultModule/Text', False, False),
+    ('/UnitUpgrade/DiscoveryRadiusUpgrade', 'BuffUnitDiscoveryRadius/Text', False, True),
+    ('/UnitUpgrade/DistanceAttackRangeBallistaModulePercentualUpgrade', 'BuffUnitDistanceAttackRangeBallistaModulePercentual/Text', False, True),
+    ('/UnitUpgrade/DistanceAttackRangePercentualUpgrade', 'BuffUnitDistanceAttackRangePercentual/Text', False, True),
+    ('/AqueductUpgrade/DistributorConsumedWaterUpgrade', 'BuffAqueductConsumption/Text', False, True),
+    ('/CityInstitutionUpgrade/ResolverRepairDurationUpgrade', 'BuffCityInstitutionRepairDuration/Text', False, True),
+    ('/CityInstitutionUpgrade/ResolverResolveDurationUpgrade', 'BuffCityInstitutionResolverDuration/Text', False, True),
+    ('/MovementUpgrade/BuffReduceNegativeWindImpactUpgrade', 'BuffReduceNegativeSpeedImpactOfWind/Text', False, True),
+    ('/MovementUpgrade/BuffTransferSpeedUpgrade', 'BuffTransferSpeed/Text', False, True),
+    ('/RaceTrackUpgrades/TrainingChargesUpgrade', 'BuffTrainingChargesUpgrade/Text', False, False),
+    ('/RepairCraneUpgrade/HealPerMinuteUpgrade', 'BuffHealRate/Text', False, True),
+    ('/RepairCraneUpgrade/HealRadiusUpgrade', 'BuffHealRadius/Text', False, True),
+    ('/RepairCraneUpgrade/MaximumRepairTargetsUpgrade', 'BuffMaximumRepairTargets/Text', False, False),
+    ('/RepairCraneUpgrade/HealBuildingsPerMinuteUpgrade', '=建物の修復速度', False, True),  # 文言表に無い。旧データの言い方
+    ('/UnitUpgrade/OffenseBallistaModuleRangedUpgrade', 'BuffUnitOffenseBallistaModuleRanged/Text', False, False),
+)
+# 「/Value」の無い、値そのものを持つ項目: (バフの項目, 文言表の文言, 単位)
+ITEM_PLAIN_SPECS = (
+    ('/FactoryUpgrade/FuelDurationPercent', 'BuffFuelDuration/Text', '%'),
+    ('/AreaBuff/FestivalEffectDurationPercentageUpgrade', 'BuffFestivalDuration/Text', '%'),
+    ('/WarehouseUpgrade/StorageCapacityModifier', 'BuffIslandStorage/Text', ''),
 )
 # 値がそのまま「±N%」の項目で、アイテムに出てくるもの
 ITEM_PERCENT_SPECS = (
@@ -188,7 +211,43 @@ class ItemEffectText(_QuestEffectLines):
             if raw not in (None, '', '0'):
                 take(self._prop_of(path))
                 percent = always_percent or bv.get(f'{path}/Percental') == '1'
-                add(path, self._table(table_key), self._value(float(raw), '%' if percent else '', flip))
+                text = self._plain(table_key[1:]) if table_key.startswith('=') else self._table(table_key)
+                add(path, text, self._value(float(raw), '%' if percent else '', flip))
+        for path, table_key, unit in ITEM_PLAIN_SPECS:
+            raw = bv.get(path)
+            if raw not in (None, '', '0'):
+                take(path)
+                add(path, self._table(table_key), self._value(float(raw), unit))
+        old_w, new_w = bv.get('/MaintenanceUpgrade/ReplaceWorkforce/OldWorkforce'), bv.get('/MaintenanceUpgrade/ReplaceWorkforce/NewWorkforce')
+        if old_w and new_w:
+            take('/MaintenanceUpgrade/ReplaceWorkforce')
+            add('/MaintenanceUpgrade/ReplaceWorkforce', self._fill(self._table('BuffReplaceWorkforceText'), self._name_of(int(new_w)), self._name_of(int(old_w))), '')
+        for i, w in sorted(_items(bv, '/BuildingUpgrade/AdditionalWorkforces', 'WorkforceGUID')):
+            take('/BuildingUpgrade/AdditionalWorkforces')
+            add('/BuildingUpgrade/AdditionalWorkforces', self._name_of(int(w)), '')
+        for i, old_i in sorted(_items(bv, '/FactoryUpgrade/ReplaceInputs', 'OldInput')):
+            take('/FactoryUpgrade/ReplaceInputs')
+            add('/FactoryUpgrade/ReplaceInputs', self._fill(self._table('BuffFactoryInput/InputReplaceInputText'), self._name_of(int(old_i)),
+                                                            self._name_of(int(bv.get(f'/FactoryUpgrade/ReplaceInputs/Item[{i}]/NewInput') or 0))), '')  # 新しい品物が無い形もある（なくす置換）
+        for i, need in sorted(_items(bv, '/ResidenceUpgrade/AdditionalNeedsDemand/Needs', 'Need')):
+            take('/ResidenceUpgrade/AdditionalNeedsDemand')
+            add('/ResidenceUpgrade/AdditionalNeedsDemand', self._fill(self._table('BuffResidenceAdditionalNeedDemand/Text'), self._name_of(int(need))), '')
+        immunity = bv.get('/IncidentInfectableUpgrade/IncidentImmunity')
+        if immunity:
+            take('/IncidentInfectableUpgrade')
+            add('/IncidentInfectableUpgrade', self._fill(self._table('BuffInfectableImmunity/Text'), self._plain(immunity.replace(';', '・'))), '')
+        lode = bv.get('/AreaBuff/GenerateLimitedLodeFertility')
+        if lode:
+            take('/AreaBuff/GenerateLimitedLode')
+            nums = [self._plain(self._number(float(x))) for k, x in bv.items() if k.startswith('/AreaBuff/GenerateLimitedLode') and k != '/AreaBuff/GenerateLimitedLodeFertility' and x not in ('', '0')]
+            add('/AreaBuff/GenerateLimitedLodeFertility', self._fill(self._table('BuffGenerateLimitedLodeText'), self._name_of(int(lode)), *nums), '')
+        for i, reward in sorted(_items(bv, '/AreaPassiveTradeUpgrade/PassiveTradeReward', 'RewardProduct')):
+            take('/AreaPassiveTradeUpgrade')
+            base = f'/AreaPassiveTradeUpgrade/PassiveTradeReward/Item[{i}]'
+            sentence = self._fill(self._table('BuffPassiveTradeBonus/RewardText'), self._name_of(int(bv[f'{base}/SoldProduct'])),
+                                  self._plain(self._number(float(bv[f'{base}/SoldAmount']))), self._name_of(int(reward)),
+                                  self._plain(self._number(float(bv[f'{base}/RewardAmount']))))
+            add('/AreaPassiveTradeUpgrade', self._table('BuffPassiveTradeBonus/Text'), _ja(sentence))
         raw = bv.get(f'{WORKFORCE}Amount/Value')
         if raw not in (None, '', '0') and bv.get(f'{WORKFORCE}WorkforceGUID'):
             take('/AreaMaintenanceUpgrade')
@@ -202,7 +261,7 @@ class ItemEffectText(_QuestEffectLines):
         # 読んでいない項目が値を持っていたら止まる
         handled_props = set(used) | {self._prop_of(p) for p in used} | {
             '/BuildingUpgrade/AdditionalFunctionalEffect', '/AreaBuff/RadiusEffectRangeTarget', '/AreaBuff/AreaFertilityPercent',
-            '/AreaPassiveTradeUpgrade/PassiveTradeReward'}
+            }
         for key, value in bv.items():
             if key.startswith(SKIP_PREFIX) or value in ('', '0', '[NONE]') or key in IGNORED:
                 continue
@@ -243,3 +302,14 @@ class ItemEffectText(_QuestEffectLines):
 
     def boost_lines(self, guid: int) -> list[str]:
         return self._lines(guid, '/ItemWithBoost/BoostBuffs')
+
+    def mythic_lines(self, guid: int) -> list[str]:
+        """ヒロイック(Mythic)の専門家の追加分: 「必要名声: N」と、神話効果(/Item[0]/MythicEffect)の行。ヒロイックでなければ空"""
+        v = self.R.get(guid)['v']
+        mythic = v.get('/Item[0]/MythicEffect')
+        if not mythic or mythic == '0':
+            return []
+        out = []
+        if v.get('/Item[0]/NeededPrestige'):
+            out.append(f"必要名声: {self._number(float(v['/Item[0]/NeededPrestige']))}")
+        return out + self._lines(int(mythic), '/Effect/Buffs')
