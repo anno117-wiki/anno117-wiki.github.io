@@ -95,9 +95,21 @@ export function dataDependencies(root: string): DataDependency[] {
       outputs: [`${WIKI_DATA}/item-regions.json`],
     },
     {
+      // build-calc-aegyptus.py は regions-aegyptus.json を読むので、この順に流す。list.json・ja.json・en.json も書き換える
+      label: 'アイギュプトの生産チェーン（地域別商品・計算機）',
+      run: ['python -I tools/build-regions-aegyptus.py', 'python -I tools/build-calc-aegyptus.py'],
+      sources: [`${OFFICIAL}/v3.0.2-steam/assets.xml`],
+      outputs: [
+        `${WIKI_DATA}/regions-aegyptus.json`,
+        `${WIKI_DATA}/chain-ratios-aegyptus.json`,
+        ...listJson(root, 'packages/shared/public/productions').filter((p) => p.split('/').pop()!.startsWith('aegyptus_')),
+      ],
+    },
+    {
+      // 効く商品はチェーンの name で決まるので、チェーン（アイギュプト分も）を直したら流す（2026-12-21 に蜂の巣の名前の変更を流し漏らした）
       label: '計算機の専門家アイテム',
       run: ['python tools/build-calculator-items.py'],
-      sources: [ITEMS_FULL],
+      sources: [ITEMS_FULL, ...listJson(root, 'packages/shared/public/productions', ['list.json', 'item-compatibility.json'])],
       outputs: listJson(root, 'packages/shared/public/data/items'),
       note: '翻訳ファイル ja.json・en.json も書き換えるので、流したら差分を見てコミットする',
     },
@@ -115,17 +127,6 @@ export function dataDependencies(root: string): DataDependency[] {
       run: ['python tools/build-chain-ratios.py'],
       sources: chainTrees,
       outputs: [`${WIKI_DATA}/chain-ratios.json`],
-    },
-    {
-      // build-calc-aegyptus.py は regions-aegyptus.json を読むので、この順に流す。list.json・ja.json・en.json も書き換える
-      label: 'アイギュプトの生産チェーン（地域別商品・計算機）',
-      run: ['python -I tools/build-regions-aegyptus.py', 'python -I tools/build-calc-aegyptus.py'],
-      sources: [`${OFFICIAL}/v3.0.2-steam/assets.xml`],
-      outputs: [
-        `${WIKI_DATA}/regions-aegyptus.json`,
-        `${WIKI_DATA}/chain-ratios-aegyptus.json`,
-        ...listJson(root, 'packages/shared/public/productions').filter((p) => p.split('/').pop()!.startsWith('aegyptus_')),
-      ],
     },
     {
       label: '船データ',
