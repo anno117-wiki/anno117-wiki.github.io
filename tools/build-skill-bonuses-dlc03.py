@@ -38,7 +38,7 @@ def main() -> None:
     for skill, buildings in SKILLS.items():
         tech = by_name.get(skill)
         if tech is None:
-            sys.exit(f'スキルがPlannerに無い: {skill}')
+            sys.exit(f'スキルが研究データ(assets.xml)に無い: {skill}')
         effects: dict[str, int] = {}
         for line in tech['effectLines']:
             key = ATTR.get(line['text']['english'])

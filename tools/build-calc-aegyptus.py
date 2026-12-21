@@ -86,8 +86,8 @@ def write_json(path: Path, data, indent: int, trailing_newline: bool = False) ->
     path.write_text(text, encoding='utf-8', newline='\n')
 
 
-class Planner:
-    """生産データ（assets.xml から Planner と同じ形で作ったもの）と、商品guid -> 計算機の商品id の対応。クラス名は Planner から読んでいた頃の名残"""
+class ProductionData:
+    """生産データ（assets.xml から Planner と同じ形で作ったもの）と、商品guid -> 計算機の商品id の対応。"""
 
     def __init__(self) -> None:
         prod = load_production()  # assets.xml から作る(Planner の production.json と同じ形)
@@ -136,7 +136,7 @@ class Planner:
         return self.id_of[guid]
 
 
-def build_node(pl: Planner, f: dict, product: int, children: list[dict]) -> dict:
+def build_node(pl: ProductionData, f: dict, product: int, children: list[dict]) -> dict:
     cost: dict[str, int] = {'money': 0}
     for c in f['constructionCosts']:
         cost['money' if c['product'] == MONEY_GUID else pl.good_id(c['product'])] = c['amount']
@@ -173,7 +173,7 @@ def building_type(f: dict) -> str:
     return 'arable_farm' if t == 'floodplain_farm' else t
 
 
-def variants(pl: Planner, product: int, trail: tuple = ()) -> list[tuple[dict, list[str]]]:
+def variants(pl: ProductionData, product: int, trail: tuple = ()) -> list[tuple[dict, list[str]]]:
     """商品を作るチェーンの全パターン。戻り値は (ノード, 選んだ分岐の建物名の一覧)。"""
     if product in trail:
         sys.exit(f"循環: {pl.products[product]['loca']['english']}")
@@ -192,7 +192,7 @@ def variants(pl: Planner, product: int, trail: tuple = ()) -> list[tuple[dict, l
     return result
 
 
-def shape(pl: Planner, region: str, product: int, cache: dict) -> object:
+def shape(pl: ProductionData, region: str, product: int, cache: dict) -> object:
     """その地域で商品を作るチェーンの形(建物名・サイクル・材料の木)。労働力は含めない。産地が無い商品は None。"""
     key = (region, product)
     if key not in cache:
@@ -208,7 +208,7 @@ def shape(pl: Planner, region: str, product: int, cache: dict) -> object:
     return cache[key]
 
 
-def differing_shared_goals(pl: Planner) -> list[int]:
+def differing_shared_goals(pl: ProductionData) -> list[int]:
     """計算機に既にある共通商品のうち、アイギュプトのチェーンの形が、ラティウムかアルビオンと違う最終商品。
     チェーンのファイルを持つ行(最終商品)だけが対象。原料や中間品は、その最終商品のチェーンの中に入る。"""
     cache: dict = {}
@@ -224,7 +224,7 @@ def differing_shared_goals(pl: Planner) -> list[int]:
     return result
 
 
-def build_chains(pl: Planner) -> list[dict]:
+def build_chains(pl: ProductionData) -> list[dict]:
     """生産チェーン一覧(wiki)の18商品について、チェーンのパターンごとに1件作る。"""
     wiki_entries = read_json(WIKI / 'production-chains-aegyptus.json')['entries']
     by_english = {e['nameEn']: e for e in wiki_entries}
@@ -252,7 +252,7 @@ def build_chains(pl: Planner) -> list[dict]:
     return out
 
 
-def build_shared_chains(pl: Planner) -> list[dict]:
+def build_shared_chains(pl: ProductionData) -> list[dict]:
     """ラティウム・アルビオンと形が違う共通商品の、アイギュプト版チェーン。既存の行(list.json)に足す。"""
     out = []
     for goal in differing_shared_goals(pl):
@@ -275,7 +275,7 @@ def build_shared_chains(pl: Planner) -> list[dict]:
     return out
 
 
-def chain_ratios(pl: Planner, node: dict) -> dict:
+def chain_ratios(pl: ProductionData, node: dict) -> dict:
     """木構造のチェーンから、100%効率の建物数の比率を出す。数量は全て1個(生産データの前提。実行時に確かめる)なので、
     子の必要数 = 親の数 x (子のサイクル / 親のサイクル)。整数になる最小の倍率で掛ける。燃料の炭焼き師も同様。"""
     counts: dict[str, Fraction] = {}
@@ -302,7 +302,7 @@ def chain_ratios(pl: Planner, node: dict) -> dict:
     }
 
 
-def ja_building(pl: Planner, english: str) -> str:
+def ja_building(pl: ProductionData, english: str) -> str:
     for lst in pl.makers.values():
         for f in lst:
             if f['loca']['english'] == english:
@@ -351,7 +351,7 @@ def update_list(chains: list[dict]) -> None:
     write_json(path, data, 2)
 
 
-def update_i18n(pl: Planner, chains: list[dict]) -> None:
+def update_i18n(pl: ProductionData, chains: list[dict]) -> None:
     names: dict[str, tuple[str, str]] = {}  # id -> (ja, en)
     for e in pl.exclusive.values():
         names[e['id']] = (e['nameJa'], e['nameEn'])
@@ -376,7 +376,7 @@ def save_icon(src: Path, dest: Path, size: int) -> None:
         img.save(dest, 'PNG', optimize=True)
 
 
-def build_icons(pl: Planner) -> None:
+def build_icons(pl: ProductionData) -> None:
     for e in pl.exclusive.values():
         name = icon_name(e['id'])
         save_icon(ARCHIVE / 'production_goods' / f'{name}.png', ICONS / f"{e['id']}.png", GOODS_ICON_SIZE)
@@ -385,7 +385,7 @@ def build_icons(pl: Planner) -> None:
 
 
 def main() -> None:
-    pl = Planner()
+    pl = ProductionData()
     chains = build_chains(pl)
     for old in PRODUCTIONS.glob(f'{FILE_PREFIX}*.json'):
         old.unlink()

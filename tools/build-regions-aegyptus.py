@@ -67,7 +67,7 @@ def main() -> None:
         root = json.loads((PRODUCTIONS / f"{next(iter(g['files'].values()))}.json").read_text(encoding='utf-8'))
         f = factories.get(str(root['guid']))
         if f is None:
-            sys.exit(f"{g['id']}: 根の建物 {root['guid']} がPlannerに無い")
+            sys.exit(f"{g['id']}: 根の建物 {root['guid']} が生産データ(assets.xml)に無い")
         if f['outputs'][0]['product'] in makes and 'Egyptian' not in g['regions']:
             shared.append(g['id'])
 

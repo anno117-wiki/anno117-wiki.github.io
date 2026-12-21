@@ -30,7 +30,7 @@ def main() -> None:
     guids = {str(t['guid']) for t in data['techs']}
     missing = repeatable - guids
     if missing:
-        sys.exit(f'Planner の繰り返しスキルが techs.json に無い: {sorted(missing)}')
+        sys.exit(f'研究データ(assets.xml)の繰り返しスキルが techs.json に無い: {sorted(missing)}')
     for t in data['techs']:
         if str(t['guid']) in repeatable:
             t['repeatable'] = True
