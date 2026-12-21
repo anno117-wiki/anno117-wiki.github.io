@@ -16,8 +16,7 @@ export function fmtNum(n: number): string {
  * - 「追加の品物: 瓦 1/20」は、「追加の品物: 瓦 20サイクルに1t」にする（分子は全件1）
  * - 「必要名声: 5000」は「使用に必要な名声: 5000」、「必要な労働力: プレブスの労働力」は「必要な労働力の種類: プレブス」にする
  * - 「品物の置換: 銀 → 鉄」は「原料の銀を鉄に置き換える」、「範囲効果: お粥の供給が必要」は「効果の条件: お粥の供給が必要」にする
- * - 「名声を供給された劇場から提供する: +1」は「劇場の供給を受けると、名声 +1」にする
- *   （同じ供給元が続くときは1つにまとめる。例: 劇場の供給を受けると、収入 +2／名声 +0.5）
+ * - 「劇場を供給: 名声 +1」は、同じ供給元が続くときに1つにまとめる（例: 劇場を供給: 収入 +2／名声 +0.5）
  * - 「ウェーダーの労働力も同量提供する」は「ウェーダーの労働力も、住居の労働力と同じ量だけ提供する」にする
  */
 function tidyText(text: string): string {
@@ -51,23 +50,23 @@ function mergeExtraCapacity(list: string[]): string[] {
   return merged.filter((_, i) => !used.has(i))
 }
 
-/** 同じ供給元の「〇〇を供給された△△から提供する: +N」を、最初の位置で1つにまとめる（→「△△の供給を受けると、収入 +2／名声 +0.5」） */
-const SUPPLY_RE = /^(.+)を供給された(.+)から提供する: ([+-].*)$/
+/** 同じ供給元の「△△を供給: 〇〇 +N」を、最初の位置で1つにまとめる（→「△△を供給: 収入 +2／名声 +0.5」） */
+const SUPPLY_RE = /^(.+)を供給: (.+ [+-][\d.]+)$/
 
 function mergeSupplyEffects(list: string[]): string[] {
   const groups = new Map<string, string[]>()
   for (const text of list) {
     const m = text.match(SUPPLY_RE)
-    if (m) groups.set(m[2], [...(groups.get(m[2]) ?? []), `${m[1]} ${m[3]}`])
+    if (m) groups.set(m[1], [...(groups.get(m[1]) ?? []), m[2]])
   }
   const placed = new Set<string>()
   const result: string[] = []
   for (const text of list) {
     const m = text.match(SUPPLY_RE)
     if (!m) result.push(text)
-    else if (!placed.has(m[2])) {
-      placed.add(m[2])
-      result.push(`${m[2]}の供給を受けると、${groups.get(m[2])!.join('／')}`)
+    else if (!placed.has(m[1])) {
+      placed.add(m[1])
+      result.push(`${m[1]}を供給: ${groups.get(m[1])!.join('／')}`)
     }
   }
   return result

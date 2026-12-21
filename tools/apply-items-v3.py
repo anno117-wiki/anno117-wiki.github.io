@@ -180,6 +180,26 @@ def tx(t) -> str:
     return (t.get('japanese', '') if isinstance(t, dict) else str(t or '')).replace(ZW, '')
 
 
+SUPPLY_ATTRS = '名声|幸福度|健康|知識|収入|人々|信仰|火災安全度'
+SUPPLY_NEW = re.compile(r'^(.+)を供給された(.+)から提供する: ([+-][\d.]+)$')
+SUPPLY_OLD = re.compile(rf'^([^:：]+): ({SUPPLY_ATTRS}) ([+-][\d.]+)$')
+EXTRA_GOODS_NEW = re.compile(r'^1tの(.+?)を(?:(\d+)サイクル|サイクル)毎に追加で生産: $')
+
+
+def to_site_wording(text: str) -> str:
+    """効果の1行を、サイトの書き方にする（すでにその書き方なら何もしない）"""
+    m = SUPPLY_NEW.match(text)
+    if m:
+        return f'{m.group(2)}を供給: {m.group(1)} {m.group(3)}'
+    m = SUPPLY_OLD.match(text)
+    if m and not m.group(1).endswith('を供給') and not m.group(1).startswith(('範囲効果', 'すべて')):
+        return f'{m.group(1)}を供給: {m.group(2)} {m.group(3)}'
+    m = EXTRA_GOODS_NEW.match(text)
+    if m:
+        return f'追加の品物: {m.group(1)} 1/{m.group(2) or 1}'
+    return text
+
+
 def main() -> None:
     cat = load_item_catalog()
     assets = cat['assets']
@@ -337,6 +357,12 @@ def main() -> None:
         for key in ('effects', 'boostEffects'):
             if key in it:
                 it[key] = [('範囲効果: ' + e[len('すべての施設: '):]) if e.startswith('すべての施設: ') else e for e in it[key]]
+        # サイトの書き方にそろえる（assets.xml の文言表は英語の語順で分かりにくいので、値だけを使う。ユーザー指示 2026-12-21）
+        #   「名声を供給された劇場から提供する: +1」と旧データの「劇場: 名声 +1」 → 「劇場を供給: 名声 +1」
+        #   「1tの銀を6サイクル毎に追加で生産: 」 → 「追加の品物: 銀 1/6」（旧データの書き方）
+        for key in ('effects', 'boostEffects'):
+            if key in it:
+                it[key] = [to_site_wording(e) for e in it[key]]
         if str(it['guid']) in VILLA_ITEMS:
             if str(it['guid']) != '181026':  # キャットゥルスは3.0.2で対象が穀物庫に直った。数値の扱いは据え置き
                 it['targets'] = '総督のヴィラ'
