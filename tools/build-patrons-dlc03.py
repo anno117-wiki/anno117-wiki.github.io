@@ -36,6 +36,7 @@ WONDER_TARGETS_SOBEK = ['オリーブ農家', 'ザクロ農場', 'ブドウ園',
 # 効果の対象(77958・77962・153817)と一致を確認済み（2026-12-18）
 WONDER_TARGET_GROUPS_EPONA = [{'label': 'ラティウム・アルビオン', 'names': ['羊牧場', '養豚場', '馬ブリーダー']}, {'label': 'アイギュプト', 'names': ['ラクダ牧場', '羊牧場', 'サンガ牛牧場', '馬ブリーダー']}]
 NEW_IDS = {153578: 'isis_bastet', 153802: 'sobek', 153803: 'thoth'}
+NEW_GUIDS = {str(g) for g in NEW_IDS}
 # 新祭神の局所効果2(行の見出し, 1段階あたりに掛ける倍率, 符号, 単位)。Planner の効果文(1段階あたりの値)から
 NEW_LOCAL2_DISPLAY = {
     'isis_bastet': [('住居の消費', 1, '-', '%')],
@@ -90,7 +91,9 @@ def main() -> None:
             data['patrons'].append(s)
         wonder_text = plain(ja(p['wonderDescription']))
         wonder_name = ja(p['wonderName'])
-        s['wonder']['descJa'] = f"{wonder_name}。{wonder_text}" if new and not wonder_text.startswith(wonder_name) else wonder_text
+        # 新祭神は、頭に建造物の名前を付ける（実機の表示。例: 「トトの書。図書館は…」。ユーザー確認 2026-12-21）。
+        # 以前は初めて足したときだけ付けていたので、2回目以降に流すと名前が外れていた
+        s['wonder']['descJa'] = f"{wonder_name}。{wonder_text}" if guid in NEW_GUIDS and not wonder_text.startswith(wonder_name) else wonder_text
         if guid == '80861':
             s['wonder']['targetGroups'] = WONDER_TARGET_GROUPS_EPONA
         if guid == '153802':
