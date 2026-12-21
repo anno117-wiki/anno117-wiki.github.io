@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""アイギュプト専用の新商品の生産チェーンを、Anno 117 Planner のゲーム3.0データから生成する。
+"""アイギュプト専用の新商品の生産チェーンを、ゲームの assets.xml から生成する。
 
-入力 : _local/anno-official-data/v3.0.1-planner/生産建物・商品・需要は assets.xml(tools/assets_factories.py・assets_economy.py)
+入力 : 生産建物・商品・需要は assets.xml(tools/assets_factories.py・assets_economy.py)
 出力 : apps/wiki/docs/wiki/production-chains-aegyptus.json (production-chains.data.ts が読む)
 
 - 対象は、アイギュプトで作る商品のうち番号(GUID)が151000以上の最終商品(需要品と建材)

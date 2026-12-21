@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""アイギュプトの住民層ごとの需要を、Anno 117 Planner のゲーム3.0データから生成する。
+"""アイギュプトの住民層ごとの需要を、ゲームの assets.xml から生成する。
 
 入力 : assets.xml から作った人口層・住居・需要・商品（tools/assets_economy.py）
 出力 : apps/wiki/docs/wiki/population-aegyptus.json

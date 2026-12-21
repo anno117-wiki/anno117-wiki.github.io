@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""アイギュプト専用の建物の効果を、Anno 117 Planner のゲーム3.0データから生成する。
+"""アイギュプト専用の建物の効果を、ゲームの assets.xml から生成する。
 
 入力 : assets.xml から作った建物・効果・バフ・人口層・需要(tools/assets_buildings.py・assets_effects.py・assets_economy.py)
 出力 : apps/wiki/docs/wiki/buildings-aegyptus.json (buildings.data.ts が buildings-effects.json に足して読む)
@@ -11,7 +11,7 @@
   属性: 人口(Population)・収入(Money)・信仰(Belief)・知識(Knowledge)・名声(Prestige)・健康(Health)・幸福(Happiness)・火災安全度(FireSafety)
 - 層(tier): その建物を必要とする層。住居の建物はその住居の層。それ以外は、同じアイコンの需要(公共サービス・商品)を最初に持つ層。
   住民が直接必要としない建物(中間品の生産施設・軍事・港湾など)は層なし('none')にする。労働力の層は使わない
-- icon は Planner の建物アイコン名(生産施設は生産品の絵)。画像は tools/build-aegyptus-building-icons.py が用意する
+- icon は建物のアイコン名（Planner と同じ名前）(生産施設は生産品の絵)。画像は tools/build-aegyptus-building-icons.py が用意する
 - 日本語は単語間にゼロ幅スペース(U+200B)があるので除く
 """
 import json

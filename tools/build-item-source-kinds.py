@@ -2,7 +2,7 @@
 """アイテムごとの入手先の区分を作る（アイテム一覧の「入手先」絞り込み用）。
 
 入力 : _local/anno-official-data/v3.0.2-steam/assets.xml （取得先の元データ。取引・契約・撃破ドロップ・祭り・来訪者・スキルの報酬は tools/assets_item_sources.py、クエスト・栄誉の殿堂は tools/assets_quest_sources.py）
-       _local/anno-official-data/v3.0.1-planner/item_catalog.json （アイテムの GUID の一覧だけ）
+       （アイテムの GUID の一覧も assets.xml から。tools/assets_items.py。2026-12-21 までは Planner の item_catalog.json）
        packages/shared/public/data/items-full.json （アイテムの一覧。guid の突き合わせ先と、表示用の取得先の文）
        _local/anno-official-data/official_master.csv （祭りの名前）
 出力 : apps/wiki/docs/wiki/item-source-kinds.json   {guid: [区分, ...]}
@@ -27,10 +27,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from assets_item_sources import load_item_sources  # noqa: E402
+from assets_items import load_item_catalog  # noqa: E402
 from assets_quest_sources import load_quest_and_fame_sources  # noqa: E402
+from assets_resolver import DATA_DIR, Resolver  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-CATALOG = ROOT / '_local' / 'anno-official-data' / 'v3.0.1-planner' / 'item_catalog.json'
 ITEMS = ROOT / 'packages' / 'shared' / 'public' / 'data' / 'items-full.json'
 OUT = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'item-source-kinds.json'
 OUT_OWNERS = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'item-source-owners.json'
@@ -114,15 +115,16 @@ def kind_from_text(source: str) -> str | None:
 
 
 def main() -> int:
-    if not CATALOG.exists():
-        print(f'[ERROR] 元データがありません: {CATALOG}\n  （_local/ は Windows の開発PCにだけあります）', file=sys.stderr)
+    try:
+        R = Resolver()
+    except FileNotFoundError as e:
+        print(f'[ERROR] 元データがありません: {e}\n  （{DATA_DIR} は Windows の開発PCにだけあります）', file=sys.stderr)
         return 1
-    planner = json.loads(CATALOG.read_text(encoding='utf-8'))
-    planner = planner if isinstance(planner, list) else next(v for v in planner.values() if isinstance(v, list))
-    # 取得先は、すべて assets.xml から（クエスト・栄誉の殿堂も）
-    from_assets = load_item_sources()
-    extra = load_quest_and_fame_sources(from_assets)
-    catalog = [{'guid': q['guid'], 'sources': from_assets.get(int(q['guid']), []) + extra.get(int(q['guid']), [])} for q in planner]
+    # アイテムの一覧も取得先も、すべて assets.xml から（クエスト・栄誉の殿堂も）。解決器は1つを使い回す
+    guids = [it['guid'] for it in load_item_catalog(R)['items']]
+    from_assets = load_item_sources(R)
+    extra = load_quest_and_fame_sources(from_assets, R)
+    catalog = [{'guid': g, 'sources': from_assets.get(g, []) + extra.get(g, [])} for g in guids]
     kinds_by_guid: dict[str, set[str]] = {}
     unknown_kinds: set[str] = set()
     for it in catalog:

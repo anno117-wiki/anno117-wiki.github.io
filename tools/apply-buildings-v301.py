@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""建物効果ページの buildings-effects.json を、ゲーム3.0.1のデータ(Anno 117 Planner)に合わせて直す。
+"""建物効果ページの buildings-effects.json を、ゲーム3.0.1のデータ(assets.xml。tools/assets_buildings.py ほか)に合わせて直す。
 
 buildings-effects.json は tools/build-buildings-data.py が v2.1 の assets.xml から作ったもの。
-3.0 以降は完全な assets.xml が無いので、3.0.1 で変わった行・足りない行だけをここで直す。
+作った当時は 3.0 の完全な assets.xml が無かったので、3.0.1 で変わった行・足りない行だけをここで直す。
 build-buildings-data.py を走らせたあとは、必ずこのスクリプトも走らせる(走らせないと下の直しが消える)。
 
 入力 : assets.xml から作った建物・効果・バフ(tools/assets_buildings.py・assets_effects.py)

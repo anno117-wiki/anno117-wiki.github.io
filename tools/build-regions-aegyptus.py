@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""アイギュプト(DLC03)で作れる商品の一覧を、Anno 117 Planner のゲーム3.0データから生成する。
+"""アイギュプト(DLC03)で作れる商品の一覧を、ゲームの assets.xml から生成する。
 
-入力 : _local/anno-official-data/v3.0.1-planner/生産建物・商品・需要は assets.xml(tools/assets_factories.py・assets_economy.py)
+入力 : 生産建物・商品・需要は assets.xml(tools/assets_factories.py・assets_economy.py)
        packages/shared/public/productions/list.json と各チェーンJSON(既存の商品の対応づけに使う)
 出力 : apps/wiki/docs/wiki/regions-aegyptus.json (regions.data.ts 他が読む)
 
 - shared   : 既存の商品(計算機のデータ)のうち、アイギュプトでも作れるもののid。
              チェーンJSONの根の建物(GUID) -> 産出商品を、アイギュプトの建物が作るかで判定する
              (商品の productionRegions は小麦など既存の原材料で当てにならないので使わない)
-             原材料・中間品は、チェーンJSONが無いため英語名(無ければ日本語名)でPlannerの商品に対応づける
+             原材料・中間品は、チェーンJSONが無いため英語名(無ければ日本語名)で生産データの商品に対応づける
 - exclusive: アイギュプト専用の新商品(GUID 151000以上でアイギュプトだけで作る商品)。
              分類は 食料・ファッション・家庭(需要品)/建設/中間品/原材料
 - 日本語は単語間にゼロ幅スペース(U+200B)があるので除く
@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PRODUCTIONS = ROOT / 'packages' / 'shared' / 'public' / 'productions'
 OUT = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'regions-aegyptus.json'
 ZW = '​'
-# 計算機のデータの英語名がPlannerと違う商品
+# 計算機のデータの英語名が assets.xml と違う商品
 ENGLISH_ALIAS = {'Charcoal': 'Coal'}
 NEED_CATEGORY = {'Food': 'food', 'Fashion': 'fashion', 'Household': 'household'}
 PRODUCT_CATEGORY = {
@@ -56,7 +56,7 @@ def main() -> None:
         if g['id'].startswith('aegyptus_'):
             continue  # 計算機用のアイギュプト分(tools/build-calc-aegyptus.py が追加)
         if not g.get('files'):
-            # 原材料・中間品(チェーンJSONが無い)は、英語名(無ければ日本語名)でPlannerの商品に対応づける
+            # 原材料・中間品(チェーンJSONが無い)は、英語名(無ければ日本語名)で生産データの商品に対応づける
             cands = by_english.get(ENGLISH_ALIAS.get(g['displayName'], g['displayName']).lower()) or by_japanese.get(ja_goods.get(g['id'], ''))
             if not cands:
                 print(f"対応する商品が見つからず除外: {g['id']} ({g['displayName']})")

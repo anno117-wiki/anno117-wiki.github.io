@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""計算機用のアイギュプト(DLC03)生産チェーンを、Anno 117 Planner のゲーム3.0データから生成する。
+"""計算機用のアイギュプト(DLC03)生産チェーンを、ゲームの assets.xml から生成する。
 
-入力 : _local/anno-official-data/v3.0.1-planner/生産建物・商品は assets.xml(tools/assets_factories.py・assets_economy.py)
+入力 : 生産建物・商品は assets.xml(tools/assets_factories.py・assets_economy.py)
        apps/wiki/docs/wiki/regions-aegyptus.json (商品id・日本語名。tools/build-regions-aegyptus.py が生成)
 出力 : packages/shared/public/productions/aegyptus_*.json (チェーンJSON、各ファイルは入れ子を全て展開済み)
        apps/wiki/docs/wiki/chain-ratios-aegyptus.json (共通商品のアイギュプト版の建物数の比率。wikiの生産チェーン一覧が読む)
@@ -15,7 +15,7 @@
   労働力(住民層)の違いは含めない
 - 同じ商品を作る建物が複数あるとき(石炭=炭焼き師/炭鉱、金鉱石=金選鉱/金鉱)は、建物ごとに別チェーンへ分割する。
   農場の「氾濫原」版(建設メニューに無い重複)は、建設メニューにある方を使う
-- 計算機は入出力の個数を1個前提で計算する。Planner の全建物で個数が1であることを実行時に確認する
+- 計算機は入出力の個数を1個前提で計算する。生産データの全建物で個数が1であることを実行時に確認する
 - 何度実行しても同じ結果になる(アイギュプトの行は毎回作り直す)
 
 実行: python tools/build-calc-aegyptus.py
@@ -40,7 +40,7 @@ ZW = '​'
 REGION = 'Egyptian'
 MONEY_GUID = 1010017  # デナリウス(建設費のお金)
 FILE_PREFIX = 'aegyptus_'
-ENGLISH_ALIAS = {'Coal': 'Charcoal'}  # Planner の英語名 -> 計算機の displayName
+ENGLISH_ALIAS = {'Coal': 'Charcoal'}  # assets.xml の英語名 -> 計算機の displayName
 # 計算機のカテゴリは food/fashion/culture/construction の4つ。wiki の「家庭」は計算機では「文化」
 CALC_CATEGORY = {'food': 'food', 'fashion': 'fashion', 'household': 'culture', 'construction': 'construction'}
 # 労働力のguid -> 計算機の維持費キー
@@ -87,7 +87,7 @@ def write_json(path: Path, data, indent: int, trailing_newline: bool = False) ->
 
 
 class Planner:
-    """Planner のデータと、商品guid -> 計算機の商品id の対応。"""
+    """生産データ（assets.xml から Planner と同じ形で作ったもの）と、商品guid -> 計算機の商品id の対応。クラス名は Planner から読んでいた頃の名残"""
 
     def __init__(self) -> None:
         prod = load_production()  # assets.xml から作る(Planner の production.json と同じ形)
@@ -276,7 +276,7 @@ def build_shared_chains(pl: Planner) -> list[dict]:
 
 
 def chain_ratios(pl: Planner, node: dict) -> dict:
-    """木構造のチェーンから、100%効率の建物数の比率を出す。数量は全て1個(Planner の前提)なので、
+    """木構造のチェーンから、100%効率の建物数の比率を出す。数量は全て1個(生産データの前提。実行時に確かめる)なので、
     子の必要数 = 親の数 x (子のサイクル / 親のサイクル)。整数になる最小の倍率で掛ける。燃料の炭焼き師も同様。"""
     counts: dict[str, Fraction] = {}
     fuel: dict[str, Fraction] = {}

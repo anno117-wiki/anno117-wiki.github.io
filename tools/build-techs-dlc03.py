@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""DLC03(デルタの夜明け)のスキルツリーを、Anno 117 Planner のゲーム3.0データから techs.json に入れる。
+"""DLC03(デルタの夜明け)のスキルツリーを、ゲームの assets.xml から techs.json に入れる。
 
 入力 : assets.xml から作った研究（tools/assets_techs.py。効果文は tools/assets_effect_lines.py）
 出力 : apps/wiki/docs/wiki/techs.json (DLC03の項目だけを入れ替える。他のブランチには触れない)
 
 - DLC03 は category 151465 の41項目(ゲート7、スキル34)
-- 配置は Planner の x, y。ゲートを基準(0)にそろえるため y に 1 を足す。
+- 配置は assets.xml の /Tech/GridPosition の x, y（Planner と同じ値）。ゲートを基準(0)にそろえるため y に 1 を足す。
   ゲームの研究ツリーは「平らな頂点の六角形のマス。奇数列は半行下」(Planner の model/research.py の説明)。
   表示は行(annoR)で縦位置を決めるので、1行を2とし、奇数列は +1(半行下)にする
 - つながり(connections)は、ゲームの規則「同じ分野の隣のマスの研究が済んでいると研究できる」から、

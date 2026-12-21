@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""デルタの夜明け(DLC03)のスキルが、建物に追加で付ける効果を、Anno 117 Planner のゲーム3.0データから生成する。
+"""デルタの夜明け(DLC03)のスキルが、建物に追加で付ける効果を、ゲームの assets.xml から生成する。
 
 入力 : assets.xml から作った研究の効果文（tools/assets_techs.py・assets_effect_lines.py）
 出力 : apps/wiki/docs/wiki/skill-bonuses-dlc03.json (buildings.data.ts が、建物名で既存の行に足す)
