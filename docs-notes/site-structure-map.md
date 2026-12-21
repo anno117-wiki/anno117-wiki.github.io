@@ -81,7 +81,8 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 | `chain-ratios.json` | `build-chain-ratios.py` | v2.1 assets.xml | 炭焼き師のサイクルは実機値 |
 | `chain-ratios-aegyptus.json`・`regions-aegyptus.json`・`production-chains-aegyptus.json` | `build-regions-aegyptus.py` -> `build-calc-aegyptus.py`（この順。calc が regions の出力を読み、list.json・ja/en.json も書き換える）・`build-chain-aegyptus.py` | v3 assets.xml（`assets_factories`・`assets_economy`） | — |
 | `goods-producers.json` | `build-goods-producers.py` | assets.xml | 手書きの `PRODUCERS` |
-| `needs-index.json`・`population-aegyptus.json` | `build-aegyptus-needs.py`（`needs-index.json` の作成元はこのスクリプトと `build-game-data.py` が参照。**主な作成元は未確認**） | assets.xml | — |
+| `needs-index.json` | `build-game-data.py`（2026-06-24 に作成。**流さない**: 6月の古い `config/export/assets.xml` を読み、`techs.json` を1,400行ほど消す。2026-12-21 に試して確認） | 6月の assets.xml | **手で保守**（11-17 にラトルンクリ一式の分類 `ce4afb19` と競馬場の行 `c1842e9d` を手で直した） |
+| `population-aegyptus.json` | `build-aegyptus-needs.py`（needs-index.json と同じ形の逆引きを持つが、needs-index.json は書かない） | assets.xml | — |
 | `quests-list.json` | `build-quests-data.py` -> `normalize-item-quest-sources.py` | annohead 3.0.2 の SQLite（構造・選択肢・報酬）＋ Planner の `quests.json`（依頼人・題名の一部）＋ assets.xml（効果の中身: `assets_quest_effects`・`quest_conditions.py`） | `EXCLUDED`・`HIDDEN_EFFECTS` |
 | クエストの流れ図（SVG、ガイド内） | `build-quest-flow-nymphaeus.py`・`build-quest-flow-pandora.py` | 手で書いた値（元は annohead 3.0） | 手書き。SVG を手で直さずスクリプトを直す |
 | `ships-list.json` | `build-ships-data.py` | v3.0.1-steam | 実機値 `MEASURED`・`MEASURED_SEA`（食い違うと止まる） |
@@ -99,7 +100,7 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 - スマホ表示: `bun run check:mobile`（表を触ったら必須。iPhone 13 と `--device "Galaxy S8"`）。
 - E2E: `tests/e2e/*.spec.ts`（計算機のみ）。
 - Python の単体テスト: `bun run test:py`（`tools/tests/`。標準の unittest。手で書いた小さな辞書 `fake_resolver.py` で動くので `_local/` は要らない。抽選の確率・効果文の書き方・栄誉の殿堂の消去法）。
-- 流し直しの差分確認: `bun run check:regenerate [ラベルの一部]`（開発PCのみ。依存表の生成スクリプトを流し、Git 管理の生成物の差分が0件かを見る。約3分半。未コミットの変更があると止まる。手編集が上書きされる建物効果・スキルツリーの接続は、名前を挙げたときだけ流す）。
+- 流し直しの差分確認: `bun run check:regenerate [ラベルの一部]`（開発PCのみ。依存表の生成スクリプトを流し、Git 管理の生成物の差分が0件かを見る。約3分半。未コミットの変更があると止まる。2026-12-21 に13組すべて差分0件。CRLF で書かれただけのファイルは数えない）。
 
 ## 8. 変更別の入口
 - ガイドの文面: `apps/wiki/docs/guide/*.md`（日本語の整え方はスキル `japanese-humanizer`）。
@@ -111,7 +112,6 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 - 更新履歴: `.vitepress/data/updates.json` の先頭に追記（ユーザーに確かめてから）。
 
 ## 9. この表で未確認の点
-- `needs-index.json` の主な作成元スクリプト。
 - 各 `guide/*.md` と `wiki/*.md`（手書きの表）の数値の出どころは、全件たどっていない（手書きの数値は「ゲーム内データ」か実機値。`docs-notes/unverified-items.md` に未確認の一覧）。
 - 計算機の `productions/*.json` 約91件の個別の由来。
 - `compare-assets-vs-planner.py`・`build-dlc03-verify-sheet.py` など検証用スクリプトの個別の役割。
