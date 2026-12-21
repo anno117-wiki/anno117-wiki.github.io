@@ -93,7 +93,8 @@ print(f"Total connection entries: {total_connections} (元データ {converted *
 
 # ---- 書き出し ----
 TECHS_JSON.write_text(
-    json.dumps({"techs": techs}, ensure_ascii=False, indent=2),
+    json.dumps({"techs": techs}, ensure_ascii=False, indent=2) + "\n",  # 末尾の改行は、techs.json を書くほかのスクリプトにそろえる
     encoding="utf-8",
+    newline="\n",
 )
 print(f"Wrote {TECHS_JSON}", file=sys.stderr)
