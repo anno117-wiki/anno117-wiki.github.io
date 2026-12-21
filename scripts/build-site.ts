@@ -1,6 +1,6 @@
 import { build, mergeConfig, loadConfigFromFile } from 'vite';
 import { execSync } from 'child_process';
-import { rmSync, mkdirSync, cpSync, writeFileSync, existsSync, statSync } from 'fs';
+import { rmSync, mkdirSync, cpSync, writeFileSync, existsSync, statSync, readdirSync } from 'fs';
 import { resolve, pathToFileURL } from 'path';
 import { checkSite, reportSiteCheck } from './check-site';
 import { syncSharedIcons, reportSync } from './sync-shared-icons';
@@ -16,6 +16,13 @@ console.log('[0/5] Checking generated data freshness...');
 checkDataFreshness();
 
 function checkDataFreshness(): void {
+  // 生産チェーンの木（tools/build-chain-ratios.py が読むもの）。list.json・item-compatibility.json・アイギュプト分は読まれない
+  const productionsDir = resolve(root, 'packages/shared/public/productions');
+  const chainTrees = existsSync(productionsDir)
+    ? readdirSync(productionsDir)
+        .filter((f) => f.endsWith('.json') && f !== 'list.json' && f !== 'item-compatibility.json' && !f.startsWith('aegyptus_'))
+        .map((f) => resolve(productionsDir, f))
+    : [];
   const pairs: Array<{ label: string; sources: string[]; outputs: string[] }> = [
     {
       label: '建物データ（tools/build-buildings-data.py）',
@@ -39,6 +46,12 @@ function checkDataFreshness(): void {
       label: 'スキルツリー接続データ（tools/apply-skilltree-connections.py）',
       sources: [resolve(root, '_local/skilltree-full-data.json')],
       outputs: [resolve(root, 'apps/wiki/docs/wiki/techs.json')],
+    },
+    {
+      // 生産チェーンを直したのに比率を作り直さないと、増えた原料（例: ラウンジャーの亜麻畑）の数が表示から抜ける（2026-12-21 に発覚）
+      label: '生産チェーンの比率（tools/build-chain-ratios.py）',
+      sources: chainTrees,
+      outputs: [resolve(root, 'apps/wiki/docs/wiki/chain-ratios.json')],
     },
   ];
 
