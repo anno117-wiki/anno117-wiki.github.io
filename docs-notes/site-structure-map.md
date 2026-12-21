@@ -65,7 +65,7 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 | 出力 JSON | 生成スクリプト（実行順） | 元データ | 手書き・手編集 |
 |---|---|---|---|
 | `items-full.json` | `build-items-ja.py`（2.1用）-> `apply-items-v3.py` -> `normalize-item-quest-sources.py` | 2.1由来479件は Item Inspector 2.1（`v3.0.1-item-inspector/items-2.1.csv`）と v2.1 assets.xml。新61件・取得先・説明・覚醒条件は v3.0.2-steam assets.xml（`assets_items/item_effects/item_sources/item_conditions/quest_sources`） | `HEROIC_FIX`・`BOOST_NOTE`・`TARGET_FIX`・`SIGN_FIX` など（`apply-items-v3.py` 内）。効果文は「サイト独自の書き方」を正とする（assets の文言表は使わない） |
-| `item-source-kinds/owners/trade-chances.json` | `build-item-source-kinds.py` | v3.0.2-steam（取得先）。アイテム GUID の一覧だけ Planner のカタログ | — |
+| `item-source-kinds/owners/trade-chances.json` | `build-item-source-kinds.py` | v3.0.2-steam（取得先・アイテム GUID の一覧とも。2026-12-21 に Planner のカタログから切り替え） | — |
 | `item-target-buildings/pools.json` | `build-item-targets.py` | assets.xml | — |
 | `item-regions.json` | `build-item-regions.py` | assets.xml | — |
 | `data/items/{guid}.json`・`ja/en.json` の `specialists` | `build-calculator-items.py` | assets.xml + `items-full.json` | 流したら必ず差分を見てコミット |
