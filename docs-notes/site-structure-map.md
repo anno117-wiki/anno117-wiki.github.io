@@ -96,11 +96,11 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 `v3.0.2-steam/`（最新。assets.xml・texts・templates・properties）・`v3.0.1-steam/`・`v2.1/`・`v2.0.0.1/`・`v3.0.1-planner/`・`v3.0-planner/`・`v3.0.2-annohead/`・`v3.0-annohead/`・`v3.0.1-item-inspector/`・`v3.0.1-nihoel-calculator/`・`official_master.csv`（GUID -> 公式日英名）・`icons-archive/`。ほか `_local/skilltree-full-data.json`。**古い版は消さない・上書きしない**。
 
 ## 7. ビルドと検査
-- `scripts/build-site.ts` の段階: [0/5] 生成物の鮮度確認（警告のみ。元データが生成物より新しいと、流すスクリプトの順を出す。依存表は `scripts/data-freshness.ts` の13組。単体では `bun scripts/data-freshness.ts`）-> 計算機のビルド -> wiki のビルド -> `.nojekyll` -> [5/5] `docs/` の自動検査（必須ファイル・sitemap・リンク・画像・計算機データ・翻訳キー・更新履歴・タイトルと説明文）。
+- `scripts/build-site.ts` の段階: [0/5] 生成物の鮮度確認（警告のみ。元データが生成物より新しいと、流すスクリプトの順を出す。依存表は `scripts/data-freshness.ts` の23組。単体では `bun scripts/data-freshness.ts`）-> 計算機のビルド -> wiki のビルド -> `.nojekyll` -> [5/5] `docs/` の自動検査（必須ファイル・sitemap・リンク・画像・計算機データ・翻訳キー・更新履歴・タイトルと説明文）。
 - スマホ表示: `bun run check:mobile`（表を触ったら必須。iPhone 13 と `--device "Galaxy S8"`）。
 - E2E: `tests/e2e/*.spec.ts`（計算機のみ）。
 - Python の単体テスト: `bun run test:py`（`tools/tests/`。標準の unittest。手で書いた小さな辞書 `fake_resolver.py` で動くので `_local/` は要らない。抽選の確率・効果文の書き方・栄誉の殿堂の消去法）。
-- 流し直しの差分確認: `bun run check:regenerate [ラベルの一部]`（開発PCのみ。依存表の生成スクリプトを流し、Git 管理の生成物の差分が0件かを見る。約3分半。未コミットの変更があると止まる。2026-12-21 に13組すべて差分0件。CRLF で書かれただけのファイルは数えない）。
+- 流し直しの差分確認: `bun run check:regenerate [ラベルの一部]`（開発PCのみ。依存表の生成スクリプトを流し、Git 管理の生成物の差分が0件かを見る。約3分半。未コミットの変更があると止まる。2026-12-21 に23組すべて差分0件。約6分。CRLF で書かれただけのファイルは数えない）。
 
 ## 8. 変更別の入口
 - ガイドの文面: `apps/wiki/docs/guide/*.md`（日本語の整え方はスキル `japanese-humanizer`）。
