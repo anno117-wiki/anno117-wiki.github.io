@@ -26,7 +26,7 @@ _local/anno-official-data/（gitignore。Windows 開発PCのみ）  ← 元デ�
 | `apps/calculator/src/` | 計算機。`ts/`（entry・tree-app・vue-app・modules）・`components/`・`css/theme.css` |
 | `packages/shared/public/` | 計算機と wiki の共有データ。`productions/`（生産チェーン JSON・約91件）・`data/`（`items-full.json`・`items/{guid}.json`・`categories.json`・`manifest.json`）・`i18n/locales/{ja,en}.json`・`icons/`・`images/` |
 | `tools/` | 生成スクリプト（`build-*.py`・`apply-*.py`）と assets.xml 読み取り部品（`assets_*.py`） |
-| `scripts/` | ビルド・検査（`build-site.ts`・`check-site/mobile/page-meta/updates-log/i18n-keys/calculator-data.ts`・`sync-shared-icons.ts`） |
+| `scripts/` | ビルド・検査（`build-site.ts`・`data-freshness.ts`（生成データの依存表）・`check-site/mobile/page-meta/updates-log/i18n-keys/calculator-data.ts`・`sync-shared-icons.ts`） |
 | `tests/e2e/` | Playwright（計算機の E2E 5本） |
 | `cf-worker/` | コメント機能の Cloudflare Worker |
 | `docs/` | ビルド出力（公開物）。手で編集しない |
@@ -59,6 +59,7 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 | 全ページのコメント欄 | — | `UserComments.vue`・`commentEntries.ts` | Cloudflare Worker（`cf-worker/`、GitHub Issues に保存） |
 
 ## 4. JSON -> 生成スクリプト -> 元データ
+「元データを変えたら何をどの順に流すか」の正本は `scripts/data-freshness.ts`（build:site の [0/5] が警告する）。この表の入出力を変えたら、あちらも直す。
 「元データ」の版: `v3.0.2-steam`（最新）・`v3.0.1-steam`・`v2.1`（古い）。いずれも `_local/anno-official-data/` 下。assets.xml の読み取りは `tools/assets_*.py`（`assets_resolver.py` が中心）。
 
 | 出力 JSON | 生成スクリプト（実行順） | 元データ | 手書き・手編集 |
@@ -94,7 +95,7 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 `v3.0.2-steam/`（最新。assets.xml・texts・templates・properties）・`v3.0.1-steam/`・`v2.1/`・`v2.0.0.1/`・`v3.0.1-planner/`・`v3.0-planner/`・`v3.0.2-annohead/`・`v3.0-annohead/`・`v3.0.1-item-inspector/`・`v3.0.1-nihoel-calculator/`・`official_master.csv`（GUID -> 公式日英名）・`icons-archive/`。ほか `_local/skilltree-full-data.json`。**古い版は消さない・上書きしない**。
 
 ## 7. ビルドと検査
-- `scripts/build-site.ts` の段階: [0/5] 生成物の鮮度確認（警告のみ。元データまたは `productions/*.json` が生成物より新しいと警告。対象は建物効果・アイテム・スキルツリー接続・生産チェーンの比率の4組）-> 計算機のビルド -> wiki のビルド -> `.nojekyll` -> [5/5] `docs/` の自動検査（必須ファイル・sitemap・リンク・画像・計算機データ・翻訳キー・更新履歴・タイトルと説明文）。
+- `scripts/build-site.ts` の段階: [0/5] 生成物の鮮度確認（警告のみ。元データが生成物より新しいと、流すスクリプトの順を出す。依存表は `scripts/data-freshness.ts` の12組。単体では `bun scripts/data-freshness.ts`）-> 計算機のビルド -> wiki のビルド -> `.nojekyll` -> [5/5] `docs/` の自動検査（必須ファイル・sitemap・リンク・画像・計算機データ・翻訳キー・更新履歴・タイトルと説明文）。
 - スマホ表示: `bun run check:mobile`（表を触ったら必須。iPhone 13 と `--device "Galaxy S8"`）。
 - E2E: `tests/e2e/*.spec.ts`（計算機のみ）。
 
