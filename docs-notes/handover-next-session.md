@@ -6,6 +6,8 @@
 - **（2026-12-21 夜・第100版）リファクタリングの方針A+B（ユーザー指示）**
   - **A. 生成手順の一本化（済み）**: 「元データを変えたら何をどの順に流すか」を `scripts/data-freshness.ts` の依存表（12組）にまとめた。build:site の [0/5] がこれを使い、古い組には流すコマンドの順を出す。単体では `bun scripts/data-freshness.ts`。古かった参照元（建物効果の `config/export/assets.xml`、アイテムの `v2.0.0.1` の CSV）は今の元データに直した。初回の確認で出たアイテム派生の4組の警告は、4本を流し直して差分0件（日付が古かっただけ）。生成スクリプトの入出力を変えたら、この表と構造表の4節を一緒に直す。
   - **B. 触るついでに直す（これからの決まり）**: 生成スクリプトを直すときだけ、assets.xml を直接読んでいる8本（`build-buildings-data.py`・`build-chain-ratios.py`・`build-city-status-data.py`・`build-game-data.py`・`build-items-ja.py`・`build-patrons-data.py`・`build-splendor-data.py`・`normalize-item-quest-sources.py`）を `assets_*.py` 経由にし、Planner への参照（35本）を外す。まとめての作業はしない。単発で使い終えたスクリプトは対象外。直す前後で生成物の差分が0件かを必ず見る。
+  - **Python のテスト（ユーザー指示）**: `bun run test:py`（12件。`tools/tests/`）と `bun run check:regenerate`（10組の流し直しで差分0件を確認済み）。単体テストは、確率の計算をわざと Planner と同じ誤りにすると落ちることを確かめた。生成スクリプトを直したら、両方を流す。
+  - **分かったこと（未対応・ユーザー未指示）**: `buildings-effects.json`（tier 2件）と `techs.json`（手で足した接続）は、生成スクリプトを流すと手編集が消える。手編集が JSON にしか無く、元データとスクリプトからは作り直せない。直すなら、手編集をスクリプトの定数に移す（方針Bの対象）。
   - **デッドコードの削除**: 計算機の `SettingsPanel.vue`・`SettingsPanelRoot.vue`（どこからも読まれていなかった）。`docs/` の差分は0件、vue-tsc・build:site（[5/5] OK）・E2E 63件は通った。
 - **（2026-12-21 夜・第99版。再起動前の区切り）全て push 済み・作業ツリーはクリーン**。公開内容の最新は `docs/` の `1a004444`（以降の `49fcd5ec` と本書の更新は、公開サイトに影響しない）。Pages の完了と本番ページは確かめていない。更新履歴は、効果文の書き方・ラウンジャーの亜麻畑とも、ユーザー判断で足していない（175件のまま）。経緯は下の第98版。
   - **次の候補（どれもユーザー未指示。着手前に確認）**: ①競馬場10段階の輝きの説明文を assets.xml の言い方にするか ②倉庫（-6）・水源（-26）の維持費の出どころを確かめる ③Pages の完了確認 ④Bun 1.5.1 が出たら Windows の修正を見てから試す

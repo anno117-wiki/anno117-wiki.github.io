@@ -26,7 +26,7 @@ _local/anno-official-data/（gitignore。Windows 開発PCのみ）  ← 元デ�
 | `apps/calculator/src/` | 計算機。`ts/`（entry・tree-app・vue-app・modules）・`components/`・`css/theme.css` |
 | `packages/shared/public/` | 計算機と wiki の共有データ。`productions/`（生産チェーン JSON・約91件）・`data/`（`items-full.json`・`items/{guid}.json`・`categories.json`・`manifest.json`）・`i18n/locales/{ja,en}.json`・`icons/`・`images/` |
 | `tools/` | 生成スクリプト（`build-*.py`・`apply-*.py`）と assets.xml 読み取り部品（`assets_*.py`） |
-| `scripts/` | ビルド・検査（`build-site.ts`・`data-freshness.ts`（生成データの依存表）・`check-site/mobile/page-meta/updates-log/i18n-keys/calculator-data.ts`・`sync-shared-icons.ts`） |
+| `scripts/` | ビルド・検査（`build-site.ts`・`data-freshness.ts`（生成データの依存表）・`check-regenerate.ts`（流し直しの差分確認）・`check-site/mobile/page-meta/updates-log/i18n-keys/calculator-data.ts`・`sync-shared-icons.ts`） |
 | `tests/e2e/` | Playwright（計算機の E2E 5本） |
 | `cf-worker/` | コメント機能の Cloudflare Worker |
 | `docs/` | ビルド出力（公開物）。手で編集しない |
@@ -98,6 +98,8 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 - `scripts/build-site.ts` の段階: [0/5] 生成物の鮮度確認（警告のみ。元データが生成物より新しいと、流すスクリプトの順を出す。依存表は `scripts/data-freshness.ts` の12組。単体では `bun scripts/data-freshness.ts`）-> 計算機のビルド -> wiki のビルド -> `.nojekyll` -> [5/5] `docs/` の自動検査（必須ファイル・sitemap・リンク・画像・計算機データ・翻訳キー・更新履歴・タイトルと説明文）。
 - スマホ表示: `bun run check:mobile`（表を触ったら必須。iPhone 13 と `--device "Galaxy S8"`）。
 - E2E: `tests/e2e/*.spec.ts`（計算機のみ）。
+- Python の単体テスト: `bun run test:py`（`tools/tests/`。標準の unittest。手で書いた小さな辞書 `fake_resolver.py` で動くので `_local/` は要らない。抽選の確率・効果文の書き方・栄誉の殿堂の消去法）。
+- 流し直しの差分確認: `bun run check:regenerate [ラベルの一部]`（開発PCのみ。依存表の生成スクリプトを流し、Git 管理の生成物の差分が0件かを見る。約3分半。未コミットの変更があると止まる。手編集が上書きされる建物効果・スキルツリーの接続は、名前を挙げたときだけ流す）。
 
 ## 8. 変更別の入口
 - ガイドの文面: `apps/wiki/docs/guide/*.md`（日本語の整え方はスキル `japanese-humanizer`）。
