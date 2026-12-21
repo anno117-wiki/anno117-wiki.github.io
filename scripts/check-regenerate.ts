@@ -1,7 +1,6 @@
 // 生成スクリプトを流し直して、Git 管理の生成物に差分が出ないかを確かめる（開発PC専用。_local/ の元データが要る）。
 // 使い方: bun run check:regenerate [ラベルの一部 ...]   例: bun run check:regenerate アイテム
-//   ラベルを省くと、scripts/data-freshness.ts の依存表を上から順に流す。手編集が上書きされる組（handEdited。建物効果・スキルツリーの接続）は、
-//   名前を挙げたときだけ流す（2026-12-21 に流したら、建物効果の tier 2件・スキルツリーの手で足した接続が消えた）。
+//   ラベルを省くと、scripts/data-freshness.ts の依存表を上から順に流す。
 // 使う場面: 生成スクリプトを直したあと（直す前後で出力が変わらないことの確認）、新しいパッチで元データを取り直したあと。
 // 作業ツリーに未コミットの変更があると止まる（流した結果と混ざらないように）。差分が出ても元には戻さない（中身を見て決める）。
 import { execSync } from 'child_process';
@@ -24,11 +23,7 @@ function main(): number {
 
   const filters = process.argv.slice(2);
   const all = dataDependencies(root);
-  const deps = filters.length === 0 ? all.filter((d) => !d.handEdited) : all.filter((d) => filters.some((f) => d.label.includes(f)));
-  if (filters.length === 0) {
-    const skipped = all.filter((d) => d.handEdited).map((d) => d.label);
-    if (skipped.length > 0) console.log(`手編集が上書きされるので飛ばす組: ${skipped.join('・')}（流すなら名前を挙げる）`);
-  }
+  const deps = filters.length === 0 ? all : all.filter((d) => filters.some((f) => d.label.includes(f)));
   if (deps.length === 0) {
     console.error(`当てはまる組がありません: ${filters.join(' ')}`);
     return 2;

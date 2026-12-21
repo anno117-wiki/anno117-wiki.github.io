@@ -16,8 +16,6 @@ export interface DataDependency {
   outputs: string[];
   /** 流す前に気をつけること */
   note?: string;
-  /** 生成物に手編集があり、流すと上書きされる（check:regenerate は名前を挙げたときだけ流す） */
-  handEdited?: boolean;
 }
 
 const OFFICIAL = '_local/anno-official-data';
@@ -48,8 +46,8 @@ export function dataDependencies(root: string): DataDependency[] {
       ],
       sources: [`${OFFICIAL}/v2.1/assets.xml`, `${OFFICIAL}/official_master.csv`],
       outputs: [`${WIKI_DATA}/buildings-effects.json`],
-      note: '手編集の分（DLC02・skillBonuses など）があるので、流す前後で差分を確かめる',
-      handEdited: true,
+      // 住民層(tier)はアイコンから決まる。アイコンを直したら apply-demand-tier.py まで流す（2026-12-18 にアイコンだけ直して、層が古いまま残った）
+      note: '元データに無い分（DLC02・skillBonuses など）は、スクリプトが既存の JSON から引き継ぐ。流す前後で差分を確かめる',
     },
     {
       label: '建物データ（サイズ・範囲）',
@@ -104,14 +102,12 @@ export function dataDependencies(root: string): DataDependency[] {
       note: '翻訳ファイル ja.json・en.json も書き換えるので、流したら差分を見てコミットする',
     },
     {
-      // apply-skilltree-connections.py は connections/annoS/annoR を無条件に上書きするため、
-      // 元データが古いまま流すと、DLC02で手編集した接続が古い値で潰される恐れがある
+      // apply-skilltree-connections.py は connections/annoS/annoR を元データで上書きする。実機で足した接続はスクリプトの MANUAL_EDGES
       label: 'スキルツリーの接続',
       run: ['python tools/apply-skilltree-connections.py'],
       sources: ['_local/skilltree-full-data.json'],
       outputs: [`${WIKI_DATA}/techs.json`],
-      note: '手編集の接続が上書きされる。先に _local/skilltree-full-data.json が最新のDLCに合っているか確かめる',
-      handEdited: true,
+      note: '先に _local/skilltree-full-data.json が最新のDLCに合っているか確かめる',
     },
     {
       // 生産チェーンを直したのに比率を作り直さないと、増えた原料（例: ラウンジャーの亜麻畑）の数が表示から抜ける（2026-12-21 に発覚）
