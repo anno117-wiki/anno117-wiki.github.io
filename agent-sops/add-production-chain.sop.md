@@ -2,7 +2,7 @@
 
 ## Overview
 
-Anno 117統合Wiki（`C:\Users\kojif\Desktop\anno_db2\`）に新しい生産チェーンJSONを追加、または既存チェーンを更新し、一覧再生成・型チェック・ビルド・E2Eまで検証を完了させる標準手順。数値の一次ソースは `_local/anno-official-data/official_master.csv`（GUID→公式日英名）と `assets.xml` であり、情報源不明の数値をタグなしで記載することは禁止されている。
+Anno 117統合Wiki（`C:\Users\kojif\Desktop\anno_db2\`）に新しい生産チェーンJSONを追加、または既存チェーンを更新し、一覧への登録・型チェック・ビルド・E2Eまで検証を完了させる標準手順。数値の一次ソースは `_local/anno-official-data/official_master.csv`（GUID→公式日英名）と `assets.xml` であり、情報源不明の数値をタグなしで記載することは禁止されている。
 
 ## Parameters
 
@@ -36,12 +36,15 @@ Anno 117統合Wiki（`C:\Users\kojif\Desktop\anno_db2\`）に新しい生産チ�
 - You MUST use English snake_case for `id`, filename, and `type`（内部キーは英語、絶対順守）
 - You MUST NOT add absolute fetch paths (e.g. `/i18n/...`) because GitHub Pages配信では `import.meta.env.BASE_URL` プレフィックスが必須のため
 
-### 3. 一覧の再生成
-集約リストを再生成する。
+### 3. 一覧への登録
+`packages/shared/public/productions/list.json` に、追加したチェーンを手で登録する（2026-12-21 から。一覧を作り直すスクリプトは無い）。
 
 **Constraints:**
-- You MUST run `bun run generate`（= `tools/generate-goods-list.ts` + `tools/generate-items-list.ts`）to update `packages/shared/public/productions/list.json`
-- You MUST NOT edit `list.json` by hand because 自動生成物のため次回生成で消えるため
+- You MUST edit `list.json` by hand: 新しい商品なら `goods` に1行足し（形は既存の行と同じ: `displayName, id, icon, regions, files, category, startOfChain`。例は `bread` の行）、既存の商品の地域版なら、その行の `regions` と `files` に足す。`goods` は `displayName` の順に並べ、`count` を件数に合わせる
+- You MUST NOT run the old `bun run generate`（`tools/generate-goods-list.ts`・`generate-items-list.ts`）because 2026-12-21 に削除した。流すと list.json のアイギュプトの行や地域が壊れていた（引き継ぎ書）
+- For アイギュプトのチェーン, You MUST run `python -I tools/build-regions-aegyptus.py` then `python -I tools/build-calc-aegyptus.py` instead of editing by hand, because アイギュプトの行（`aegyptus_*`）は build-calc-aegyptus.py が毎回作り直すため
+- `item-compatibility.json`（チェーンごとの専門家アイテム）は自動では更新されない。新しいチェーンにアイテムを出すなら、同じ形（`chains[]` の `id, displayName, icon, regions, files, items`）で手で足し、`count` を合わせる
+- After editing, You MUST run `bun run build:site`（[5/5] の計算機データの検査が、list.json の files と実在のチェーンファイルの食い違いを見つける）
 
 ### 4. 型チェックとビルド
 検証を実行し、exit code を根拠に成否を判定する。
@@ -75,7 +78,7 @@ Playwright E2E を実行する。
 - data_source: "official_master.csv GUID 12345"
 
 **Expected Behavior:**
-official_master.csv で名称確認 → `productions/mead_albion.json` 作成（region: Albion）→ `bun run generate` → `bunx vue-tsc --noEmit` → `bun run build:site` → `ls docs/` → `bun run test` → `feat:` コミット。
+official_master.csv で名称確認 → `productions/mead_albion.json` 作成（region: Albion）→ `list.json` に1行足す → `bunx vue-tsc --noEmit` → `bun run build:site` → `ls docs/` → `bun run test` → `feat:` コミット。
 
 ## Troubleshooting
 

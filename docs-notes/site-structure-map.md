@@ -87,7 +87,7 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 | クエストの流れ図（SVG、ガイド内） | `build-quest-flow-nymphaeus.py`・`build-quest-flow-pandora.py` | 手で書いた値（元は annohead 3.0） | 手書き。SVG を手で直さずスクリプトを直す |
 | `ships-list.json` | `build-ships-data.py` | v3.0.1-steam | 実機値 `MEASURED`・`MEASURED_SEA`（食い違うと止まる） |
 | `praise-list.json` | `build-praise-data.py` | v3.0.1-steam | — |
-| `productions/*.json`（計算機） | 公式 Anno117Calculator のデータ。アイギュプト分は `build-calc-aegyptus.py` | 公式計算機（第三者）・assets.xml | `generate-goods-list.ts`・`generate-items-list.ts` は古く、実行するとアイギュプト分が消える（実行しない） |
+| `productions/*.json`（計算機） | 公式 Anno117Calculator のデータ。アイギュプト分は `build-calc-aegyptus.py` | 公式計算機（第三者）・assets.xml | `list.json`・`item-compatibility.json` は手で保守する（作り直していた `generate-goods-list.ts`・`generate-items-list.ts` は流すと壊れるので 2026-12-21 に削除。足し方はスキル `add-production-chain` の手順3） |
 
 ## 5. assets.xml 読み取り部品（tools/assets_*.py）
 `assets_resolver.py`（基盤。テンプレート既定値込みで読む）・`assets_texts.py`（日英の文言）・`assets_items.py`（アイテムの一覧）・`assets_item_effects.py`（効果文・神話効果）・`assets_item_sources.py`（取得先と確率）・`assets_item_conditions.py`（説明・覚醒条件）・`assets_quest_effects.py`・`assets_quest_sources.py`・`assets_effect_lines.py`・`assets_effects.py`・`assets_buildings.py`・`assets_building_ranges.py`・`assets_building_sizes.py`・`assets_techs.py`・`assets_religion.py`・`assets_city_status.py`・`assets_factories.py`・`assets_economy.py`。`compare-assets-vs-planner.py` は assets 版と Planner の突き合わせ用。

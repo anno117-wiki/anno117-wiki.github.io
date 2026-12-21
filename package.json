@@ -15,7 +15,6 @@
     "vite"
   ],
   "scripts": {
-    "generate": "bun run tools/generate-goods-list.ts && bun run tools/generate-items-list.ts",
     "dev": "vite",
     "dev:legacy": "bun run devserver.ts --dev",
     "build": "vue-tsc --noEmit && vite build",
