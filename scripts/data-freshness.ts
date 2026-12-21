@@ -50,6 +50,13 @@ export function dataDependencies(root: string): DataDependency[] {
       note: '元データに無い分（DLC02・skillBonuses など）は、スクリプトが既存の JSON から引き継ぐ。流す前後で差分を確かめる',
     },
     {
+      // 足りない絵だけを作る（あるものは作り直さない）。生成物の日付では古さを測れないので、outputs は空
+      label: 'アイギュプトの建物アイコン',
+      run: ['python -I tools/build-aegyptus-building-icons.py'],
+      sources: [`${WIKI_DATA}/buildings-aegyptus.json`],
+      outputs: [],
+    },
+    {
       label: '建物データ（サイズ・範囲）',
       run: ['python tools/build-building-specs.py'],
       sources: [`${OFFICIAL}/v3.0.1-steam/assets.xml`, `${OFFICIAL}/official_master.csv`],
@@ -68,8 +75,9 @@ export function dataDependencies(root: string): DataDependency[] {
     {
       // apply-items-v3.py はクエスト一覧も読む（クエストの取得先の行）
       label: 'アイテム一覧',
-      run: ['python -I tools/apply-items-v3.py', 'python tools/normalize-item-quest-sources.py'],
-      sources: [`${OFFICIAL}/v3.0.2-steam/assets.xml`, `${WIKI_DATA}/quests-list.json`],
+      // build-items-ja.py が 2.1 の479件の土台を作り、apply-items-v3.py が 3.0.2 に合わせる（2026-12-21 に土台から流して差分0件）
+      run: ['python -I tools/build-items-ja.py', 'python -I tools/apply-items-v3.py', 'python tools/normalize-item-quest-sources.py'],
+      sources: [`${OFFICIAL}/v2.1/items_export_with_effects.csv`, `${OFFICIAL}/v3.0.2-steam/assets.xml`, `${WIKI_DATA}/quests-list.json`],
       outputs: [ITEMS_FULL],
     },
     {
@@ -114,12 +122,26 @@ export function dataDependencies(root: string): DataDependency[] {
       note: '翻訳ファイル ja.json・en.json も書き換えるので、流したら差分を見てコミットする',
     },
     {
+      // build-techs-dlc03.py が DLC03 の項目を、apply-tech-repeatable.py が繰り返しスキルを入れる。
       // apply-skilltree-connections.py は connections/annoS/annoR を元データで上書きする。実機で足した接続はスクリプトの MANUAL_EDGES
-      label: 'スキルツリーの接続',
-      run: ['python tools/apply-skilltree-connections.py'],
-      sources: ['_local/skilltree-full-data.json'],
+      label: 'スキルツリー',
+      run: ['python -I tools/build-techs-dlc03.py', 'python -I tools/apply-tech-repeatable.py', 'python tools/apply-skilltree-connections.py'],
+      sources: [`${OFFICIAL}/v3.0.2-steam/assets.xml`, '_local/skilltree-full-data.json'],
       outputs: [`${WIKI_DATA}/techs.json`],
       note: '先に _local/skilltree-full-data.json が最新のDLCに合っているか確かめる',
+    },
+    {
+      // 絵の元（DDS）は 3.0.1 のときに展開したもの。足りなければスクリプトが一覧を出して止まる
+      label: '研究のアイコン',
+      run: ['python -I tools/build-tech-icons.py'],
+      sources: [`${WIKI_DATA}/techs.json`, `${OFFICIAL}/v3.0.2-steam/assets.xml`],
+      outputs: [`${WIKI_DATA}/tech-icons.json`],
+    },
+    {
+      label: 'DLC03のスキルが建物に付ける効果',
+      run: ['python -I tools/build-skill-bonuses-dlc03.py'],
+      sources: [`${OFFICIAL}/v3.0.2-steam/assets.xml`],
+      outputs: [`${WIKI_DATA}/skill-bonuses-dlc03.json`],
     },
     {
       // 生産チェーンを直したのに比率を作り直さないと、増えた原料（例: ラウンジャーの亜麻畑）の数が表示から抜ける（2026-12-21 に発覚）
@@ -133,6 +155,52 @@ export function dataDependencies(root: string): DataDependency[] {
       run: ['python tools/build-ships-data.py'],
       sources: [`${OFFICIAL}/v3.0.1-steam/assets.xml`],
       outputs: [`${WIKI_DATA}/ships-list.json`],
+    },
+    {
+      // 流すのは DLC03 の更新だけ。土台を作った build-patrons-data.py（v2.1）から流すと、トトの説明文が今と変わる（2026-12-21 に確認）
+      label: '信仰神',
+      run: ['python -I tools/build-patrons-dlc03.py'],
+      sources: [`${OFFICIAL}/v3.0.2-steam/assets.xml`],
+      outputs: [`${WIKI_DATA}/patrons.json`],
+    },
+    {
+      label: '輝き',
+      run: ['python -I tools/build-splendor-data.py'],
+      sources: [`${OFFICIAL}/v2.1/assets.xml`],
+      outputs: [`${WIKI_DATA}/splendor.json`],
+      note: '手で書いた文はスクリプトの SPECIALS。JSON を直に直さない',
+    },
+    {
+      // 1〜40段階とアイギュプトは 3.0 の元データ、41〜45段階は v2.1 の元データ
+      label: '街の状況',
+      run: ['python -I tools/build-city-status-data.py', 'python -I tools/build-city-status-data-v3.py'],
+      sources: [`${OFFICIAL}/v2.1/assets.xml`, `${OFFICIAL}/v3.0.2-steam/assets.xml`],
+      outputs: [`${WIKI_DATA}/city-status.json`],
+    },
+    {
+      label: 'アイギュプトの住民層の需要',
+      run: ['python -I tools/build-aegyptus-needs.py'],
+      sources: [`${OFFICIAL}/v3.0.2-steam/assets.xml`],
+      outputs: [`${WIKI_DATA}/population-aegyptus.json`],
+    },
+    {
+      label: 'アイギュプトの生産チェーン一覧',
+      run: ['python -I tools/build-chain-aegyptus.py'],
+      sources: [`${OFFICIAL}/v3.0.2-steam/assets.xml`],
+      outputs: [`${WIKI_DATA}/production-chains-aegyptus.json`],
+    },
+    {
+      label: '商品の生産者',
+      run: ['python -I tools/build-goods-producers.py'],
+      sources: [`${OFFICIAL}/buildings-data.json`],
+      outputs: [`${WIKI_DATA}/goods-producers.json`],
+    },
+    {
+      // アイコンの縮小版。あるものは作り直さないので、outputs は空
+      label: 'アイコンの縮小版',
+      run: ['python -I tools/build-icon-thumbs.py'],
+      sources: [],
+      outputs: [],
     },
     {
       label: '称賛一覧',

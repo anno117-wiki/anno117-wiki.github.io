@@ -33,7 +33,8 @@ ROOT = Path(__file__).resolve().parent.parent
 TECHS_JSON = ROOT / 'apps/wiki/docs/wiki/techs.json'
 OUT_JSON = ROOT / 'apps/wiki/docs/wiki/tech-icons.json'
 OUT_DIR = ROOT / 'apps/wiki/docs/public/icons/tech'
-DDS_DIR = DATA_DIR / 'tech-icons'
+# DDS は 3.0.1 のときに展開したものを使う（3.0.2 では取り直していない）。元データの既定（DATA_DIR）が v3.0.2-steam に替わっても、ここは替えない
+DDS_DIR = DATA_DIR.parent / 'v3.0.1-steam' / 'tech-icons'
 SIZE = 72
 WHITE_LEVEL = 200  # 不透明な画素の平均の明るさがこれを超えたら「ほぼ白」
 
