@@ -11,12 +11,24 @@ import { dataDependencies } from './data-freshness';
 const root = resolve(import.meta.dir, '..');
 const git = (args: string): string => execSync(`git ${args}`, { cwd: root, encoding: 'utf8' }).trim();
 
+/** 中身の変わったファイルと新しいファイル。Windows で CRLF で書かれただけのファイルは git status に出るが、中身は同じなので数えない */
+function changedFiles(): string {
+  try {
+    git('update-index -q --refresh');
+  } catch {
+    // 変わったファイルがあると終了コードが 1 になる。結果は下の diff で見る
+  }
+  return [git('diff --name-only'), git('diff --cached --name-only'), git('ls-files --others --exclude-standard')]
+    .filter((x) => x !== '')
+    .join('\n');
+}
+
 function main(): number {
   if (!existsSync(resolve(root, '_local/anno-official-data'))) {
     console.error('_local/anno-official-data が無いので流せません（Windows の開発PCで流してください）');
     return 2;
   }
-  if (git('status --porcelain') !== '') {
+  if (changedFiles() !== '') {
     console.error('作業ツリーに未コミットの変更があります。コミットするか退避してから流してください。');
     return 2;
   }
@@ -52,7 +64,7 @@ function main(): number {
   }
 
   for (const w of warnings) console.warn(`  [WARN] ${w}`);
-  const changed = git('status --porcelain');
+  const changed = changedFiles();
   if (changed === '') {
     console.log(`OK: ${deps.length}組を流し直して、差分は0件でした`);
     return warnings.length > 0 ? 1 : 0;
