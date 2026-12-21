@@ -49,6 +49,17 @@
       "startOfChain": false
     },
     {
+      "displayName": "Aurochs",
+      "id": "ochs",
+      "icon": "ochs",
+      "regions": [
+        "Celtic"
+      ],
+      "files": {},
+      "category": "resource",
+      "startOfChain": true
+    },
+    {
       "displayName": "Barley",
       "id": "barley",
       "icon": "barley",
@@ -927,17 +938,6 @@
       "icon": "obsidian",
       "regions": [
         "Roman"
-      ],
-      "files": {},
-      "category": "resource",
-      "startOfChain": true
-    },
-    {
-      "displayName": "Aurochs",
-      "id": "ochs",
-      "icon": "ochs",
-      "regions": [
-        "Celtic"
       ],
       "files": {},
       "category": "resource",
