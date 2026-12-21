@@ -31,6 +31,8 @@
     "build:site": "bun run scripts/build-site.ts",
     "check:site": "bun run scripts/check-site.ts",
     "check:mobile": "bun run scripts/check-mobile.ts",
+    "check:regenerate": "bun run scripts/check-regenerate.ts",
+    "test:py": "python -X utf8 -I -m unittest discover -s tools/tests",
     "sync:icons": "bun run scripts/sync-shared-icons.ts"
   },
   "devDependencies": {
