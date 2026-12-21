@@ -40,7 +40,7 @@ ZW = '​'
 REGION = 'Egyptian'
 MONEY_GUID = 1010017  # デナリウス(建設費のお金)
 FILE_PREFIX = 'aegyptus_'
-ENGLISH_ALIAS = {'Coal': 'Charcoal'}  # assets.xml の英語名 -> 計算機の displayName
+ENGLISH_ALIAS = {'Coal': 'Charcoal', 'Honeycomb': 'Honeycombs'}  # assets.xml の英語名 -> 計算機の displayName(蜂の巣は3.0.2で単数形になった)
 # 計算機のカテゴリは food/fashion/culture/construction の4つ。wiki の「家庭」は計算機では「文化」
 CALC_CATEGORY = {'food': 'food', 'fashion': 'fashion', 'household': 'culture', 'construction': 'construction'}
 # 労働力のguid -> 計算機の維持費キー

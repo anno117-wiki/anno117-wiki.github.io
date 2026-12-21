@@ -121,6 +121,17 @@ export function dataDependencies(root: string): DataDependency[] {
       outputs: [`${WIKI_DATA}/chain-ratios.json`],
     },
     {
+      // build-calc-aegyptus.py は regions-aegyptus.json を読むので、この順に流す。list.json・ja.json・en.json も書き換える
+      label: 'アイギュプトの生産チェーン（地域別商品・計算機）',
+      run: ['python -I tools/build-regions-aegyptus.py', 'python -I tools/build-calc-aegyptus.py'],
+      sources: [`${OFFICIAL}/v3.0.2-steam/assets.xml`],
+      outputs: [
+        `${WIKI_DATA}/regions-aegyptus.json`,
+        `${WIKI_DATA}/chain-ratios-aegyptus.json`,
+        ...listJson(root, 'packages/shared/public/productions').filter((p) => p.split('/').pop()!.startsWith('aegyptus_')),
+      ],
+    },
+    {
       label: '船データ',
       run: ['python tools/build-ships-data.py'],
       sources: [`${OFFICIAL}/v3.0.1-steam/assets.xml`],

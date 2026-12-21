@@ -27,7 +27,7 @@ PRODUCTIONS = ROOT / 'packages' / 'shared' / 'public' / 'productions'
 OUT = ROOT / 'apps' / 'wiki' / 'docs' / 'wiki' / 'regions-aegyptus.json'
 ZW = '​'
 # 計算機のデータの英語名が assets.xml と違う商品
-ENGLISH_ALIAS = {'Charcoal': 'Coal'}
+ENGLISH_ALIAS = {'Charcoal': 'Coal', 'Honeycombs': 'Honeycomb'}  # 蜂の巣は3.0.2で単数形になった
 NEED_CATEGORY = {'Food': 'food', 'Fashion': 'fashion', 'Household': 'household'}
 PRODUCT_CATEGORY = {
     'Construction Material': 'construction',
@@ -35,6 +35,15 @@ PRODUCT_CATEGORY = {
     'Agricultural Good': 'resource',
     'Raw Material': 'resource',
 }
+
+
+def native_egyptian(good: dict) -> bool:
+    """list.json の行が、もとからアイギュプトの地域を持つか。
+    tools/build-calc-aegyptus.py は、共通商品の行にアイギュプト版のチェーン(aegyptus_*)を足すとき、地域にも Egyptian を書き足す。
+    その分まで数えると、計算機の生成のあとに流したとき、共通商品(防具・パンなど7件)が抜ける(2026-12-21 に発覚)。
+    """
+    added_by_calc = good.get('files', {}).get('egyptian', '').startswith('aegyptus_')
+    return 'Egyptian' in good['regions'] and not added_by_calc
 
 
 def main() -> None:
@@ -55,20 +64,22 @@ def main() -> None:
     for g in json.loads((PRODUCTIONS / 'list.json').read_text(encoding='utf-8'))['goods']:
         if g['id'].startswith('aegyptus_'):
             continue  # 計算機用のアイギュプト分(tools/build-calc-aegyptus.py が追加)
+        if native_egyptian(g):
+            continue  # もとからアイギュプトにある行は、共通商品として数えない
         if not g.get('files'):
             # 原材料・中間品(チェーンJSONが無い)は、英語名(無ければ日本語名)で生産データの商品に対応づける
             cands = by_english.get(ENGLISH_ALIAS.get(g['displayName'], g['displayName']).lower()) or by_japanese.get(ja_goods.get(g['id'], ''))
             if not cands:
                 print(f"対応する商品が見つからず除外: {g['id']} ({g['displayName']})")
                 continue
-            if any(p['guid'] in makes for p in cands) and 'Egyptian' not in g['regions']:
+            if any(p['guid'] in makes for p in cands):
                 shared.append(g['id'])
             continue
         root = json.loads((PRODUCTIONS / f"{next(iter(g['files'].values()))}.json").read_text(encoding='utf-8'))
         f = factories.get(str(root['guid']))
         if f is None:
             sys.exit(f"{g['id']}: 根の建物 {root['guid']} が生産データ(assets.xml)に無い")
-        if f['outputs'][0]['product'] in makes and 'Egyptian' not in g['regions']:
+        if f['outputs'][0]['product'] in makes:
             shared.append(g['id'])
 
     need_cat = {}
