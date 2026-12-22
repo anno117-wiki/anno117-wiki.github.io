@@ -15,6 +15,10 @@ const aegyptusSteps = new Map<number, number>(byId.isis_bastet.local[0].mileston
 const productivityRows = [...new Set([...commonSteps.keys(), ...aegyptusSteps.keys()])]
   .sort((a, b) => a - b)
   .map((devotion) => ({ devotion, common: commonSteps.get(devotion), aegyptus: aegyptusSteps.get(devotion) }))
+// 神に結びつかない祭り（属性・戦争・記念碑）の開始条件
+const attributeFestivals = data.otherFestivals.filter((f: any) => f.kind === 'attribute')
+const eventFestivals = data.otherFestivals.filter((f: any) => f.kind !== 'attribute')
+const fmtSteps = (steps: number[]) => steps.map((n) => n.toLocaleString('en-US')).join('、')
 </script>
 
 # 信仰神
@@ -163,6 +167,41 @@ DLC03「デルタの夜明け」で追加された神です。
 </div>
 
 祭りを開くと、その神にちなんだ施設の生産などが一時的に上がります。効果の数値は載せていません。
+
+### 神以外の祭りの開始条件
+
+神に結びつかない祭りは、島の属性・戦争・記念碑のイベントで始まります。どの祭りも開催期間は4時間です。
+
+属性の祭りは、島の属性の値が下の「段階の値」に達すると始まる、というのがゲーム内データの設定です。値はゲーム内データの数字そのままで、画面に出る数値との対応は未確認です。同じ値に達したときに毎回始まるのか、間隔や確率があるのかも未確認です。段階の値は、地域ごとに違います。
+
+<div class="stack-table">
+<table>
+<thead><tr><th>祭り</th><th>属性</th><th>ラティウム</th><th>アルビオン</th><th>アイギュプト</th></tr></thead>
+<tbody>
+<tr v-for="f in attributeFestivals" :key="f.guid">
+<td>{{ f.nameJa }}</td>
+<td>{{ f.attribute }}</td>
+<td>{{ fmtSteps(f.thresholds['ラティウム']) }}</td>
+<td>{{ fmtSteps(f.thresholds['アルビオン']) }}</td>
+<td>{{ fmtSteps(f.thresholds['アイギュプト']) }}</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+戦争と記念碑の祭りは、次のときに始まります。
+
+<div class="stack-table">
+<table>
+<thead><tr><th>祭り</th><th>始まるとき</th></tr></thead>
+<tbody>
+<tr v-for="f in eventFestivals" :key="f.guid">
+<td>{{ f.nameJa }}</td>
+<td>{{ f.kind === 'war' ? '戦争に勝利したとき' : f.monument + 'のイベントを始めたとき' }}</td>
+</tr>
+</tbody>
+</table>
+</div>
 
 ## 関連データ
 

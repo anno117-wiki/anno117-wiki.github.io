@@ -45,6 +45,15 @@ NEW_LOCAL2_DISPLAY = {
 }
 
 
+# 属性の祭りの属性名(ゲーム内の日本語表記)・開始条件の地域名・記念碑名
+ATTRIBUTE_JA = {
+    'Happiness': '幸福度', 'Health': '健康', 'FireSafety': '火災安全度',
+    'Belief': '信仰', 'Knowledge': '知識', 'Prestige': '名声',
+}
+REGION_JA = {'Roman': 'ラティウム', 'Celtic': 'アルビオン', 'Egyptian': 'アイギュプト'}
+MONUMENT_JA = {'Colosseum': '円形闘技場', 'Hippodrome': '競馬場'}
+
+
 def ja(d) -> str:
     return (d or {}).get('japanese', '').replace(ZW, '') if isinstance(d, dict) else ''
 
@@ -158,6 +167,26 @@ def main() -> None:
     for f in fests:
         del f['_order']
     data['festivals'] = fests
+
+    # 祭り: 神に結びつかないもの(属性・戦争・記念碑)。開始条件だけを載せる
+    others = []
+    for f in festivals['festivals']:
+        t = f['trigger']
+        if t.get('kind') == 'deity':
+            continue
+        entry = {
+            'guid': str(f['guid']),
+            'nameJa': ja(f['loca']),
+            'kind': t['kind'],
+            'hours': num(f['seconds'] / 3600),
+        }
+        if t['kind'] == 'attribute':
+            entry['attribute'] = ATTRIBUTE_JA[t['attribute']]
+            entry['thresholds'] = {REGION_JA[r]: [num(v) for v in vs] for r, vs in t['thresholds'].items()}
+        elif t['kind'] == 'monument':
+            entry['monument'] = MONUMENT_JA[t['monument']]
+        others.append(entry)
+    data['otherFestivals'] = others
     data['source'] = 'ゲーム内データ(アップデート3.0)'
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
     print(f"神 {len(data['patrons'])}柱、祭り {len(fests)}件を書き出した")
