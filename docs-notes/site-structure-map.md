@@ -76,7 +76,7 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 | `skill-bonuses-dlc03.json` | `build-skill-bonuses-dlc03.py` | assets.xml（`assets_techs`） | — |
 | `techs.json` | `build-techs-dlc03.py`・`apply-skilltree-connections.py`・`apply-tech-repeatable.py` | assets.xml（`assets_techs`）。つながりは `_local/skilltree-full-data.json`（anno.land から収集） | DLC02の一部手編集 |
 | `tech-icons.json` | `build-tech-icons.py` | RDA から取り出したアイコン | — |
-| `patrons.json` | `build-patrons-data.py`（v2.1）-> `build-patrons-dlc03.py`（assets_religion） | v2.1 / v3 assets.xml | `LOCAL2_DISPLAY`・`SPECIALS`・`PRODUCERS`（実機確認済みの値のみ） |
+| `patrons.json`（`otherFestivals` = 神以外の祭りの開始条件を含む） | `build-patrons-data.py`（v2.1）-> `build-patrons-dlc03.py`（assets_religion） | v2.1 / v3 assets.xml | `LOCAL2_DISPLAY`・`SPECIALS`・`PRODUCERS`（実機確認済みの値のみ） |
 | `splendor.json` | `build-splendor-data.py` | v2.1 assets.xml | 実機確認の値 |
 | `city-status.json` | `build-city-status-data.py`（v2.1）・`build-city-status-data-v3.py` | v2.1 / v3 assets.xml | — |
 | `chain-ratios.json` | `build-chain-ratios.py` | v2.1 assets.xml | 炭焼き師のサイクルは実機値 |
