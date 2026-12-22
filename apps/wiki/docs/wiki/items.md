@@ -18,6 +18,9 @@ const selSource = ref('')
 const selOwner = ref('')
 const selTarget = ref('')
 const selName = ref('')
+const selEffect = ref('')
+// 効果欄に表示している文字列（覚醒後の効果も含む）。絞り込みのたびに作り直さないよう、先に1回だけ作る
+const effectTexts = new Map(data.items.map(i => [i.guid, fmtList([...i.effects, ...i.boostEffects])]))
 // 対象の総称と内訳で、建物がこれより多い総称（生産施設など）は折りたたむ
 const POOL_COLLAPSE_COUNT = 20
 // 建物効果の「関連アイテム」のリンクから来たときは、建物名が完全に一致するものだけに絞る（件数と一覧を合わせるため）。
@@ -26,6 +29,8 @@ const POOL_COLLAPSE_COUNT = 20
 const exactTarget = ref(false)
 watch(selTarget, () => { exactTarget.value = false })
 const matchTarget = (t: string) => exactTarget.value ? t === selTarget.value.trim() : t.includes(selTarget.value.trim())
+// 効果欄は空白（全角も可）区切りで複数の語を指定でき、すべてを含むものだけ残す
+const effectWords = computed(() => selEffect.value.split(/[\s\u3000]+/).filter(Boolean))
 const filtered = computed(() => data.items.filter(i =>
   // 対象から地域が決まらないアイテム（船のアイテムなど）は、どの地域を選んでも出す
   (!selRegion.value || i.regions.length === 0 || i.regions.includes(selRegion.value)) &&
@@ -35,7 +40,8 @@ const filtered = computed(() => data.items.filter(i =>
   // 相手: 入手先を選んでいれば、その入手先の相手だけを見る（選んでいなければ、すべての入手先の相手）
   (!selOwner.value || (selSource.value ? [selSource.value] : Object.keys(i.sourceOwners)).some(k => i.sourceOwners[k]?.includes(selOwner.value))) &&
   (!selTarget.value.trim() || (exactTarget.value ? i.targetBuildings : [...i.targets.split('、'), ...i.targetBuildings]).some(matchTarget)) &&
-  (!selName.value || i.nameJa.includes(selName.value.trim()))
+  (!selName.value || i.nameJa.includes(selName.value.trim())) &&
+  effectWords.value.every(w => effectTexts.get(i.guid)!.includes(w))
 ))
 
 onMounted(() => {
@@ -55,7 +61,7 @@ onUnmounted(() => {
 })
 
 // 一覧を下までスクロールして絞り込んでも、結果が画面の外に出ないようにする（PCは表、スマホはカード）
-watch([selRegion, selRarity, selNiche, selSource, selOwner, selTarget, selName], () => nextTick(() => keepListInView('.item-filters', '.items-table-wrap, .items-card-list')))
+watch([selRegion, selRarity, selNiche, selSource, selOwner, selTarget, selName, selEffect], () => nextTick(() => keepListInView('.item-filters', '.items-table-wrap, .items-card-list')))
 
 // 取得先ポップオーバー: PCはホバー(mouseenter/leave)、モバイルはタップ(click)で開閉する。
 // トリガーのclickはstopPropagationしているので、それ以外の場所をクリックするとdocument側の
@@ -80,7 +86,7 @@ function toggleSourcePopover(item: ItemRow, event: MouseEvent) {
 }
 
 /** アイテム名の検索欄以外で、条件を指定している欄の数（スマホの［絞り込み］に出す） */
-const activeFilterCount = computed(() => [selRegion.value, selRarity.value, selNiche.value, selSource.value, selOwner.value, selTarget.value.trim()].filter(Boolean).length)
+const activeFilterCount = computed(() => [selRegion.value, selRarity.value, selNiche.value, selSource.value, selOwner.value, selTarget.value.trim(), selEffect.value.trim()].filter(Boolean).length)
 
 function resetFilters(): void {
   selRegion.value = ''
@@ -89,6 +95,7 @@ function resetFilters(): void {
   selSource.value = ''
   selOwner.value = ''
   selTarget.value = ''
+  selEffect.value = ''
   selName.value = ''
 }
 </script>
@@ -107,6 +114,7 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
   - アイテム名: 名前の一部を入れると絞り込めます。
   - 地域・レアリティ・分類・入手先: 一覧から選びます。入手先は、取得先の種類（来訪者イベントの報酬・取引・契約・敵の撃破ドロップなど）で絞れます。相手は、取引・契約・撃破ドロップの交易商や、祭りの名前で絞れます（入手先も選ぶと、その入手先の相手だけを見ます）。表の「取得先」欄で「多数の交易商・祭りからランダム入手」とまとめてある項目も、元データの内訳（取引・契約・撃破ドロップ・来訪者イベント・祭り）で絞れます。確率の違いは区別しません。
   - 対象名: 名前の一部を入れると絞り込めます。入力すると候補も出ます。「生産チェーン」や「農場」のような総称が対象のアイテムも、中の建物名（カイク工房など）で探せます。
+  - 効果: 表の「効果」欄に出ている文字の一部を入れると絞り込めます（例: 「満足度」「追加の品物」）。空白で区切ると、すべての語を含むものだけが残ります（例: 「満足度 追加」）。覚醒後の効果も対象です。
 - 「リセット」で、指定した条件をすべて解除します。右側の件数は、表示中のアイテム数です。
 - 「対象」欄の名前をクリックすると、その建物・生産チェーン・住居のページに移動します。
 - 「取得先」は、PCならマウスを乗せる、スマホならタップすると、入手先が出ます。
@@ -161,6 +169,9 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
     <datalist id="item-target-list">
       <option v-for="t in data.targets" :key="t" :value="t" />
     </datalist>
+  </label>
+  <label><strong>効果:</strong>
+    <input type="text" v-model="selEffect" placeholder="効果で検索（空白区切りで複数可）" />
   </label>
   <button type="button" class="item-filter-reset" @click="resetFilters">リセット</button>
 </FilterBar>
