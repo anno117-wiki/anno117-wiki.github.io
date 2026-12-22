@@ -245,8 +245,12 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
 }
 .item-detail-btn {
   display: inline-block;
+  box-sizing: content-box;
+  /* 「取得先」バッジ（3文字 + 左右の余白6px + 枠1px）と同じ幅にそろえる */
+  width: 3em;
   margin-left: 6px;
   padding: 1px 6px;
+  text-align: center;
   font-size: 11px;
   font-weight: 700;
   color: var(--vp-c-text-1);
