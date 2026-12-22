@@ -8,6 +8,7 @@ import { ref, computed, onMounted } from 'vue'
 import { withBase } from 'vitepress'
 import { data } from './items.data.ts'
 import { fmtText, fmtList, fmtPrice } from './items-format'
+import { withFestivalGod, withFestivalGodInText } from './festival-gods'
 
 const guid = ref('')
 const ready = ref(false)
@@ -22,7 +23,7 @@ const sourceGroups = computed(() => {
     .map(kind => ({
       kind,
       owners: it.sourceOwners[kind].map(name => ({
-        name,
+        name: withFestivalGod(name),
         chance: kind === '取引' ? fmtChance(it.tradeChances[name]) : '',
       })),
     }))
@@ -82,7 +83,7 @@ onMounted(() => {
 ## 取得先
 
 <ul v-if="item.source.length">
-  <li v-for="(s, i) in item.source" :key="i">{{ s }}</li>
+  <li v-for="(s, i) in item.source" :key="i">{{ withFestivalGodInText(s) }}</li>
 </ul>
 <p v-else>取得先の情報はありません。</p>
 <p v-if="item.sourceCaution">※内部名から独自に意訳した箇所を含むため、未確認です</p>

@@ -9,6 +9,7 @@ import { keepListInView } from '../.vitepress/components/keepListInView'
 import { withBase } from 'vitepress'
 import { data } from './items.data.ts'
 import { fmtText, fmtList, fmtPrice } from './items-format'
+import { withFestivalGod, withFestivalGodInText } from './festival-gods'
 import FilterBar from '../.vitepress/components/FilterBar.vue'
 
 const selRegion = ref('')
@@ -165,7 +166,7 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
     <select v-model="selOwner">
       <option value="">すべて</option>
       <optgroup v-for="g in data.sourceOwnerOptions" :key="g.group" :label="g.group">
-        <option v-for="n in g.names" :key="n" :value="n">{{ n }}</option>
+        <option v-for="n in g.names" :key="n" :value="n">{{ withFestivalGod(n) }}</option>
       </optgroup>
     </select>
   </label>
@@ -493,7 +494,7 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
   >
     <div class="item-source-popover-label">取得先</div>
     <ul class="item-source-popover-list">
-      <li v-for="(s, i) in sourcePopover.item.source" :key="i">{{ s }}</li>
+      <li v-for="(s, i) in sourcePopover.item.source" :key="i">{{ withFestivalGodInText(s) }}</li>
     </ul>
     <div v-if="sourcePopover.item.sourceCaution" class="item-source-popover-caution">※内部名から独自に意訳した箇所を含むため、未確認です</div>
   </div>
