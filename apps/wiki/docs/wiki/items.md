@@ -67,6 +67,10 @@ watch([selRegion, selRarity, selNiche, selSource, selOwner, selTarget, selName, 
 // トリガーのclickはstopPropagationしているので、それ以外の場所をクリックするとdocument側の
 // リスナーでhideSourcePopoverが呼ばれて閉じる。
 type ItemRow = (typeof data.items)[number]
+// 取得先の内訳を畳んでいるアイテムには、内訳を全部見られる「詳細」ページへのボタンを出す
+const COLLAPSED_SOURCE = '多数の交易商・祭りからランダム入手'
+const hasDetail = (item: ItemRow) => item.source.some(s => s.includes(COLLAPSED_SOURCE))
+const detailHref = (item: ItemRow) => withBase(`/wiki/item-detail.html?guid=${item.guid}`)
 const sourcePopover = ref<{ guid: string; item: ItemRow; x: number; y: number } | null>(null)
 
 function showSourcePopover(item: ItemRow, event: MouseEvent) {
@@ -114,6 +118,7 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
   - アイテム名: 名前の一部を入れると絞り込めます。
   - 地域・レアリティ・分類・入手先: 一覧から選びます。入手先は、取得先の種類（来訪者イベントの報酬・取引・契約・敵の撃破ドロップなど）で絞れます。相手は、取引・契約・撃破ドロップの交易商や、祭りの名前で絞れます（入手先も選ぶと、その入手先の相手だけを見ます）。表の「取得先」欄で「多数の交易商・祭りからランダム入手」とまとめてある項目も、元データの内訳（取引・契約・撃破ドロップ・来訪者イベント・祭り）で絞れます。確率の違いは区別しません。
   - 対象名: 名前の一部を入れると絞り込めます。入力すると候補も出ます。「生産チェーン」や「農場」のような総称が対象のアイテムも、中の建物名（カイク工房など）で探せます。
+  - 「詳細」ボタン: 取得先を「多数の交易商・祭りからランダム入手」とまとめているアイテムに出ます。押すと、そのアイテムの効果と、取引・契約・撃破ドロップ・祭りの取得先の内訳を、すべて載せたページが開きます。
   - 効果: 表の「効果」欄に出ている文字の一部を入れると絞り込めます（例: 「満足度」「追加の品物」）。空白で区切ると、すべての語を含むものだけが残ります（例: 「満足度 追加」）。覚醒後の効果も対象です。
 - 「リセット」で、指定した条件をすべて解除します。右側の件数は、表示中のアイテム数です。
 - 「対象」欄の名前をクリックすると、その建物・生産チェーン・住居のページに移動します。
@@ -237,6 +242,22 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
   border-radius: 4px;
   cursor: pointer;
   white-space: nowrap;
+}
+.item-detail-btn {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--vp-c-text-1);
+  background: var(--vp-c-bg);
+  border: 1px solid var(--vp-c-divider);
+  border-radius: 4px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.item-detail-btn:hover {
+  background: var(--vp-c-bg-mute);
 }
 .item-source-popover {
   position: fixed;
@@ -382,6 +403,7 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
       @mouseleave="hideSourcePopover"
       @click.stop="toggleSourcePopover(item, $event)"
     >取得先</span>
+    <a v-if="hasDetail(item)" class="item-detail-btn" :href="detailHref(item)">詳細</a>
   </div>
 </td>
 <td style="white-space:nowrap;"><div v-for="r in item.regionLabels" :key="r">{{ r }}</div></td>
@@ -420,6 +442,7 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
       class="item-source-badge"
       @click.stop="toggleSourcePopover(item, $event)"
     >取得先</span>
+    <a v-if="hasDetail(item)" class="item-detail-btn" :href="detailHref(item)">詳細</a>
   </div>
   <div class="item-card-body">
     <div class="item-card-meta">

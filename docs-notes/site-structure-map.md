@@ -39,6 +39,7 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 | ページ | md | 部品・ローダー | 読む JSON |
 |---|---|---|---|
 | /wiki/items 他アイテム一覧 | `wiki/items.md` | `items.data.ts`・`items-format.ts`（効果文の整形・供給のまとめ）・`FilterBar.vue` | `items-full.json`（`packages/shared/public/data/`）・`item-source-kinds`・`item-source-owners`・`item-trade-chances`・`item-regions`・`item-target-buildings`・`item-target-pools`・`building-specs-list`・`buildings-effects`・`ja.json`・`list.json` |
+| /wiki/item-detail アイテム詳細（`?guid=` で1件を表示。一覧の「詳細」ボタンから開く） | `wiki/item-detail.md` | `items.data.ts`・`items-format.ts` | 同上（`/wiki/items` と同じデータ） |
 | /wiki/trader-items | `trader-items.md` | `items.data.ts`・`items-format.ts`・`trader-sort` | 同上 |
 | /wiki/trader-stock | `trader-stock.md` | 同上 | 同上 |
 | /wiki/buildings 建物効果 | `buildings.md` | `BuildingsTable.vue`・`buildings.data.ts` | `buildings-effects`・`buildings-aegyptus`・`building-specs-list`・`item-target-buildings`・`skill-bonuses-dlc03`・`ja.json` |
