@@ -121,6 +121,10 @@ onMounted(() => {
   vertical-align: middle;
   cursor: help;
 }
+.item-detail-table table {
+  display: table;
+  width: 100%;
+}
 .item-detail-table th {
   width: 6em;
   white-space: nowrap;
