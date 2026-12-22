@@ -170,8 +170,8 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
       <option v-for="t in data.targets" :key="t" :value="t" />
     </datalist>
   </label>
-  <label><strong>効果:</strong>
-    <input type="text" v-model="selEffect" placeholder="効果で検索（空白区切りで複数可）" />
+  <label><strong>効果: 空白区切りで複数検索</strong>
+    <input type="text" v-model="selEffect" placeholder="効果で検索" />
   </label>
   <button type="button" class="item-filter-reset" @click="resetFilters">リセット</button>
 </FilterBar>
@@ -200,8 +200,7 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
 }
 .item-filters select {
   cursor: pointer;
-}
-.item-filter-reset {
+}.item-filter-reset {
   padding: 6px 12px;
   border: 1px solid var(--vp-c-divider);
   border-radius: 6px;
