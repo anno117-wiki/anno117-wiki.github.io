@@ -123,7 +123,10 @@ const open = ref(false)
     flex-wrap: wrap;
     align-items: center;
     gap: 8px 12px;
-    margin-top: 8px;
+    /* この枠は中身をはみ出させないので、欄を選んだときの枠線（2px＋間隔2px）が端で切れる。
+       内側に4pxの余白を取り、同じ分を外側で詰めて、欄の位置は変えない */
+    padding: 4px;
+    margin: 4px -4px -4px;
     /* 開いた欄が長いときも、一覧の上を覆い尽くさないよう中でスクロールさせる */
     max-height: 50vh;
     overflow-y: auto;
