@@ -246,6 +246,7 @@ watch(hash, scrollToHash)
     <template #count>{{ sortedFiltered.length }}<span class="filter-bar-total"> / {{ data.buildings.length }}</span> 件</template>
     <select
       v-model="selectedCategory"
+      aria-label="カテゴリで絞り込み"
       style="padding:6px 10px;border:1px solid var(--vp-c-divider);border-radius:6px;font-size:14px;background:var(--vp-c-bg);color:var(--vp-c-text-1);"
     >
       <option value="">すべてのカテゴリ</option>
@@ -253,6 +254,7 @@ watch(hash, scrollToHash)
     </select>
     <select
       v-model="selectedTier"
+      aria-label="ティアで絞り込み"
       style="padding:6px 10px;border:1px solid var(--vp-c-divider);border-radius:6px;font-size:14px;background:var(--vp-c-bg);color:var(--vp-c-text-1);"
     >
       <option value="">すべてのティア</option>

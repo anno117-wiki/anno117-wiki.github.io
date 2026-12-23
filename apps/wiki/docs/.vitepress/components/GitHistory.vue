@@ -2,7 +2,7 @@
   <details class="git-history" open>
     <summary>更新履歴</summary>
     <template v-for="group in groups" :key="group.heading">
-      <h4 class="gh-heading">{{ group.heading }}</h4>
+      <h3 class="gh-heading">{{ group.heading }}</h3>
       <ul>
         <li v-for="(entry, i) in group.items" :key="i">
           <span class="gh-badge" :class="entry.type">{{ BADGE_LABEL[entry.type] }}</span>

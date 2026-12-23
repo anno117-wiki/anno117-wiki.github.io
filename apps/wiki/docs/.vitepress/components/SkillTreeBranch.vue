@@ -3,7 +3,7 @@
     <button class="zoom-btn" @click="zoomStep(-0.05)" :disabled="zoom <= 0.3">−</button>
     <span class="zoom-label">{{ Math.round(zoom * 100) }}%</span>
     <button class="zoom-btn" @click="zoomStep(0.05)" :disabled="zoom >= 1.0">＋</button>
-    <input type="range" min="0.3" max="1" step="0.05" v-model.number="zoom" class="zoom-slider">
+    <input type="range" min="0.3" max="1" step="0.05" v-model.number="zoom" class="zoom-slider" aria-label="表示の拡大率">
   </div>
 
   <div v-if="selected" class="detail-panel">
@@ -315,8 +315,8 @@ onUnmounted(() => {
 .tech-cell {
   border: 1px solid transparent;
   border-radius: 6px;
-  padding: 3px 4px 2px;
-  font-size: 0.6rem;
+  padding: 1px 2px 0; /* 文字11pxで2行が収まる余白 */
+  font-size: 11px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -325,7 +325,7 @@ onUnmounted(() => {
   overflow: hidden;
   cursor: pointer;
   transition: transform 0.1s, box-shadow 0.1s;
-  line-height: 1.2;
+  line-height: 1.15;
   position: relative;
 }
 .tech-cell:hover { transform: scale(1.06); box-shadow: 0 2px 8px rgba(0,0,0,0.2); z-index: 2; position: relative; }
@@ -339,8 +339,8 @@ onUnmounted(() => {
 .tech-cell.is-gate .tech-icon { width: 26px; height: 26px; }
 /* ほぼ白いアイコンは、淡い背景で消えるので暗い丸の下地を敷く */
 .tech-icon.is-white { background: rgba(30, 30, 50, 0.6); border-radius: 50%; padding: 3px; box-sizing: border-box; }
-.gate-cost { font-size: 0.6rem; font-weight: 700; margin-bottom: 0; }
-.tech-label { line-height: 1.2; }
+.gate-cost { font-size: 11px; font-weight: 700; margin-bottom: 0; }
+.tech-label { line-height: 1.15; }
 
 .color-green   { background: #dcfce7; border-color: #86efac; color: #14532d; }
 .color-green   .gate-cost { color: #16a34a; }
