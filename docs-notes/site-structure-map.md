@@ -82,7 +82,7 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 | `chain-ratios.json` | `build-chain-ratios.py` | v2.1 assets.xml | 炭焼き師のサイクルは実機値 |
 | `chain-ratios-aegyptus.json`・`regions-aegyptus.json`・`production-chains-aegyptus.json` | `build-regions-aegyptus.py` -> `build-calc-aegyptus.py`（この順。calc が regions の出力を読み、list.json・ja/en.json も書き換える）・`build-chain-aegyptus.py` | v3 assets.xml（`assets_factories`・`assets_economy`） | — |
 | `goods-producers.json` | `build-goods-producers.py` | assets.xml | 手書きの `PRODUCERS` |
-| `needs-index.json` | なし（2026-06-24 に `build-game-data.py` で作成。このスクリプトは、6月の古い assets.xml を読み `techs.json` を1,400行ほど消すので 2026-12-21 に削除） | 6月の assets.xml | **手で保守**（11-17 にラトルンクリ一式の分類 `ce4afb19` と競馬場の行 `c1842e9d` を手で直した） |
+| `needs-index.json` | なし（2026-06-24 に `build-game-data.py` で作成。このスクリプトは、6月の古い assets.xml を読み `techs.json` を1,400行ほど消すので 2026-12-21 に削除） | 6月の assets.xml | **手で保守**（11-17 にラトルンクリ一式の分類 `22589411` と競馬場の行 `2cd1c8ad` を手で直した） |
 | `population-aegyptus.json` | `build-aegyptus-needs.py`（needs-index.json と同じ形の逆引きを持つが、needs-index.json は書かない） | assets.xml | — |
 | `quests-list.json` | `build-quests-data.py` -> `normalize-item-quest-sources.py` | annohead 3.0.2 の SQLite（構造・選択肢・報酬）＋ Planner の `quests.json`（依頼人・題名の一部）＋ assets.xml（効果の中身: `assets_quest_effects`・`quest_conditions.py`） | `EXCLUDED`・`HIDDEN_EFFECTS` |
 | クエストの流れ図（SVG、ガイド内） | `build-quest-flow-nymphaeus.py`・`build-quest-flow-pandora.py` | 手で書いた値（元は annohead 3.0） | 手書き。SVG を手で直さずスクリプトを直す |

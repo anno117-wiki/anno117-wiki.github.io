@@ -128,4 +128,4 @@ git push origin master
 ```
 
 → `bun run build:site` → `git add apps/wiki/docs/guide/strategy.md docs/` → commit → push。
-コミット `08193ea`。
+コミット `bea7359`。

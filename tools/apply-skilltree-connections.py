@@ -18,7 +18,7 @@ from collections import defaultdict
 BASE = Path(__file__).parent.parent
 FULL_DATA = BASE / "_local/skilltree-full-data.json"
 TECHS_JSON = BASE / "apps/wiki/docs/wiki/techs.json"
-# 元データ(anno.land)に無いが、実機の研究画面で線を確かめた接続（2026-11-05。08e4f895）。
+# 元データ(anno.land)に無いが、実機の研究画面で線を確かめた接続（2026-11-05。af5b64eb）。
 # 元データの接続を並べたあとに付ける（手で足していた頃の並びのまま）
 MANUAL_EDGES = [
     ("37863", "81184"),  # 大地の血 - 湿地研究
