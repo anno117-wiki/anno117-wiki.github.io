@@ -127,6 +127,8 @@ const open = ref(false)
        内側に4pxの余白を取り、同じ分を外側で詰めて、欄の位置は変えない */
     padding: 4px;
     margin: 4px -4px -4px;
+    /* 枠の中がスクロールするときも、選んだ欄は枠線の分まで見える位置に寄せる */
+    scroll-padding: 4px;
     /* 開いた欄が長いときも、一覧の上を覆い尽くさないよう中でスクロールさせる */
     max-height: 50vh;
     overflow-y: auto;
