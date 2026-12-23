@@ -68,7 +68,7 @@ details:not([open]) summary::before {
 
 .gh-heading {
   margin: 8px 0 4px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 700;
   color: var(--vp-c-text-2);
 }
@@ -94,7 +94,7 @@ li {
 
 .gh-badge {
   display: inline-block;
-  font-size: 9px;
+  font-size: 11px;
   font-weight: 700;
   padding: 1px 5px;
   border-radius: 4px;
@@ -117,7 +117,7 @@ li {
 .gh-date {
   display: inline;
   color: var(--vp-c-text-2);
-  font-size: 10px;
+  font-size: 11px;
   margin-right: 4px;
 }
 

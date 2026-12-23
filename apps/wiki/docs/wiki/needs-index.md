@@ -119,11 +119,12 @@ const TIER_CSS: Record<string, string> = {
   background: var(--vp-c-bg-mute);
   border: 1px solid var(--vp-c-divider);
 }
-.tier-lib { border-color: #6b7280; color: #6b7280; }
-.tier-ple { border-color: #2563eb; color: #2563eb; }
-.tier-equ { border-color: #d97706; color: #d97706; }
-.tier-pat { border-color: #9333ea; color: #9333ea; }
-.tier-gym { border-color: #059669; color: #059669; }
+/* 明るい配色の札の色は、札の背景との明暗比が 4.5 以上になる濃さにする */
+.tier-lib { border-color: #4b5563; color: #4b5563; }
+.tier-ple { border-color: #1d4ed8; color: #1d4ed8; }
+.tier-equ { border-color: #92400e; color: #92400e; }
+.tier-pat { border-color: #7e22ce; color: #7e22ce; }
+.tier-gym { border-color: #065f46; color: #065f46; }
 .dark .tier-lib { border-color: #9ca3af; color: #9ca3af; }
 .dark .tier-ple { border-color: #60a5fa; color: #60a5fa; }
 .dark .tier-equ { border-color: #fbbf24; color: #fbbf24; }

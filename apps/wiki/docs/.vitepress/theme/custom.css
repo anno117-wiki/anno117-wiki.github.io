@@ -117,8 +117,13 @@
 /* サイドバーアクティブリンク */
 .VPSidebarItem.is-active > .item .link .text,
 .VPSidebarItem.is-active > .item > .link .text {
-  color: #c9a84c !important;
+  color: #755a10 !important; /* 明るい背景で読めるよう、金色を濃くする（明暗比 5.7） */
   font-weight: 700;
+}
+
+.dark .VPSidebarItem.is-active > .item .link .text,
+.dark .VPSidebarItem.is-active > .item > .link .text {
+  color: #c9a84c !important;
 }
 
 .VPSidebarItem.is-active > .item .indicator {
@@ -598,6 +603,15 @@
 @media (min-width: 960px) {
   .home-disclaimer {
     padding: 0 64px 32px;
+  }
+}
+
+/* トップページの本文。.vp-doc の padding の指定で左右の余白が無くなるので、権利注記と同じ幅と余白にする */
+@media (min-width: 960px) {
+  .VPHome .vp-doc.container > div {
+    max-width: 1152px;
+    margin: 0 auto;
+    padding: 0 64px;
   }
 }
 
