@@ -104,7 +104,6 @@ function clearSearch() {
 
 .search-input::placeholder {
   color: var(--text-secondary);
-  opacity: 0.6;
 }
 
 .clear-button {

@@ -32,6 +32,11 @@
         content="Anno 117（PS5/Steam）の生産チェーン計算機。建物の必要数・生産比率を計算し、依存関係グラフで生産チェーンを可視化します。">
     <meta name="twitter:image" content="https://anno117-wiki.github.io/images/ogp.png">
 
+    <!-- 商品のURLを直接開いたときは、後から出る上段の操作欄の場所を先に空ける（画面のずれを防ぐ） -->
+    <script>
+        if (new URLSearchParams(location.search).has('good')) document.documentElement.classList.add('opening-good');
+    </script>
+
     <!-- Preload Critical Resources -->
     <!-- fetch の先読みは crossorigin を付けないと本体の fetch() に使われず、二重に読まれる -->
     <link rel="preload" href="./productions/list.json" as="fetch" crossorigin>

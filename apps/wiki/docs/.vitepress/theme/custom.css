@@ -768,3 +768,21 @@
   font-size: 0.9rem;
   color: var(--vp-c-text-2);
 }
+
+/* 入力欄の案内文字。VitePress の既定の色は薄くて読みにくい */
+input::placeholder,
+textarea::placeholder {
+  color: var(--vp-c-text-2);
+}
+
+/* OSの「動きを減らす」設定のときは、移り変わりの動きを止める */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

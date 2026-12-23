@@ -348,12 +348,19 @@ export class App {
             console.error(`Failed to load production data for ${good.id}`, error);
             this.productionView.showBasicInfo(good);
         }
+        this.releaseTopbarSpace();
+    }
+
+    /** 商品のURLを直接開いたときに先に空けた操作欄の場所を解除する（以後は中身の有無で表示が決まる） */
+    private releaseTopbarSpace(): void {
+        document.documentElement.classList.remove('opening-good');
     }
 
     private showSelectionView(): void {
         this.currentGood = null;
         Item.setActiveChain(null);
         this.pushUrl();
+        this.releaseTopbarSpace();
         // 2カラムレイアウトのため、両方を常に表示
         // this.calculatorContainer.classList.add('hidden');
         // this.selectionContainer.classList.remove('hidden');

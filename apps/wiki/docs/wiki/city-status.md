@@ -42,6 +42,15 @@ const shortAttr = (label: string) => (label === '火災安全度' ? '防火' : l
     text-align: right;
   }
 }
+/* 幅320px前後の端末では、属性の表が画面からはみ出すので、さらに詰める（360px以上は変えない） */
+@media (max-width: 359px) {
+  .vp-doc .cs-tall .cs-attr-table th,
+  .vp-doc .cs-tall .cs-attr-table td {
+    padding-left: 2px;
+    padding-right: 2px;
+    font-size: 11px;
+  }
+}
 </style>
 
 # 街の状況の段階

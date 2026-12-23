@@ -2497,3 +2497,24 @@ footer.site-disclaimer {
 .app-header:empty {
   display: none;
 }
+
+/* 商品のURLを直接開いた直後だけは、操作欄の高さ（74px）を先に取っておく（index.html の opening-good） */
+@media (min-width: 960px) and (min-height: 501px) {
+  html.opening-good .app-header:empty {
+    display: flex;
+    box-sizing: border-box;
+    min-height: 74px;
+  }
+}
+
+/* OSの「動きを減らす」設定のときは、移り変わりの動きを止める */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -131,7 +131,9 @@ async function goQuest(guid: number) {
   const el = document.getElementById(`quest-${guid}`) as HTMLDetailsElement | null
   if (!el) return
   el.open = true
-  el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  // JSで指定した 'smooth' は CSS では止まらないので、「動きを減らす」設定はここでも見る
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' })
 }
 
 function onToggle(guid: number, e: Event) {
