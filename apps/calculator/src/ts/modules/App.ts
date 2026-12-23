@@ -140,6 +140,8 @@ export class App {
     private currentGood: RecipeListItem | null = null;
     private currentRegion = 'Roman';
     private allGoods: RecipeListItem[] = [];
+    /** アイテムの読み込み。一覧はこれを待たずに出し、生産チェーンの表示だけが待つ。失敗しても解決する */
+    private itemsReady: Promise<void> = Promise.resolve();
 
     private constructor() {
         this.goodsRepository   = GoodsRepository.getInstance();
@@ -198,7 +200,7 @@ export class App {
         this.i18nManager.onChange(() => this.handleLanguageChange());
         this.bindRegionToggle();
         await this.loadGoodsList();
-        this.restoreFromUrl();
+        await this.restoreFromUrl();
     }
 
     // -----------------------------------------------------------------------
@@ -286,12 +288,9 @@ export class App {
     private async loadGoodsList(): Promise<void> {
         try {
             this.allGoods = await this.goodsRepository.loadGoodsList();
-            try {
-                await this.goodsRepository.loadItemCompatibility();
-                await this.goodsRepository.preloadItemProductivity();
-            } catch (error) {
+            this.itemsReady = this.goodsRepository.preloadItemProductivity().catch((error) => {
                 console.warn('[App] Failed to preload item modifier data', error);
-            }
+            });
 
             // ツリービューの初回マウント（データ取得完了後）
             const filtered = this.goodsInCurrentRegion();
@@ -326,14 +325,18 @@ export class App {
 
     private async handleGoodSelection(good: RecipeListItem, options: { preserveRate?: boolean } = {}): Promise<void> {
         this.currentGood = good;
-        Item.setActiveChain(good.id);
-        this.pushUrl();
         // モバイルボトムシートを閉じる
         (window as { __closeMobileSheets?: () => void }).__closeMobileSheets?.();
         // 2カラムレイアウトのため、両方を常に表示
         // this.selectionContainer.classList.add('hidden');
         // this.calculatorContainer.classList.remove('hidden');
         this.productionView.showLoading(good);
+        // アイテムの一覧と効果がそろう前に、修飾パネルや計算を作らない
+        await this.itemsReady;
+        // 待つ間に別の商品が選ばれていたら、そちらに任せる
+        if (this.currentGood !== good) return;
+        Item.setActiveChain(good.id);
+        this.pushUrl();
         try {
             const recipe: Goods | null = await this.goodsRepository.loadProductionChain(good.id, this.currentRegion);
             if (recipe) {
@@ -374,7 +377,7 @@ export class App {
     // URL state — delegated to ParameterParser
     // -----------------------------------------------------------------------
 
-    private restoreFromUrl(): void {
+    private async restoreFromUrl(): Promise<void> {
         const url = new URL(window.location.href);
         const state = ParameterParser.parse(url);
 
@@ -390,6 +393,9 @@ export class App {
         if (state.good) {
             const good = this.goodsRepository.getGoodsList().find((item) => item.id === state.good);
             if (good) {
+                await this.itemsReady;
+                // 読み込みを待つ間に利用者が商品を選んでいたら、URL の復元はしない
+                if (this.currentGood) return;
                 this.applyItemsFromUrl(good.id, state.items ?? []);
                 this.handleGoodSelection(good);
             } else {

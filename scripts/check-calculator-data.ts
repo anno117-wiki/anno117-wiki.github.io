@@ -5,12 +5,14 @@ import { resolve, relative } from 'path';
 // HTML には出てこないため、check-site.ts のリンク切れ検査では見つからないものを補う。
 //   (1) データが指す画像が実在するか（商品一覧・生産チェーン・アイテム対応表のアイコン、建設費・維持費の資材アイコン）
 //   (2) 読み込むデータが実在し、JSON として読めるか
+//   (3) アイテム対応表の全アイテムが、まとめファイル（data/items-bundle.json）に入っているか
 
 // 計算機が固定のパスで読み込むデータ（packages/shared/src の fetch 先）
 const REQUIRED_DATA = [
   'productions/list.json',
   'productions/item-compatibility.json',
   'data/categories.json',
+  'data/items-bundle.json',
   'i18n/locales/ja.json',
   'i18n/locales/en.json',
 ];
@@ -153,6 +155,19 @@ export function checkCalculatorData(docsDir: string, errors: string[]): Calculat
   const compatIcons: string[] = [];
   collectIconValues(parsed.get('productions/item-compatibility.json'), compatIcons);
   for (const icon of compatIcons) requireIcon(icon, 'productions/item-compatibility.json');
+
+  // (3) まとめファイルに無いアイテムは、計算機で効果が0になる
+  const bundle = parsed.get('data/items-bundle.json') as Record<string, unknown> | undefined;
+  const compat = parsed.get('productions/item-compatibility.json') as
+    | { chains?: { items?: { guid: string }[] }[] }
+    | undefined;
+  if (bundle) {
+    const guids = new Set((compat?.chains ?? []).flatMap((chain) => (chain.items ?? []).map((item) => item.guid)));
+    const missing = [...guids].filter((guid) => !bundle[guid]);
+    if (missing.length > 0) {
+      errors.push(`計算機のアイテムがまとめファイルにありません ${missing.length}件: ${missing.slice(0, 10).join('、')}`);
+    }
+  }
 
   for (const [icon, source] of missingIcons) {
     errors.push(`計算機の画像がありません: docs/calculator/icons/${icon}.png（参照元 ${source}）`);

@@ -154,18 +154,28 @@ class GoodsRepository {
 
     /**
      * Preloads productivity percentages for all known compatible items.
+     * 個別ファイルをまとめた data/items-bundle.json（scripts/vite-items-bundle.ts が作る）から読む。
      */
     public async preloadItemProductivity(): Promise<void> {
         await this.loadItemCompatibility();
 
-        const guids = new Set<string>();
+        const response = await fetch(`${import.meta.env.BASE_URL}data/items-bundle.json`);
+        if (!response.ok) {
+            throw new Error(`Failed to load item details (${response.status})`);
+        }
+        const bundle = (await response.json()) as Record<string, ItemPayload>;
+
         this.compatibilityByChain.forEach((chain) => {
-            chain.items.forEach((item) => {
-                guids.add(item.guid);
+            chain.items.forEach(({ guid }) => {
+                const payload = bundle[guid];
+                if (!payload) {
+                    console.warn(`[GoodsRepository] No item details for ${guid}`);
+                    return;
+                }
+                this.itemProductivityByGuid.set(guid, this.extractProductivity(payload));
+                this.itemTargetsByGuid.set(guid, this.extractTargetGoodNames(payload));
             });
         });
-
-        await Promise.all(Array.from(guids).map((guid) => this.loadItemProductivity(guid)));
     }
 
     public getItemProductivity(guid: string): number {
@@ -230,31 +240,6 @@ class GoodsRepository {
         } catch (error) {
             console.error(`[GoodsRepository] Failed to fetch production data for ${goodId}`, error);
             return null;
-        }
-    }
-
-    private async loadItemProductivity(guid: string): Promise<number> {
-        const cached = this.itemProductivityByGuid.get(guid);
-        if (cached !== undefined) {
-            return cached;
-        }
-
-        try {
-            const response = await fetch(`${import.meta.env.BASE_URL}data/items/${guid}.json`);
-            if (!response.ok) {
-                this.itemProductivityByGuid.set(guid, 0);
-                return 0;
-            }
-
-            const payload = (await response.json()) as ItemPayload;
-            const value = this.extractProductivity(payload);
-            this.itemProductivityByGuid.set(guid, value);
-            this.itemTargetsByGuid.set(guid, this.extractTargetGoodNames(payload));
-            return value;
-        } catch (error) {
-            console.warn(`[GoodsRepository] Failed to load item details for ${guid}`, error);
-            this.itemProductivityByGuid.set(guid, 0);
-            return 0;
         }
     }
 

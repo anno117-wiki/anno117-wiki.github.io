@@ -1,13 +1,14 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { resolve } from 'path';
+import { itemsBundle } from './scripts/vite-items-bundle';
 
 /**
  * Vite設定ファイル
  * Vue 3コンポーネントのビルドと開発サーバー設定
  */
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), itemsBundle(resolve(__dirname, 'packages/shared/public/data/items'))],
 
   root: 'apps/calculator/src',
 
