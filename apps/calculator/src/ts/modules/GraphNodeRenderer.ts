@@ -163,6 +163,20 @@ export class GraphNodeRenderer {
         // スマホ（特に iOS）は、押せる見た目（cursor:pointer）の無い要素に mousedown を送らないので、click で開く
         img.style.cursor = 'pointer';
         img.addEventListener('click', (e) => this.popup.show(e, this.nodeDataMap.get(img), this.i18n));
+        // キーボードでも詳細を開けるようにする（Enter・スペースで、アイコンの中央を押したのと同じ扱い）
+        img.setAttribute('tabindex', '0');
+        img.setAttribute('role', 'button');
+        img.setAttribute('aria-label', good.displayName || good.id);
+        img.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter' && e.key !== ' ') return;
+            e.preventDefault();
+            const box = img.getBoundingClientRect();
+            img.dispatchEvent(new MouseEvent('click', {
+                bubbles: true,
+                clientX: box.left + box.width / 2,
+                clientY: box.top + box.height / 2,
+            }));
+        });
         group.appendChild(img);
 
         // 燃料を使う施設は右下に木炭。適用中のアイテムは、燃料の有無によらず重ねる（燃料ありのときは木炭と重ならない左下）

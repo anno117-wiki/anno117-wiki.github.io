@@ -138,7 +138,7 @@ const isGeneric = (targets: string[]) => targets.length === 1 && targets[0].star
   line-height: 1.7;
 }
 .muted {
-  color: var(--vp-c-text-3);
+  color: var(--vp-c-text-2);
   font-size: 0.85em;
 }
 .milestone-table {

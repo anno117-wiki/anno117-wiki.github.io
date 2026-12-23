@@ -233,6 +233,8 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
 }
 .item-source-badge {
   display: inline-block;
+  font-family: inherit;
+  line-height: inherit;
   margin-left: 6px;
   padding: 1px 6px;
   font-size: 11px;
@@ -401,13 +403,16 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
   <div style="min-width:350px;word-break:break-all;">
     {{ item.nameJa }}
     <span v-if="item.caution" class="item-caution-badge" :title="item.caution">未確認</span>
-    <span
+    <button
       v-if="item.source.length"
+      type="button"
       class="item-source-badge"
+      :aria-expanded="sourcePopover?.guid === item.guid"
       @mouseenter="showSourcePopover(item, $event)"
       @mouseleave="hideSourcePopover"
       @click.stop="toggleSourcePopover(item, $event)"
-    >取得先</span>
+      @keydown.esc="hideSourcePopover"
+    >取得先</button>
     <a v-if="hasDetail(item)" class="item-detail-btn" :href="detailHref(item)">詳細</a>
   </div>
 </td>
@@ -442,11 +447,14 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
   <div class="item-card-header">
     <span>{{ item.nameJa }}</span>
     <span v-if="item.caution" class="item-caution-badge" :title="item.caution">未確認</span>
-    <span
+    <button
       v-if="item.source.length"
+      type="button"
       class="item-source-badge"
+      :aria-expanded="sourcePopover?.guid === item.guid"
       @click.stop="toggleSourcePopover(item, $event)"
-    >取得先</span>
+      @keydown.esc="hideSourcePopover"
+    >取得先</button>
     <a v-if="hasDetail(item)" class="item-detail-btn" :href="detailHref(item)">詳細</a>
   </div>
   <div class="item-card-body">

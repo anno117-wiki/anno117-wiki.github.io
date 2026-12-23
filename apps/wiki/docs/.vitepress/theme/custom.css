@@ -615,6 +615,20 @@
   }
 }
 
+/* 絞り込み欄: キーボードで選んでいる欄に枠を出す（欄は各ページ側の要素なので、ここで指定する） */
+.filter-bar input:focus-visible,
+.filter-bar select:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1) !important;
+  outline-offset: 2px !important;
+}
+
+/* 暗い配色の塗りのボタンは、白い文字だと読みにくいので濃紺にする */
+.dark .VPHero .VPButton.brand,
+.dark .VPHero .VPButton.brand:hover,
+.dark .VPHero .VPButton.brand:active {
+  color: #0e1a2e !important;
+}
+
 /* PSボタン記号（環境依存文字を避けるためSVGで描画） */
 .pad {
   display: inline-block;

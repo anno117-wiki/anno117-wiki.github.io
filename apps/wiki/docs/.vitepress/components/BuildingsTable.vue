@@ -96,6 +96,12 @@ const selectedCategory = ref('')
 const sortKey = ref('')
 const sortDir = ref<1 | -1>(1)
 
+/** 並べ替えている列の向きを、読み上げに伝える */
+function ariaSort(key: string): 'ascending' | 'descending' | undefined {
+  if (sortKey.value !== key) return undefined
+  return sortDir.value === 1 ? 'ascending' : 'descending'
+}
+
 function toggleSort(key: string) {
   if (sortKey.value === key) {
     sortDir.value = sortDir.value === 1 ? -1 : 1
@@ -278,15 +284,15 @@ watch(hash, scrollToHash)
       <thead>
         <tr>
           <th>建物</th>
-          <th @click="toggleSort('population')" style="cursor:pointer;white-space:nowrap;padding:8px 4px;">人口 {{ sortArrow('population') }}</th>
-          <th @click="toggleSort('income')" style="cursor:pointer;white-space:nowrap;padding:8px 4px;">収入 {{ sortArrow('income') }}</th>
-          <th @click="toggleSort('faith')" style="cursor:pointer;white-space:nowrap;padding:8px 4px;">信仰 {{ sortArrow('faith') }}</th>
-          <th @click="toggleSort('knowledge')" style="cursor:pointer;white-space:nowrap;padding:8px 4px;">知識 {{ sortArrow('knowledge') }}</th>
-          <th @click="toggleSort('prestige')" style="cursor:pointer;white-space:nowrap;padding:8px 4px;">名声 {{ sortArrow('prestige') }}</th>
-          <th @click="toggleSort('health')" style="cursor:pointer;white-space:nowrap;padding:8px 4px;">健康度 {{ sortArrow('health') }}</th>
-          <th @click="toggleSort('happiness')" style="cursor:pointer;white-space:nowrap;padding:8px 4px;">幸福 {{ sortArrow('happiness') }}</th>
-          <th @click="toggleSort('fireSafety')" style="cursor:pointer;white-space:nowrap;padding:8px 4px;">防火 {{ sortArrow('fireSafety') }}</th>
-          <th @click="toggleSort('tier')" style="cursor:pointer;white-space:nowrap;">需要ティア {{ sortArrow('tier') }}</th>
+          <th @click="toggleSort('population')" :aria-sort="ariaSort('population')" style="cursor:pointer;white-space:nowrap;padding:8px 4px;"><button type="button" class="bt-sort">人口 {{ sortArrow('population') }}</button></th>
+          <th @click="toggleSort('income')" :aria-sort="ariaSort('income')" style="cursor:pointer;white-space:nowrap;padding:8px 4px;"><button type="button" class="bt-sort">収入 {{ sortArrow('income') }}</button></th>
+          <th @click="toggleSort('faith')" :aria-sort="ariaSort('faith')" style="cursor:pointer;white-space:nowrap;padding:8px 4px;"><button type="button" class="bt-sort">信仰 {{ sortArrow('faith') }}</button></th>
+          <th @click="toggleSort('knowledge')" :aria-sort="ariaSort('knowledge')" style="cursor:pointer;white-space:nowrap;padding:8px 4px;"><button type="button" class="bt-sort">知識 {{ sortArrow('knowledge') }}</button></th>
+          <th @click="toggleSort('prestige')" :aria-sort="ariaSort('prestige')" style="cursor:pointer;white-space:nowrap;padding:8px 4px;"><button type="button" class="bt-sort">名声 {{ sortArrow('prestige') }}</button></th>
+          <th @click="toggleSort('health')" :aria-sort="ariaSort('health')" style="cursor:pointer;white-space:nowrap;padding:8px 4px;"><button type="button" class="bt-sort">健康度 {{ sortArrow('health') }}</button></th>
+          <th @click="toggleSort('happiness')" :aria-sort="ariaSort('happiness')" style="cursor:pointer;white-space:nowrap;padding:8px 4px;"><button type="button" class="bt-sort">幸福 {{ sortArrow('happiness') }}</button></th>
+          <th @click="toggleSort('fireSafety')" :aria-sort="ariaSort('fireSafety')" style="cursor:pointer;white-space:nowrap;padding:8px 4px;"><button type="button" class="bt-sort">防火 {{ sortArrow('fireSafety') }}</button></th>
+          <th @click="toggleSort('tier')" :aria-sort="ariaSort('tier')" style="cursor:pointer;white-space:nowrap;"><button type="button" class="bt-sort">需要ティア {{ sortArrow('tier') }}</button></th>
           <th>維持費</th>
           <th style="white-space:nowrap;padding:8px 4px;">関連アイテム</th>
         </tr>
@@ -366,6 +372,16 @@ watch(hash, scrollToHash)
 </template>
 
 <style scoped>
+.bt-sort {
+  font: inherit;
+  color: inherit;
+  white-space: inherit;
+  cursor: pointer;
+}
+.bt-sort:focus-visible {
+  outline: 2px solid var(--vp-c-brand-1);
+  outline-offset: 2px;
+}
 .bt-cards,
 .bt-sort-mobile {
   display: none;

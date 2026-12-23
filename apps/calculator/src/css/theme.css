@@ -1079,6 +1079,11 @@ input[type="number"]:focus,
   font-style: italic;
 }
 
+g.node image:focus-visible {
+  outline: 3px solid var(--theme-color);
+  outline-offset: 2px;
+}
+
 .graph-node {
   fill: var(--background);
   stroke: none;

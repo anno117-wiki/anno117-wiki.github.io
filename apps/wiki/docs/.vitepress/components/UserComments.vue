@@ -424,6 +424,15 @@ watch(() => page.value.relativePath, fetchComments)
   margin-left: 2px;
 }
 
+/* 暗い配色では、濃い赤と白い文字が読みにくい */
+.dark .uc-required,
+.dark .uc-error {
+  color: #ff7b6b;
+}
+.dark .uc-submit {
+  color: #0e1a2e;
+}
+
 .uc-input,
 .uc-select,
 .uc-textarea {

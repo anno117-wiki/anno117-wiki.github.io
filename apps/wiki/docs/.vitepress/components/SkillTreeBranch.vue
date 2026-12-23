@@ -49,7 +49,12 @@
         @mouseenter="onEnter(tech, $event)"
         @mousemove="onMove($event)"
         @mouseleave="onLeave"
+        tabindex="0"
+        role="button"
+        :aria-pressed="selected?.guid === tech.guid"
         @click="selectTech(tech)"
+        @keydown.enter.prevent="selectTech(tech)"
+        @keydown.space.prevent="selectTech(tech)"
       >
         <svg v-if="tech.isRepeatable" class="rep-wreath" :width="WR.W" :height="WR.H" :viewBox="`0 0 ${WR.W} ${WR.H}`" aria-hidden="true" focusable="false">
           <path v-for="(d, i) in WR.stems" :key="'s' + i" :d="d" class="rep-stem" />
@@ -328,6 +333,9 @@ onUnmounted(() => {
 .tech-head { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .tech-icon { width: 34px; height: 34px; flex: none; }
 /* ゲートは枠が太く、文字が2行になることもあるので、アイコンを小さくしてコストと横に並べる */
+/* キーボードで選んでいる枠 */
+.tech-cell:focus-visible { outline: 4px solid #1d4ed8; outline-offset: 3px; z-index: 2; }
+.dark .tech-cell:focus-visible { outline-color: #93c5fd; }
 .tech-cell.is-gate .tech-icon { width: 26px; height: 26px; }
 /* ほぼ白いアイコンは、淡い背景で消えるので暗い丸の下地を敷く */
 .tech-icon.is-white { background: rgba(30, 30, 50, 0.6); border-radius: 50%; padding: 3px; box-sizing: border-box; }

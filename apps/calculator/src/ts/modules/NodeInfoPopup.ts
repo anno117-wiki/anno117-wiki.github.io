@@ -19,6 +19,9 @@ export class NodeInfoPopup {
         event.preventDefault();
         event.stopPropagation();
 
+        // Esc で閉じたときに戻る先（開いた元のアイコン）
+        const opener = event.target as SVGElement | null;
+
         const { buildingCost, maintenanceCost, buildings, good, productivity, prodNode } = nodeData;
 
         const infoContainer = document.createElement('div');
@@ -102,7 +105,9 @@ export class NodeInfoPopup {
         });
 
         infoContainer.addEventListener('keydown', (e: KeyboardEvent) => {
-            if (e.key === 'Escape') closeMenu();
+            if (e.key !== 'Escape') return;
+            closeMenu();
+            if (opener?.isConnected) opener.focus();
         });
     }
 
