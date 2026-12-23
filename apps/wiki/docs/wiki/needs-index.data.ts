@@ -1,6 +1,5 @@
+// tools/build-needs-index.py で生成
 import raw from './needs-index.json'
-// アイギュプト(DLC03)の需要。tools/build-aegyptus-needs.py で生成
-import aegyptusJson from './population-aegyptus.json'
 
 export interface TierEntry {
   tier: string
@@ -41,21 +40,7 @@ export default {
     categoryLabels: Record<string, string>
     tierLabels: Record<string, Record<string, string>>
   } {
-    // 既存の商品に、アイギュプトの需要を足す（既存に無い商品は新しい行にする）
-    const items: NeedsByProduct[] = ((raw as any).needsByProduct as NeedsByProduct[]).map((i) => ({
-      ...i,
-      demands: [...i.demands],
-      tiers: [...i.tiers],
-    }))
-    for (const e of aegyptusJson.needsIndex as NeedsByProduct[]) {
-      const found = items.find((i) => i.productGuid === e.productGuid)
-      if (found) {
-        found.demands.push(...e.demands)
-        found.tiers.push(...e.tiers)
-      } else {
-        items.push(e)
-      }
-    }
+    const items = (raw as { needsByProduct: NeedsByProduct[] }).needsByProduct
 
     const catSet = new Set<string>()
     for (const item of items) {

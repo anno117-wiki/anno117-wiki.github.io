@@ -45,7 +45,7 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 | /wiki/buildings 建物効果 | `buildings.md` | `BuildingsTable.vue`・`buildings.data.ts` | `buildings-effects`・`buildings-aegyptus`・`building-specs-list`・`item-target-buildings`・`skill-bonuses-dlc03`・`ja.json` |
 | /wiki/building-specs 建物データ | `building-specs.md` | `BuildingSpecsTable.vue` | `building-specs-list` |
 | /wiki/production-chains・goods・regions | `production-chains.md`・`goods.md`・`regions.md` | `ProductionChainSvg.vue`・`GoodsProducers.vue`・`*.data.ts` | `list.json`・`goods-producers`・`regions-aegyptus`・`production-chains-aegyptus`・`chain-ratios`・`chain-ratios-aegyptus`・`ja.json` |
-| /wiki/needs-index 商品需要逆引き | `needs-index.md` | `needs-index.data.ts` | `needs-index`・`population-aegyptus` |
+| /wiki/needs-index 商品需要逆引き | `needs-index.md` | `needs-index.data.ts` | `needs-index` |
 | /wiki/population 住民層 | `population.md` | （手書き。表中心） | なし |
 | /wiki/patrons 信仰神 | `patrons.md` | `PatronDetail.vue`・`patrons.data.ts` | `patrons` |
 | /wiki/splendor 輝き | `splendor.md` | `splendor.data.ts` | `splendor` |
@@ -82,8 +82,8 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 | `chain-ratios.json` | `build-chain-ratios.py` | v2.1 assets.xml | 炭焼き師のサイクルは実機値 |
 | `chain-ratios-aegyptus.json`・`regions-aegyptus.json`・`production-chains-aegyptus.json` | `build-regions-aegyptus.py` -> `build-calc-aegyptus.py`（この順。calc が regions の出力を読み、list.json・ja/en.json も書き換える）・`build-chain-aegyptus.py` | v3 assets.xml（`assets_factories`・`assets_economy`） | — |
 | `goods-producers.json` | `build-goods-producers.py` | assets.xml | 手書きの `PRODUCERS` |
-| `needs-index.json` | なし（2026-06-24 に `build-game-data.py` で作成。このスクリプトは、6月の古い assets.xml を読み `techs.json` を1,400行ほど消すので 2026-12-21 に削除） | 6月の assets.xml | **手で保守**（11-17 にラトルンクリ一式の分類 `22589411` と競馬場の行 `2cd1c8ad` を手で直した） |
-| `population-aegyptus.json` | `build-aegyptus-needs.py`（needs-index.json と同じ形の逆引きを持つが、needs-index.json は書かない） | assets.xml | — |
+| `needs-index.json` | `build-needs-index.py` | v3.0.2-steam assets.xml（`assets_economy`。効果を受けたときだけの需要は載せない） | — |
+| `population-aegyptus.json` | `build-aegyptus-needs.py`（住民層ページ用） | assets.xml | — |
 | `quests-list.json` | `build-quests-data.py` -> `normalize-item-quest-sources.py` | annohead 3.0.2 の SQLite（構造・選択肢・報酬）＋ Planner の `quests.json`（依頼人・題名の一部）＋ assets.xml（効果の中身: `assets_quest_effects`・`quest_conditions.py`） | `EXCLUDED`・`HIDDEN_EFFECTS` |
 | クエストの流れ図（SVG、ガイド内） | `build-quest-flow-nymphaeus.py`・`build-quest-flow-pandora.py` | 手で書いた値（元は annohead 3.0） | 手書き。SVG を手で直さずスクリプトを直す |
 | `ships-list.json` | `build-ships-data.py` | v3.0.1-steam | 実機値 `MEASURED`・`MEASURED_SEA`（食い違うと止まる） |
@@ -97,7 +97,7 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 `v3.0.2-steam/`（最新。assets.xml・texts・templates・properties）・`v3.0.1-steam/`・`v2.1/`・`v2.0.0.1/`・`v3.0.1-planner/`・`v3.0-planner/`・`v3.0.2-annohead/`・`v3.0-annohead/`・`v3.0.1-item-inspector/`・`v3.0.1-nihoel-calculator/`・`official_master.csv`（GUID -> 公式日英名）・`icons-archive/`。ほか `_local/skilltree-full-data.json`。**古い版は消さない・上書きしない**。
 
 ## 7. ビルドと検査
-- `scripts/build-site.ts` の段階: [0/5] 生成物の鮮度確認（警告のみ。元データが生成物より新しいと、流すスクリプトの順を出す。依存表は `scripts/data-freshness.ts` の23組。単体では `bun scripts/data-freshness.ts`）-> 計算機のビルド -> wiki のビルド -> `.nojekyll` -> [5/5] `docs/` の自動検査（必須ファイル・sitemap・リンク・画像・計算機データ・翻訳キー・更新履歴・タイトルと説明文）。
+- `scripts/build-site.ts` の段階: [0/5] 生成物の鮮度確認（警告のみ。元データが生成物より新しいと、流すスクリプトの順を出す。依存表は `scripts/data-freshness.ts` の24組。単体では `bun scripts/data-freshness.ts`）-> 計算機のビルド -> wiki のビルド -> `.nojekyll` -> [5/5] `docs/` の自動検査（必須ファイル・sitemap・リンク・画像・計算機データ・翻訳キー・更新履歴・タイトルと説明文）。
 - スマホ表示: `bun run check:mobile`（表を触ったら必須。iPhone 13 と `--device "Galaxy S8"`）。
 - E2E: `tests/e2e/*.spec.ts`（計算機のみ）。
 - Python の単体テスト: `bun run test:py`（`tools/tests/`。標準の unittest。手で書いた小さな辞書 `fake_resolver.py` で動くので `_local/` は要らない。抽選の確率・効果文の書き方・栄誉の殿堂の消去法）。

@@ -178,6 +178,12 @@ export function dataDependencies(root: string): DataDependency[] {
       outputs: [`${WIKI_DATA}/city-status.json`],
     },
     {
+      label: '商品需要逆引き',
+      run: ['python -I tools/build-needs-index.py'],
+      sources: [`${OFFICIAL}/v3.0.2-steam/assets.xml`],
+      outputs: [`${WIKI_DATA}/needs-index.json`],
+    },
+    {
       label: 'アイギュプトの住民層の需要',
       run: ['python -I tools/build-aegyptus-needs.py'],
       sources: [`${OFFICIAL}/v3.0.2-steam/assets.xml`],
