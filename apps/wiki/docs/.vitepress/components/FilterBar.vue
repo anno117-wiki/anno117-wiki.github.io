@@ -88,6 +88,9 @@ const open = ref(false)
   .filter-bar-main input {
     width: 100%;
     min-width: 0;
+    /* 文字が16pxでも、狭い画面で案内文が切れないように左右の余白を詰める（style 属性より優先させる） */
+    padding-left: 6px !important;
+    padding-right: 6px !important;
   }
   /* 1行に縮めた欄では、検索欄の見出し（「名前:」など）を隠して幅を空ける。何を入れるかは入力欄の案内文で伝わる */
   .filter-bar-main label > strong,

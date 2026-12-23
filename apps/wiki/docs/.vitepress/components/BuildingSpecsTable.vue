@@ -3,7 +3,7 @@
     <FilterBar class="bs-filters" :active-count="activeFilterCount">
       <template #main>
         <label><strong>建物名:</strong>
-          <input type="text" v-model="selName" placeholder="建物名で検索" />
+          <input type="text" v-model="selName" placeholder="建物名" />
         </label>
       </template>
       <template #count>{{ filtered.length }} 件</template>
