@@ -71,6 +71,9 @@ docs-notes/*
 apps/wiki/docs/public/icons/goods
 apps/wiki/docs/public/icons/goods/
 
+# archify の図の出力先（作り直せるので追跡しない）
+.archify/
+
 # Python のバイトコード（自動生成）
 __pycache__/
 *.pyc
