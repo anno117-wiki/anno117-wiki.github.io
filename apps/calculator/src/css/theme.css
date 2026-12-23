@@ -2518,3 +2518,25 @@ footer.site-disclaimer {
     scroll-behavior: auto !important;
   }
 }
+
+/* 指で押す端末だけ、見た目を変えずに押せる範囲を44pxまで広げる */
+@media (pointer: coarse) {
+  .recommend-button,
+  .preset-delete-btn,
+  .back-button,
+  .language-toggle-btn {
+    position: relative;
+  }
+  .recommend-button::after,
+  .preset-delete-btn::after,
+  .back-button::after,
+  .language-toggle-btn::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}

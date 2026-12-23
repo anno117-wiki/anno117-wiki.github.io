@@ -786,3 +786,31 @@ textarea::placeholder {
     scroll-behavior: auto !important;
   }
 }
+
+/* 指で押す端末だけ、見た目を変えずに押せる範囲を44pxまで広げる */
+@media (pointer: coarse) {
+  .item-source-badge,
+  .building-skill-toggle,
+  .filter-bar-toggle,
+  .tab-btn,
+  .zoom-btn,
+  .uc-submit,
+  .uc-reply-toggle {
+    position: relative;
+  }
+  .item-source-badge::after,
+  .building-skill-toggle::after,
+  .filter-bar-toggle::after,
+  .tab-btn::after,
+  .zoom-btn::after,
+  .uc-submit::after,
+  .uc-reply-toggle::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 44px);
+    height: max(100%, 44px);
+    transform: translate(-50%, -50%);
+  }
+}

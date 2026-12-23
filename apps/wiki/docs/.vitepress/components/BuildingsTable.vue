@@ -404,6 +404,9 @@ watch(hash, scrollToHash)
     margin: 12px 0;
   }
   .bt-card {
+    /* 画面外のカードは描画を後回しにする（件数が多い一覧のスマホ表示を軽くする）。高さは実際の平均の目安 */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 190px;
     border: 1px solid var(--vp-c-divider);
     border-radius: 8px;
     overflow: hidden;
