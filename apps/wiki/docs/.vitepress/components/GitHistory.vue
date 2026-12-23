@@ -134,7 +134,7 @@ a.gh-text:hover {
 .gh-all {
   display: block;
   margin-top: 8px;
-  font-size: 10px;
+  font-size: 11px;
   color: var(--vp-c-brand-1);
   text-decoration: none;
 }
