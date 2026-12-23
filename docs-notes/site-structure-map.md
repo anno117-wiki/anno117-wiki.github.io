@@ -26,7 +26,7 @@ _local/anno-official-data/（gitignore。Windows 開発PCのみ）  ← 元デ�
 | `apps/calculator/src/` | 計算機。`ts/`（entry・tree-app・vue-app・modules）・`components/`・`css/theme.css` |
 | `packages/shared/public/` | 計算機と wiki の共有データ。`productions/`（生産チェーン JSON・約91件）・`data/`（`items-full.json`・`items/{guid}.json`・`categories.json`・`manifest.json`）・`i18n/locales/{ja,en}.json`・`icons/`・`images/` |
 | `tools/` | 生成スクリプト（`build-*.py`・`apply-*.py`）と assets.xml 読み取り部品（`assets_*.py`） |
-| `scripts/` | ビルド・検査（`build-site.ts`・`data-freshness.ts`（生成データの依存表）・`check-regenerate.ts`（流し直しの差分確認）・`check-site/mobile/page-meta/updates-log/i18n-keys/calculator-data.ts`・`sync-shared-icons.ts`） |
+| `scripts/` | ビルド・検査（`build-site.ts`・`data-freshness.ts`（生成データの依存表）・`check-regenerate.ts`（流し直しの差分確認）・`check-site/mobile/page-meta/updates-log/i18n-keys/calculator-data.ts`・`sync-shared-icons.ts`・`vite-items-bundle.ts`（計算機のアイテムを1ファイルにまとめる。`vite.config.ts` が使う）） |
 | `tests/e2e/` | Playwright（計算機の E2E 5本） |
 | `cf-worker/` | コメント機能の Cloudflare Worker |
 | `docs/` | ビルド出力（公開物）。手で編集しない |
@@ -56,7 +56,7 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 | /wiki/praise 称賛一覧 | `praise.md` | `PraiseList.vue` | `praise-list` |
 | /updates 更新履歴 | `updates.md` | `UpdateLog.vue`・`GitHistory.vue`（フッター先頭5件） | `.vitepress/data/updates.json` |
 | /guide/* 14本 | `guide/*.md` | なし（`military-guide` のみ `CoinIcon`） | なし。**手書き**（DLC・経済・交易・軍事・研究・序盤・操作方法・パッチ情報・計算機の使い方など） |
-| /calculator/ | （別アプリ） | `apps/calculator` | `productions/*.json`・`data/items/*.json`・`i18n/locales` |
+| /calculator/ | （別アプリ） | `apps/calculator` | `productions/*.json`・`data/items-bundle.json`（ビルド時に `data/items/*.json` から作る）・`data/categories.json`・`i18n/locales` |
 | 全ページのコメント欄 | — | `UserComments.vue`・`commentEntries.ts` | Cloudflare Worker（`cf-worker/`、GitHub Issues に保存） |
 
 ## 4. JSON -> 生成スクリプト -> 元データ

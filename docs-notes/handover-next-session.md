@@ -1,8 +1,13 @@
-# 引き継ぎ: 次回セッション向け（2026-12-22 更新・第102版）
+# 引き継ぎ: 次回セッション向け（2026-12-23 更新・第103版）
 
 この文書には「今の状態・次の任務・保留・注意点」だけを書く。完了した作業の記録は `docs-notes/handover-archive.md` に移してあり、開始時に読む必要はない（文中の「アーカイブX節」で必要な箇所だけ引く）。
 
 ## git状態
+- **（2026-12-23・第103版）商品需要逆引きの assets 由来への移行と、計算機の表示の高速化を公開した: 全て push 済み・作業ツリーはクリーン**。公開の最新は `docs/` の `3a1fb48f`（Actions は success）。更新履歴は178件のまま（今回の変更はユーザー判断で足していない）。詳細はアーカイブBZ節。
+  - **仕組みが変わった所**: ①`needs-index.json` は `tools/build-needs-index.py` が全住民層ぶん作る（手で直さない。効果を受けたときだけの需要10件は載せない） ②計算機は商品一覧を先に出し、アイテムは `data/items-bundle.json`（ビルド時に `scripts/vite-items-bundle.ts` が作る）から後で読む。生産チェーンの表示だけが読み込みを待つ（`App.ts` の `itemsReady`）。`data/items/{guid}.json` は公開物に残っている ③`fetch` の先読み（`<link rel="preload" as="fetch">`）は `crossorigin` を付けないと使われず二重読みになる
+  - **残り（どれもユーザー未指示。着手前に確認）**: ①商品を選んでから図が出るまでの時間は測っていない。先読みの直し2件の後の再計測もしていない ②回線の制限なしで、15回中2回は一覧の表示が1秒を超えた（原因不明） ③効果を受けたときだけの需要（パン・ワイン・馬など）が何の効果で現れるかは、馬（競馬場の輝き）以外は調べていない
+  - **archify（図を作る skill）**: ユーザー指示で `~/.claude/skills/archify`（v3.4.0）に導入した。図は `.archify/`（Git 対象外）に出る。2026-12-23 の全体図・`others.html` の「needs-index は手で保守」と、`2-runtime.html` のアイテムの読み方は古い（今の作りは `workflow-calc-*` の流れ図）
+  - **計測の落とし穴**: 表示時間は公開サイトを相手に測る（手元の `Bun.serve` は HTTP/1.1 で、件数の多い読み込みが実際より遅く出る）。比較の基準は、一覧が出るまで 制限なし0.91→0.30秒・中速（遅延100ms・9Mbps）1.98→0.98秒・遅い（遅延400ms・1.6Mbps）4.79→3.29秒
 - **【2026-12-23・履歴の書き換え後の確認（クラウドと PC で確認済み）】** ユーザーが GitHub のメールアドレスの誤り（`kojifujita0822@gmai.com`＝`gmai`）を `@gmail.com` に直し、**リポジトリの履歴を書き換えた**。**コミットの ID がすべて変わった**（例: 書き換え前の `958295fa`・`0af2d805` は、もう GitHub に無い）。最新は `a0cd564`（「履歴の書き換えに合わせて、文書とコメントのコミットIDを新しいものに置き換え」）。この引き継ぎ書やアーカイブの古い ID は、そのコミットで置き換え済み。タグ `v1.0` は `a265bf9d`。
   - **クラウドで確認した結果（2026-12-23）**: この環境のクローンは、環境の作り直しで、書き換え後のリポジトリから新しく取られたもの。取り直しは不要だった。①手元の `HEAD` が GitHub の `master` と一致（`a0cd564bded501e8a4da4d345281afcbc3d08280`）②履歴を全部取り寄せた（1,957コミット）うえで、全コミットの作者・コミッターのメールが `kojifujita0822@gmail.com`（3,808）と `noreply@anthropic.com`（106。クラウドの私のコミット）だけで、**`gmai.com` を含むものは0件**③書き換え前のコミットの ID は、この環境に存在しない④作業ツリーはクリーンで、push の経路も通る（dry-run）⑤`gui-ecad` も、188コミットすべて `@gmail.com`・誤りは0件。クラウドの私のコミットの作者は今までどおり `Claude <noreply@anthropic.com>`（今回直したのは PC のコミットのメール）
   - **PC 側で確認した結果（2026-12-23）**: ①`git config user.email` は `kojifujita0822@gmail.com` ②`HEAD` と `origin/master` が `8793f53b` で一致（書き換え後の履歴。取り直しも `reset` も不要だった） ③`_local/`・`docs-notes/research-*.md`・`node_modules/` は健在。stash と未 push のコミットは無し。ブランチ・タグ・origin の履歴に `gmai.com` は0件。GitHub の Settings → Emails も `@gmail.com`（Primary・Verified。ユーザーのスクショで確認）。**未確認**: 他の PC・別のクローン、`ECAD2` の書き換え結果。書き換え前の履歴の bundle は `C:\Users\kojif\git-backup-20261223\`（`anno_db2`・`ECAD2`・`gui_ecad` の分。確認が済んだら削除できる。削除はユーザーに確かめてから）。
@@ -11,9 +16,9 @@
   - **残り（どれもユーザー未指示。着手前に確認）**: ①属性の祭りの「段階の値」の意味と開催のしくみは**未確認**（画面の数値との対応、累計か現在値か、毎回始まるか間隔・確率があるか。データに無い）。実機で確かめられたら本文の「未確認です」を直す ②祭神は、実機の祭りの画面で出る名前かどうかを確かめていない（ユピテルは付けない決定。他の祭神は公式の正式名が元） ③クエスト一覧の「封鎖: ウルカナリア祭」（`quests-list.json`）には祭神を付けていない（1か所） ④詳細ページの「取得先の内訳」の見出し（h3）は右側の目次に出ない（VitePress の目次の設定） ⑤詳細ページの文面は `japanese-humanizer` で整えた
   - **落とし穴**: 祭りの名前に神を付けるのは**表示のときだけ**（`festival-gods.ts`）。データ（`item-source-owners.json` など）の名前は変えない（「相手」の絞り込みが名前で照合するため）。新しい祭りが増えたら `festival-gods.ts` の対応表に足す。`patrons.json` は `build-patrons-dlc03.py` が `otherFestivals` ごと作る（流す前に `patrons.json` を控え、既存のキーが同一かを比べること）。一時の確認スクリプトは `_verify_tmp.ts` をリポジトリ直下に置いて実行後に消す（`@playwright/test` はリポジトリ内からしか読めない）。build:site の最中に、フックが「docs/ の必須ファイルが無い」と出すことがあるが、ビルド途中の状態を見ただけで、完了後の `docs/` には `index.html`・`wiki`・`calculator` がある（誤警告）。
 - **（2026-12-21 深夜・第101版）生成データまわりのリファクタリング: 全て push 済み・作業ツリーはクリーン**。公開内容の最新は `docs/` の `d368e933`（アルビオンの劇場・兜職人の住民層）。以降の `9c7ac9ea`・`fdc72d18` と本書の更新は公開サイトに影響しない。Pages は `fdc72d18`（`d368e933` を含む）まで success を確認済み。更新履歴は175件のまま（今回の変更はユーザー判断で足していない）。経緯はアーカイブBW節。
-  - **新しい道具**: `scripts/data-freshness.ts`（生成データの依存表23組。「元データを変えたら何をどの順に流すか」の正本。build:site の [0/5] が使う。単体は `bun scripts/data-freshness.ts`）／`bun run check:regenerate [ラベルの一部]`（依存表を流し直し、生成物の差分が0件かを見る。開発PCのみ・約6分。今は23組すべて差分0件）／`bun run test:py`（`tools/tests/` の単体テスト12件。`_local/` 不要）。**生成スクリプトを直したら、test:py と check:regenerate を流す**。入出力を変えたら依存表と構造表4節を一緒に直す。
+  - **新しい道具**: `scripts/data-freshness.ts`（生成データの依存表。2026-12-23 に商品需要逆引きを足して24組。「元データを変えたら何をどの順に流すか」の正本。build:site の [0/5] が使う。単体は `bun scripts/data-freshness.ts`）／`bun run check:regenerate [ラベルの一部]`（依存表を流し直し、生成物の差分が0件かを見る。開発PCのみ・約6分。今は23組すべて差分0件）／`bun run test:py`（`tools/tests/` の単体テスト12件。`_local/` 不要）。**生成スクリプトを直したら、test:py と check:regenerate を流す**。入出力を変えたら依存表と構造表4節を一緒に直す。
   - **方針（ユーザー指示）**: A（手順の一本化）は済み。B は「生成スクリプトを触るついでに直す」で、まとめての作業はしない。対象は、assets.xml を直に読む7本（`build-buildings-data.py`・`build-chain-ratios.py`・`build-city-status-data.py`・`build-items-ja.py`・`build-patrons-data.py`・`build-splendor-data.py`・`normalize-item-quest-sources.py`）を `assets_*.py` 経由にすること。直す前後で差分0件を必ず見る。
-  - **削除したもの**: 計算機の `SettingsPanel.vue`・`SettingsPanelRoot.vue`（未使用）、`tools/generate-goods-list.ts`・`generate-items-list.ts` と `bun run generate`（流すと list.json が壊れた）、`tools/build-game-data.py`（流すと techs.json を1,400行消した）。**list.json・item-compatibility.json・needs-index.json は手で保守する**。生産チェーンの足し方はスキル `add-production-chain` の手順3（書き換え済み）。
+  - **削除したもの**: 計算機の `SettingsPanel.vue`・`SettingsPanelRoot.vue`（未使用）、`tools/generate-goods-list.ts`・`generate-items-list.ts` と `bun run generate`（流すと list.json が壊れた）、`tools/build-game-data.py`（流すと techs.json を1,400行消した）。**list.json・item-compatibility.json は手で保守する**（needs-index.json は 2026-12-23 に `build-needs-index.py` の生成に変えた）。生産チェーンの足し方はスキル `add-production-chain` の手順3（書き換え済み）。
   - **Planner の残り**: 実際に読むのは `build-quests-data.py`（＋`planner_quest_steps.py`）と、突き合わせが役目の `compare-assets-vs-planner.py` だけ。クエストの移行は依頼人・地域・分類・節を開始条件から推し量る必要があり2〜4セッションの見込みで、ユーザー判断で見送り。`techs.json` の `_source` の文と変数名 `pl`・`planner` は直していない。
   - **残りのリファクタリング候補（ユーザー未指示。着手前に確認）**: (1) 上の方針Bの7本（v2.1 の assets.xml を読む5本と `build-items-ja.py` は、次のパッチで値が変わると古いまま残る恐れ）。依存表に載っていなかった生成スクリプトは 2026-12-21 に10組足した（信仰神・輝き・街の状況・スキルツリー（DLC03・繰り返し）・研究のアイコン・DLC03のスキル効果・アイギュプトの需要と生産チェーン一覧と建物アイコン・商品の生産者・アイコンの縮小版。アイテム一覧は 2.1 の土台 `build-items-ja.py` から流す）。載せる前に1組ずつ流し、直したもの: 研究のアイコンは 12-10 から DDS（`v3.0.1-steam/tech-icons`）を探せず止まっていた／輝きの競馬場ランクXの文は 11-03 に JSON だけ直していたのを `SPECIALS` に写した／patrons.json の 12-18 の手書きの配列の書き方をそろえた（中身は同じ）。載せていないのは単発のもの（クエストの流れ図・照合シート）と、信仰神の土台 `build-patrons-data.py`（v2.1）。トトの崇拝の効果の説明は、実機の表示「トトの書。図書館は範囲内の生産を20%向上させる」が正しい（ユーザー確認 2026-12-21）。`build-patrons-dlc03.py` が新祭神の建造物の名前を初回しか付けなかったのが原因で、毎回付けるように直し、サイトも直した。`.gitignore` の `production-chains-official.json` の行と手元のファイルは 2026-12-21 に消した（ユーザー指示）。
   - **落とし穴**: 古い生成スクリプトを流す前に、アーカイブで「流さない」と書かれていないか引く（今回 `build-game-data.py` を確かめずに流した）。試しに流したら、結果は `git checkout` で戻す。Windows の Python は CRLF で書くことがあり、`git status` に出ても中身は同じことがある（`git diff` で見る）。
@@ -103,7 +108,7 @@
 - 3.0.2 までは反映済み。次の版の告知は未確認。出たら、版ごとの新しいフォルダ（例 `v3.0.3-steam/`）に assets を取り直し（古い版は消さない）、前の版との差分を取って、変わった値だけ生成スクリプトを流し直す（流したら差分を見る）。対象は専門家の効果と対象・計算機の `data/items`・船の編成（`ShipConfiguration`）・研究の条件文・特性名。配信の版と時刻は Steam のお知らせで確かめ、PS5 のクラッシュの様子もユーザーに聞く
 
 ## 未コミット作業
-なし（2026-12-20・第94版の時点）。`docs-notes/research-*.md` はGit管理外
+なし（2026-12-23・第103版の時点）。`docs-notes/research-*.md` はGit管理外
 
 ## 建物データ（`tools/build-building-specs.py`）の注意点（2026-12-02。経緯はアーカイブBJ節）
 - 読み元は assets.xml と `.ifo`（Planner は読まない。部品は `tools/assets_building_ranges.py`・`tools/assets_building_sizes.py`）。次のパッチで版を取り直すときは `.ifo` の展開も要る
@@ -176,7 +181,7 @@
   - 日本語名: クエスト・決定・生垣は2026-11-24に公式名を確認済み（鉄と炎の祭り・健康そのもの・生け垣）。「護衛契約」「信仰の比較」は未確認だが、サイト本文に載っておらず影響しないので課題から外した。アイテム: クララ・トゲイルの「同一のヴィラまたはオフィキウムに」の部分は類推で未確認／マイオ・トゥルヌス（160081）の追加産出が鉄鉱山に付くことが `items-full.json` に未反映／分類「財政」49件のうち実機で確認したのは8件／エウリュレオーニス（156729）の強化条件「建設: 歩兵 3以上」は、数える範囲が不明（「建設:」を外して「未確認です」を付ける案はユーザーの返事待ち）
   - 来訪者イベントの入手確率と Codex Romana の食い違い: **2026-11-17 午後に解決**（第62版の節）／宣伝: **当面しない（ユーザー決定 2026-11-17）**。提案しない
   - 方針: 検索の title の「アノ117」「攻略」は変えない（流入のほぼ全てが指名検索）。ヒエロの成長途中の4パラメーターはストーリーで変わるので確認項目にしない
-  - 低優先度の未着手: 計算機の `icons/` サブフォルダと `skill-*.png` の圧縮／計算機の初期ロードで `data/items/*.json` 64件を個別に取っている件／wiki 全ページの CLS 0.034（合格域）／計算機のモバイル版の見た目の目視／Julia（ユリア）の取得先除外（`NPC_NAME_EXCLUDED`）とGUID90573「花形の潜り手」の入手方法は不明のまま
+  - 低優先度の未着手: 計算機の `icons/` サブフォルダと `skill-*.png` の圧縮／（解決 2026-12-23: 計算機の `data/items/*.json` の個別読み込みは1ファイルにまとめた）／wiki 全ページの CLS 0.034（合格域）／計算機のモバイル版の見た目の目視／Julia（ユリア）の取得先除外（`NPC_NAME_EXCLUDED`）とGUID90573「花形の潜り手」の入手方法は不明のまま
 
 ## セッション開始時の確認事項【削除禁止】
 
