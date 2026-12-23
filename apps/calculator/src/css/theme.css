@@ -2540,3 +2540,13 @@ footer.site-disclaimer {
     transform: translate(-50%, -50%);
   }
 }
+
+/* iOS の Safari は、文字が16px未満の入力欄・選択欄を選ぶと画面を勝手に拡大する。指で押す端末では16px以上にする
+   （部品ごとの指定や style 属性より優先させるため !important） */
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
