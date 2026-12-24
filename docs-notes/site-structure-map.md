@@ -92,6 +92,7 @@ JSON は `apps/wiki/docs/wiki/` 直下（ローダーの `*.data.ts` と同じ�
 
 ## 5. assets.xml 読み取り部品（tools/assets_*.py）
 `assets_resolver.py`（基盤。テンプレート既定値込みで読む）・`assets_texts.py`（日英の文言）・`assets_items.py`（アイテムの一覧）・`assets_item_effects.py`（効果文・神話効果）・`assets_item_sources.py`（取得先と確率）・`assets_item_conditions.py`（説明・覚醒条件）・`assets_quest_effects.py`・`assets_quest_sources.py`・`assets_effect_lines.py`・`assets_effects.py`・`assets_buildings.py`・`assets_building_ranges.py`・`assets_building_sizes.py`・`assets_techs.py`・`assets_religion.py`・`assets_city_status.py`・`assets_factories.py`・`assets_economy.py`。`compare-assets-vs-planner.py` は assets 版と Planner の突き合わせ用。
+`lookup-name.py` はゲーム内の名前を日英で引くコマンド（`python tools/lookup-name.py "英語名か日本語の一部"`。受け答えや本文で名前を書く前に使う。版は `assets_texts.py` の `DATA_DIR`）。
 
 ## 6. 元データ（`_local/anno-official-data/`。Git 管理外）
 `v3.0.2-steam/`（最新。assets.xml・texts・templates・properties）・`v3.0.1-steam/`・`v2.1/`・`v2.0.0.1/`・`v3.0.1-planner/`・`v3.0-planner/`・`v3.0.2-annohead/`・`v3.0-annohead/`・`v3.0.1-item-inspector/`・`v3.0.1-nihoel-calculator/`・`official_master.csv`（GUID -> 公式日英名）・`icons-archive/`。ほか `_local/skilltree-full-data.json`。**古い版は消さない・上書きしない**。
