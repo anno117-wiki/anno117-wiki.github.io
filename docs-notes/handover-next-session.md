@@ -198,7 +198,7 @@
 
 ### ピア・役割確認
 - **単独セッションが基本**（2026-10-06決定、CLAUDE.md「セッション体制」）。単独のときは役決め・peer通信をせず、以下の並列用の項目は飛ばしてよい
-- 並列作業は、組み込みのセッション間メッセージで行う（2026-12-24 に claude-peers から移行）。`claude --name 家老` のように役名を付けて起動し、`prompts/startup-auto.md` の文面を貼る。作業着手前に `ListAgents` で在陣を確認する。claude-peers の登録は残してあり、移行前の手順は `prompts/_backup-claude-peers-20261224/`（開発PCのみ）
+- 並列作業は、組み込みのセッション間メッセージで行う（2026-12-24 に claude-peers から移行）。`claude --name 家老 開始` のように役名を付けて起動する（フック `.claude/hooks/role-startup.js` が `prompts/startup-auto.md` を読ませる。途中の `/rename` でも、次の入力で効く。登録は `.claude/settings.local.json`）。作業着手前に `ListAgents` で在陣を確認する。claude-peers の登録は残してあり、移行前の手順は `prompts/_backup-claude-peers-20261224/`（開発PCのみ）
 - **役割が確定するまで実作業を開始しない**（役決め完了 = セッション名が役名になった状態）
 - 日本語の役名（`忍者`）でも往復の送受信を確認済み（2026-12-24）
 - 同一ファイルへの競合を避けるため、着手前に担当範囲を家老へ確認・報告すること
