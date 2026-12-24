@@ -181,7 +181,7 @@
     "maintenance": "維持費",
     "coalConsumption": "石炭消費",
     "dependencyGraph": "生産チェーン",
-    "aqueductSetting": "水道橋の接続",
+    "aqueductSetting": "水道の接続",
     "about": "について",
     "storage": "保存",
     "help": "操作ヒント",
@@ -228,7 +228,7 @@
     "features": "機能",
     "featureInteractiveChains": "インタラクティブな生産チェーン：すべてのAnno 117の商品の完全な依存関係グラフを可視化",
     "featureBuildingCalculator": "建物計算機：目標生産率に必要な正確な建物数を計算",
-    "featureAqueductSupport": "水道橋サポート：森の飲み水と水路灌漑からの生産性ボーナスを考慮",
+    "featureAqueductSupport": "水道サポート：森の飲み水と水路灌漑からの生産性ボーナスを考慮",
     "featureRecommendedRatios": "最適比率：バランスの取れた生産のための最適な建物比率を提供",
     "featureCostAnalysis": "コスト分析：合計建設コストと維持費要件を表示",
     "tipText": "ヒント：タッチ操作では1本指でドラッグして移動、ピンチでズーム。デスクトップでは左クリックでドラッグして移動、マウスホイールでズームします。",
@@ -273,7 +273,7 @@
     "nobles": "ノビレス"
   },
   "modifiers": {
-    "aqueduct": "水道橋",
+    "aqueduct": "水道",
     "aqueduct.fieldIrrigation": "水路灌漑（農場）",
     "aqueduct.aquaArborica": "森の飲み水（農園）",
     "aqueduct.hushing": "水力採鉱法（鉱山）",
