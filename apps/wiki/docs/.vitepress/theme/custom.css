@@ -640,7 +640,8 @@
 /* 絞り込み欄: キーボードで選んでいる欄に枠を出す（欄は各ページ側の要素なので、ここで指定する） */
 .filter-bar input:focus-visible,
 .filter-bar select:focus-visible {
-  outline: 2px solid var(--vp-c-brand-1) !important;
+  /* 欄の地は濃紺なので、枠は金色にする */
+  outline: 2px solid var(--anno-gold) !important;
   outline-offset: 2px !important;
 }
 

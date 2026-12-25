@@ -42,9 +42,17 @@ const open = ref(false)
   gap: 8px 16px;
   margin: 12px 0;
   padding: 10px 12px;
-  background: var(--vp-c-bg-soft);
-  border: 1px solid var(--vp-c-divider);
+  /* 一覧と見分けやすいように、上のナビと同じ濃紺の地に金色の枠を付ける（明るい配色・暗い配色で共通） */
+  background: var(--anno-navy);
+  border: 3px solid var(--anno-gold);
   border-radius: 8px;
+}
+/* 濃紺の地に置く見出しと件数は白。入力欄や選択欄の色は各ページの指定のまま */
+.filter-bar label,
+.filter-bar label > strong,
+.filter-bar label > span,
+.filter-bar .filter-bar-count {
+  color: #fff;
 }
 
 /* PC: 主な欄と残りの欄を1つの帯に並べ、件数は右端に置く */
@@ -56,7 +64,6 @@ const open = ref(false)
   order: 99;
   margin-left: auto;
   font-size: 14px;
-  color: var(--vp-c-text-2);
   white-space: nowrap;
 }
 .filter-bar-toggle {
