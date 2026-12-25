@@ -320,6 +320,28 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
   margin-bottom: 2px;
 }
 
+/* PCの表は列の幅を固定する(絞り込みで表示する行が変わっても、列が動かないようにする)。残りの幅はすべて効果の列 */
+.items-table-wrap table {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+.items-table-wrap td {
+  overflow-wrap: anywhere;
+}
+.col-name {
+  width: 24%;
+}
+.col-kind {
+  width: 132px;
+}
+.col-target {
+  width: 18%;
+}
+.col-price {
+  width: 84px;
+}
+
 /* PC(>=960px): 既存テーブル表示、モバイルカードは非表示 */
 .items-card-list {
   display: none;
@@ -397,13 +419,14 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
 
 <div class="items-table-wrap">
 <table>
+<colgroup><col class="col-name" /><col class="col-kind" /><col class="col-target" /><col /><col class="col-price" /></colgroup>
 <thead>
 <tr><th>名称</th><th style="white-space:nowrap;">地域・区分</th><th>対象</th><th>効果</th><th>価格</th></tr>
 </thead>
 <tbody>
 <tr v-for="item in filtered" :key="item.guid">
 <td style="white-space:normal;">
-  <div style="min-width:190px;overflow-wrap:anywhere;">
+  <div>
     {{ item.nameJa }}
     <span v-if="item.caution" class="item-caution-badge" :title="item.caution">未確認</span>
     <button
