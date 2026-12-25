@@ -1,6 +1,9 @@
 ---
 title: 建物効果
 description: Anno 117の各建物が周辺住民に与える効果を一覧表示。建物名・効果範囲・効果内容を日本語で整理。
+# 表を広く見せるため、右の目次を出さずに本文を広げる(幅は custom.css の wide-page)
+aside: false
+pageClass: wide-page
 ---
 
 <script setup>

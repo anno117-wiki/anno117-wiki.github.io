@@ -1,6 +1,9 @@
 ---
 title: 建物データ
 description: Anno 117の建物のサイズ・効果範囲・配置制限・建設費・維持費を一覧で確認できます。地域・分類での絞り込み付き。
+# 表を広く見せるため、右の目次を出さずに本文を広げる(幅は custom.css の wide-page)
+aside: false
+pageClass: wide-page
 ---
 
 <script setup>
