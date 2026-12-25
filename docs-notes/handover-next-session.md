@@ -147,7 +147,7 @@
 - bun の更新（今は 1.4.4。1.5.1 以降まで様子見）
 
 **確認と片づけ**
-- コメント Worker の `GITHUB_TOKEN` の権限範囲と期限（未確認。切れるとコメント機能が止まる）
+- <strong>コメント Worker のトークンは 2027-12-26 に期限切れ</strong>（切れるとコメント機能が止まる。2027年12月の前半に作り直す）。2026-12-25 に fine-grained の `anno-comments-worker-2` へ作り替えた（持ち主 `anno117-wiki`、対象はこのリポジトリだけ、Issues の読み書き）。投稿と一覧の取得は確認済み。作り直しは同じ設定で作り、`cf-worker` で `env -u CLOUDFLARE_API_TOKEN bunx wrangler secret put GITHUB_TOKEN`。古い classic の `anno-comments-worker`（`repo` 権限・期限なし）は削除した
 - 履歴の書き換え前の控え `C:\Users\kojif\git-backup-20261223\`（削除はユーザーに確かめてから）
 
 ## 次のパッチ
