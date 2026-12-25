@@ -86,11 +86,13 @@ async function handlePost(request, env, origin) {
   }
 
   const { type } = body;
-  let name = (body.name ?? '').trim().replaceAll('\n', '').replaceAll('\r', '');
+  const name = cleanName(body.name);
   const text = (body.body ?? '').trim();
   const page = (body.page ?? '').trim();
 
   if (!name || name.length > 100) return json({ error: 'name は1〜100文字で入力してください' }, 400, origin);
+  // 運営の投稿と見分けがつかなくなるため、名前に使わせない
+  if (name.includes(RESERVED_NAME)) return json({ error: `「${RESERVED_NAME}」を含む名前は使えません` }, 400, origin);
   if (!text || text.length > 5000) return json({ error: 'body は1〜5000文字で入力してください' }, 400, origin);
   if (!page) return json({ error: 'page は必須です' }, 400, origin);
   if (!type) return json({ error: 'type は必須です' }, 400, origin);
@@ -100,8 +102,6 @@ async function handlePost(request, env, origin) {
   if (!(await incrementDailyCount(env, 'rate-global', DAILY_LIMIT_GLOBAL))) {
     return json({ error: '本日の投稿受付数が上限に達しました。明日以降にお試しください' }, 429, origin);
   }
-
-  name = name.replace(/[*_`#\[\]]/g, '');
 
   const typeJa = TYPE_JA[type];
   const title = `[${typeJa}] ${page} — ${name}`;
