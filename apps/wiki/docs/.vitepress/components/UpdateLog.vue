@@ -123,16 +123,16 @@ const sections = computed(() => {
   border-radius: 4px;
 }
 .ul-badge.post {
-  background: #e8f0fe;
-  color: #1a3a6b;
+  background: var(--anno-badge-blue-bg);
+  color: var(--anno-badge-blue-text);
 }
 .ul-badge.fix {
-  background: #fce8e8;
-  color: #6b1a1a;
+  background: var(--anno-badge-red-bg);
+  color: var(--anno-badge-red-text);
 }
 .ul-badge.comment {
-  background: #e6f4ea;
-  color: #1a4d2e;
+  background: var(--anno-badge-green-bg);
+  color: var(--anno-badge-green-text);
 }
 
 .ul-date {

@@ -13,7 +13,7 @@ import { data } from './techs.data.ts'
 
 知識を消費して解放できる軍事スキルの一覧です。**ゲート**（太枠）は次フェーズへの解放条件です。<strong>月桂冠の飾り</strong>が付いたスキルは、繰り返し研究できます。セルをクリックすると詳細を確認できます。
 
-<SkillTreeBranch branch="military" :techs="data.byBranch['military'] || []" :meta="data.branchMeta['military']" color="#dc2626" />
+<SkillTreeBranch branch="military" :techs="data.byBranch['military'] || []" :meta="data.branchMeta['military']" />
 
 ## 関連ガイド
 

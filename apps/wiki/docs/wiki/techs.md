@@ -5,13 +5,11 @@ description: Anno 117のスキルツリーを6ブランチ・245件のスキル�
 
 <script setup lang="ts">
 import { data } from './techs.data.ts'
+import { BRANCH_COLORS, BRANCH_COLOR_FALLBACK } from '../.vitepress/components/branchColors'
 
 const branchLabelMap: Record<string, string> = {
   economy: '経済', civic: '社会', military: '軍事',
   dlc01: '灰の予言', dlc02: '競馬場', dlc03: 'デルタの夜明け',
-}
-const branchColorMap: Record<string, string> = {
-  economy: '#16a34a', civic: '#7c3aed', military: '#dc2626', dlc01: '#d97706', dlc02: '#0891b2', dlc03: '#059669',
 }
 const branchPageMap: Record<string, string> = {
   economy: '/wiki/techs-economy', civic: '/wiki/techs-civic', military: '/wiki/techs-military',
@@ -35,7 +33,7 @@ function getBranchDisplayLabel(b: string): string {
     :key="b"
     :href="branchPageMap[b] || '#'"
     class="branch-link"
-    :style="`border-left-color: ${branchColorMap[b] || '#888'};`"
+    :style="`border-left-color: ${BRANCH_COLORS[b] ?? BRANCH_COLOR_FALLBACK};`"
   >
     <span class="branch-link-name">{{ getBranchDisplayLabel(b) }}</span>
     <span class="branch-link-count">{{ (data.byBranch[b] || []).length }}件</span>

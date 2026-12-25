@@ -115,9 +115,9 @@ onMounted(() => {
   padding: 1px 6px;
   font-size: 11px;
   font-weight: 700;
-  color: #92400e;
-  background: #fef3c7;
-  border: 1px solid #fcd34d;
+  color: var(--anno-warn-text);
+  background: var(--anno-warn-bg);
+  border: 1px solid var(--anno-warn-line);
   border-radius: 4px;
   vertical-align: middle;
   cursor: help;

@@ -13,7 +13,7 @@ import { data } from './techs.data.ts'
 
 DLC01「灰の予言」で解放される追加スキルの一覧です。**ゲート**（太枠）は次フェーズへの解放条件です。<strong>月桂冠の飾り</strong>が付いたスキルは、繰り返し研究できます。セルをクリックすると詳細を確認できます。
 
-<SkillTreeBranch branch="dlc01" :techs="data.byBranch['dlc01'] || []" :meta="data.branchMeta['dlc01']" color="#d97706" />
+<SkillTreeBranch branch="dlc01" :techs="data.byBranch['dlc01'] || []" :meta="data.branchMeta['dlc01']" />
 
 「ルダス」を研究すると、アルビオンのアルダーと、アイギュプトのギムナシアリコスがラトルンクリ一式を求めるようになります。ギムナシアリコスのほうは、研究しても求めない不具合が[アップデート3.0.2](/guide/patch-notes#update-3-0-2)で直りました（公式パッチノートによる）（未確認）。
 

@@ -38,7 +38,7 @@
     @mousedown="onViewportMousedown"
   >
     <ClientOnly>
-      <TechLinks :branch="branch" :meta="meta" :techs="techs" :color="color" />
+      <TechLinks :branch="branch" :meta="meta" :techs="techs" :color="BRANCH_COLORS[branch] ?? BRANCH_COLOR_FALLBACK" />
     </ClientOnly>
     <div class="tech-grid" :style="gridVars()">
       <div
@@ -89,6 +89,7 @@ import SkillEffectList from './SkillEffectList.vue'
 import { withBase } from 'vitepress'
 import { stripTags, formatKnowledge } from './techFormat'
 import { CELL_W, CELL_R, BOX_W, BOX_H } from './techGrid'
+import { BRANCH_COLORS, BRANCH_COLOR_FALLBACK } from './branchColors'
 
 interface TechEntry {
   guid: string
@@ -115,7 +116,6 @@ const props = defineProps<{
   branch: string
   techs: TechEntry[]
   meta: BranchMeta
-  color: string
 }>()
 
 const hoveredTech = ref<any>(null)

@@ -291,16 +291,16 @@ watch(() => page.value.relativePath, fetchComments)
   border-radius: 4px;
 }
 .uc-badge.comment {
-  background: #e8f0fe;
-  color: #1a3a6b;
+  background: var(--anno-badge-blue-bg);
+  color: var(--anno-badge-blue-text);
 }
 .uc-badge.report {
   background: #fef9e8;
   color: #6b4a1a;
 }
 .uc-badge.bug {
-  background: #fce8e8;
-  color: #6b1a1a;
+  background: var(--anno-badge-red-bg);
+  color: var(--anno-badge-red-text);
 }
 
 .uc-date {
@@ -430,7 +430,7 @@ watch(() => page.value.relativePath, fetchComments)
   color: #ff7b6b;
 }
 .dark .uc-submit {
-  color: #0e1a2e;
+  color: var(--anno-night);
 }
 
 .uc-input,

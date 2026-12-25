@@ -88,7 +88,7 @@ const TIER_CSS: Record<string, string> = {
   border-color: var(--vp-c-brand);
 }
 .dark .tab-btn.active {
-  color: #0e1a2e;
+  color: var(--anno-night);
 }
 .needs-table {
   width: 100%;

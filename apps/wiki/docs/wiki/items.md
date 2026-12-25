@@ -224,9 +224,9 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
   padding: 1px 6px;
   font-size: 11px;
   font-weight: 700;
-  color: #92400e;
-  background: #fef3c7;
-  border: 1px solid #fcd34d;
+  color: var(--anno-warn-text);
+  background: var(--anno-warn-bg);
+  border: 1px solid var(--anno-warn-line);
   border-radius: 4px;
   cursor: help;
   white-space: nowrap;
@@ -296,16 +296,16 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
 }
 .item-source-popover-caution {
   margin-top: 6px;
-  color: #92400e;
+  color: var(--anno-warn-text);
   font-size: 0.8rem;
 }
 .item-boost-block {
   margin-top: 6px;
   padding: 5px 8px;
-  background: #fef3c7;
-  border: 1px solid #fcd34d;
+  background: var(--anno-warn-bg);
+  border: 1px solid var(--anno-warn-line);
   border-radius: 6px;
-  color: #92400e;
+  color: var(--anno-warn-text);
   font-size: 0.92em;
   line-height: 1.5;
 }

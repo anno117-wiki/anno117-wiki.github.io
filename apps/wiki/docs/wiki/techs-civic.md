@@ -13,7 +13,7 @@ import { data } from './techs.data.ts'
 
 知識を消費して解放できる社会スキルの一覧です。**ゲート**（太枠）は次フェーズへの解放条件です。<strong>月桂冠の飾り</strong>が付いたスキルは、繰り返し研究できます。セルをクリックすると詳細を確認できます。
 
-<SkillTreeBranch branch="civic" :techs="data.byBranch['civic'] || []" :meta="data.branchMeta['civic']" color="#7c3aed" />
+<SkillTreeBranch branch="civic" :techs="data.byBranch['civic'] || []" :meta="data.branchMeta['civic']" />
 
 ## 関連ガイド
 
