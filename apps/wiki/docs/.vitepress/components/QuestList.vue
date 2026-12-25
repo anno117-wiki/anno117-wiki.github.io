@@ -368,6 +368,7 @@ function isEmpty(r?: Result) {
   border-radius: 4px;
   padding: 2px 6px;
   background: var(--vp-c-bg);
+  color: var(--vp-c-text-1);
   max-width: 100%;
 }
 .ql-filters input[type='text'] { width: 15em; }
