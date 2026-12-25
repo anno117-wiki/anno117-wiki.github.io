@@ -846,3 +846,12 @@ textarea::placeholder {
     font-size: 16px !important;
   }
 }
+
+/* 列の多い一覧ページ(frontmatter の pageClass: wide-page)は、PCで本文の幅を広げる */
+@media (min-width: 960px) {
+  .Layout.wide-page .VPDoc .container,
+  .Layout.wide-page .VPDoc .content,
+  .Layout.wide-page .VPDoc .content-container {
+    max-width: 1400px !important;
+  }
+}

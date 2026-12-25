@@ -1,6 +1,9 @@
 ---
 title: Anno 117 アイテム一覧｜専門家・効果・入手方法
 description: Anno 117（アノ117）の専門家・アイテムを全件掲載。レアリティ・ニッチ・地域で絞り込み、効果や強化後の効果、入手方法を日本語で確認できます。
+# 効果の列を広く取るため、右の目次を出さずに本文を広げる(幅は custom.css の wide-page)
+aside: false
+pageClass: wide-page
 ---
 
 <script setup lang="ts">
@@ -186,7 +189,9 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
 
 <style scoped>
 .item-legend-jumplink {
-  display: none;
+  display: inline-block;
+  margin: 10px 0 4px;
+  font-size: 0.8rem;
 }
 
 .item-filters label {
@@ -348,11 +353,6 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
     padding: 4px 10px;
     font-size: 0.75rem;
   }
-  .item-legend-jumplink {
-    display: inline-block;
-    margin: 10px 0 4px;
-    font-size: 0.8rem;
-  }
 }
 
 .item-card {
@@ -398,12 +398,12 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
 <div class="items-table-wrap">
 <table>
 <thead>
-<tr><th>名称</th><th style="white-space:nowrap;">地域</th><th>レアリティ</th><th>分類</th><th>対象</th><th>効果</th><th>価格</th></tr>
+<tr><th>名称</th><th style="white-space:nowrap;">地域・区分</th><th>対象</th><th>効果</th><th>価格</th></tr>
 </thead>
 <tbody>
 <tr v-for="item in filtered" :key="item.guid">
 <td style="white-space:normal;">
-  <div style="min-width:350px;word-break:break-all;">
+  <div style="min-width:190px;overflow-wrap:anywhere;">
     {{ item.nameJa }}
     <span v-if="item.caution" class="item-caution-badge" :title="item.caution">未確認</span>
     <button
@@ -419,9 +419,11 @@ Anno 117 の専門家が装着できる全アイテムの一覧です。地域�
     <a v-if="hasDetail(item)" class="item-detail-btn" :href="detailHref(item)">詳細</a>
   </div>
 </td>
-<td style="white-space:nowrap;"><div v-for="r in item.regionLabels" :key="r">{{ r }}</div></td>
-<td>{{ item.rarityJa }}</td>
-<td>{{ item.nicheJa }}</td>
+<td style="white-space:nowrap;">
+  <div v-for="r in item.regionLabels" :key="r">{{ r }}</div>
+  <div>{{ item.rarityJa }}</div>
+  <div>{{ item.nicheJa }}</div>
+</td>
 <td style="white-space:normal;">
   <template v-if="item.targetLinks.length">
     <template v-for="(t, i) in item.targetLinks" :key="i">
