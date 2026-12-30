@@ -8,16 +8,22 @@ Anno 117 は Ubisoft の都市builderシリーズ最新作。本サイトは日�
 
 - [生産チェーン・全商品一覧](https://anno117-wiki.github.io/wiki/production-chains.html): 全商品を食料・建設資材・ファッション・文化・家庭・中間財・原材料の7分類で一覧し、商品ごとの生産チェーンを図で表示
 - [建物効果](https://anno117-wiki.github.io/wiki/buildings.html): 各建物が周辺住民に与える効果の一覧
-- [住民層](https://anno117-wiki.github.io/wiki/population.html): ラティウム・アルビオンの住民層と昇格条件
-- [スキルツリー](https://anno117-wiki.github.io/wiki/techs.html): 研究スキルツリー204件を5ブランチで一覧
-- スキルツリーのブランチ別ページ: [経済](https://anno117-wiki.github.io/wiki/techs-economy.html)・[市民](https://anno117-wiki.github.io/wiki/techs-civic.html)・[軍事](https://anno117-wiki.github.io/wiki/techs-military.html)・[灰の予言](https://anno117-wiki.github.io/wiki/techs-dlc01.html)・[競馬場](https://anno117-wiki.github.io/wiki/techs-dlc02.html)
+- [建物データ](https://anno117-wiki.github.io/wiki/building-specs.html): 建物のサイズ・効果範囲・配置制限・建設費・維持費の一覧
+- [船データ](https://anno117-wiki.github.io/wiki/ships.html): 船の体力・速度・積載・建造費・維持費と、モジュールの費用
+- [住民層](https://anno117-wiki.github.io/wiki/population.html): ラティウム・アルビオン・アイギュプトの住民層と昇格条件
+- [スキルツリー](https://anno117-wiki.github.io/wiki/techs.html): 研究スキルツリー245件を6ブランチで一覧
+- スキルツリーのブランチ別ページ: [経済](https://anno117-wiki.github.io/wiki/techs-economy.html)・[市民](https://anno117-wiki.github.io/wiki/techs-civic.html)・[軍事](https://anno117-wiki.github.io/wiki/techs-military.html)・[灰の予言](https://anno117-wiki.github.io/wiki/techs-dlc01.html)・[競馬場](https://anno117-wiki.github.io/wiki/techs-dlc02.html)・[デルタの夜明け](https://anno117-wiki.github.io/wiki/techs-dlc03.html)
 - [生産品需要逆引き](https://anno117-wiki.github.io/wiki/needs-index.html): 商品がどの住民層・カテゴリで必要とされるかを逆引き
 - [アイテム一覧](https://anno117-wiki.github.io/wiki/items.html): 専門家アイテムをニッチ・レアリティ別に一覧
-- [クエスト一覧](https://anno117-wiki.github.io/wiki/quests.html): 基本ゲームとDLCのクエスト316件の選択肢と報酬
+- [アイテム詳細](https://anno117-wiki.github.io/wiki/item-detail.html): 専門家・アイテムを1件ずつ表示。効果・覚醒後の効果・対象・価格と取得先の内訳
+- [交易商別取引アイテム](https://anno117-wiki.github.io/wiki/trader-stock.html): 交易商ごとに、取引で買える専門家アイテムを一覧
+- [特定の取引相手から購入できるアイテム](https://anno117-wiki.github.io/wiki/trader-items.html): 取引できる相手が1人の交易商だけのアイテムを、相手ごとに一覧
+- [クエスト一覧](https://anno117-wiki.github.io/wiki/quests.html): 基本ゲームとDLCのクエスト288件の選択肢と報酬
 - [称賛一覧](https://anno117-wiki.github.io/wiki/praise.html): 称賛（実績）126件の名前と達成条件
-- [地域別商品](https://anno117-wiki.github.io/wiki/regions.html): ラティウム・アルビオン地域別固有商品と共通商品
-- [信仰神](https://anno117-wiki.github.io/wiki/patrons.html): 信仰神8柱の解放しきい値、崇拝の効果、局所効果・高揚の効果
+- [地域別商品](https://anno117-wiki.github.io/wiki/regions.html): ラティウム・アルビオン・アイギュプトの地域別の固有商品と、複数地域で作れる商品
+- [信仰神](https://anno117-wiki.github.io/wiki/patrons.html): 信仰神11柱の解放しきい値、崇拝の効果、局所効果・高揚の効果、神ごとの祭り
 - [モニュメントの輝き](https://anno117-wiki.github.io/wiki/splendor.html): 競馬場・円形闘技場の輝きランクと属性ボーナス
+- [街の状況の段階](https://anno117-wiki.github.io/wiki/city-status.html): ラティウムとアイギュプトの「街の状況」の段階名と必要人口、ラティウムの段階ごとの属性効果
 
 ## 攻略ガイド
 
@@ -29,7 +35,10 @@ Anno 117 は Ubisoft の都市builderシリーズ最新作。本サイトは日�
 - [軍事・戦闘ガイド](https://anno117-wiki.github.io/guide/military-guide.html): 陸戦・海戦の基本、ユニット相性、艦船・防衛
 - [DLC01・灰の予言](https://anno117-wiki.github.io/guide/dlc01-ashes-of-prophecy.html): 火山島・カエシリアの港・新祭神ウルカヌスなどの新要素
 - [DLC02・競馬場](https://anno117-wiki.github.io/guide/dlc02-hippodrome.html): 戦車競走モニュメント・レースの育成要素・輝きボーナス・無料アップデート2.0
-- [DLC03・デルタの夜明け](https://anno117-wiki.github.io/guide/dlc03-dawn-of-delta.html): エジプト地方アイギュプトの新要素（2026年11月5日リリース予定）
+- [DLC03・デルタの夜明け](https://anno117-wiki.github.io/guide/dlc03-dawn-of-delta.html): エジプト地方アイギュプトの新要素（2026年11月5日配信）
+- [Year 2の予定](https://anno117-wiki.github.io/guide/dlc-year2.html): 2年目「権力への道」のDLC予定（影の街など）
+- [操作方法（PS5版）](https://anno117-wiki.github.io/guide/controls.html): PS5版のボタン操作一覧
+- [アップデート・パッチ情報](https://anno117-wiki.github.io/guide/patch-notes.html): 無料アップデート2.0から3.0.2までの変更点
 
 ## ツール
 
