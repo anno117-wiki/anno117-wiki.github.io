@@ -5,7 +5,7 @@
 ## git状態
 - **（2026-12-31・第109版）Search Console の MCP の停止予定と、この回の残り**
   - **`gsc`（Search Console の MCP）は停止予定**: Google の John Mueller が 2026-12-24 に「正式版ではなく、近く取り下げる」と述べたと[複数の記事](https://www.newsminimalist.com/articles/google-removes-unofficial-search-console-mcp-server-522b6e2b)が報じた（本人の元の投稿は未確認）。停止日は未発表で、12-31 の昼は使えた。サイトへの影響は無く、検索の数字を直接取れなくなるだけ。**移行はユーザー未指示**。候補は、(1) 標準の Search Console API を呼ぶ小さな道具を `tools/` に作る（私のおすすめ。今の OAuth の登録を流用できる見込みだが、ログインはやり直し） (2) 第三者製の `mcp-gsc`（12-24 に今は入れないと判断） (3) 画面から書き出してもらう。移したら、スキル `site-analytics` の「検索経由の数字」の節も直す
-  - **旧・商品一覧 `goods.html` の noindex を外した**（`857cb49b`・`cfc76007`、push済み）: Search Console の「noindex タグによって除外」はこのページ。canonical を生産チェーン一覧に向けた（frontmatter の `canonicalPath`）。**本番への反映は未確認**（GitHub Actions の開始の遅れで、デプロイが50分以上順番待ちだった）。`curl` で本番の `goods.html` に `noindex` が無いことを確かめる
+  - **旧・商品一覧 `goods.html` の noindex を外した**（`857cb49b`・`cfc76007`、push済み）: Search Console の「noindex タグによって除外」はこのページ。canonical を生産チェーン一覧に向けた（frontmatter の `canonicalPath`）。**本番への反映は確認済み**（GitHub Actions の開始の遅れで公開が1時間ほど遅れた。本番の `goods.html` は `noindex` が無く、canonical は生産チェーン一覧）
   - **machax さんの件（下の 12-27 の項の返事待ちは解消）**: ユーザーが返事を個人的に送った。提案を受けて、海外の MOD 向けガイドに Wiki と計算機を載せる [PR #60](https://github.com/anno-mods/modding-guide/pull/60) を出した（組織の fork `anno117-wiki/modding-guide` から。管理者の判断待ち）。クエストの「仮訳」の件は、この回では扱っていない
   - **ほかの宣伝（Anno Union・Steam の掲示板・SNS）は見送り**（ユーザー判断 12-31）
   - **気づいたが直していない**: `llms.txt` の DLC03 が「2026年11月5日リリース予定」のまま
