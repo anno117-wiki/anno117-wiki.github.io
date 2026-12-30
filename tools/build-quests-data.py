@@ -17,6 +17,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from quest_conditions import game_condition, variable_condition  # noqa: E402  内部の変数を比べる条件を読める文にする
 from assets_quest_effects import QuestEffectText  # noqa: E402  効果の中身（assets.xml 3.0.2）を1行の文にする
+from assets_quest_sources import HIDDEN_QUESTS  # noqa: E402  サイトに載せないクエスト
 
 sys.stdout.reconfigure(encoding="utf-8")
 
@@ -578,6 +579,7 @@ def build_story(sl):
 EXCLUDED = {
     38363: "善意の運び手。Planner で unused、内部名に OLD（古い版が残っているもの）",
     51648: "チュートリアル: 住居のアップグレード。188段あり、同じ選択場面が繰り返されて読みにくいため（2026-12-18 ユーザー判断）",
+    **HIDDEN_QUESTS,
 }
 
 quests = []

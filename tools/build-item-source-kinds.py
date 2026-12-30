@@ -28,7 +28,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from assets_item_sources import load_item_sources  # noqa: E402
 from assets_items import load_item_catalog  # noqa: E402
-from assets_quest_sources import load_quest_and_fame_sources  # noqa: E402
+from assets_quest_sources import HIDDEN_QUESTS, load_quest_and_fame_sources  # noqa: E402
 from assets_resolver import DATA_DIR, Resolver  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -124,7 +124,9 @@ def main() -> int:
     guids = [it['guid'] for it in load_item_catalog(R)['items']]
     from_assets = load_item_sources(R)
     extra = load_quest_and_fame_sources(from_assets, R)
-    catalog = [{'guid': g, 'sources': from_assets.get(g, []) + extra.get(g, [])} for g in guids]
+    catalog = [{'guid': g, 'sources': from_assets.get(g, [])
+                + [s for s in extra.get(g, []) if not (s['kind'] == 'quest' and s['owner'] in HIDDEN_QUESTS)]}
+               for g in guids]
     kinds_by_guid: dict[str, set[str]] = {}
     unknown_kinds: set[str] = set()
     for it in catalog:

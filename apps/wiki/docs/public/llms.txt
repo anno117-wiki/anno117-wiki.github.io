@@ -18,7 +18,7 @@ Anno 117 は Ubisoft の都市builderシリーズ最新作。本サイトは日�
 - [アイテム詳細](https://anno117-wiki.github.io/wiki/item-detail.html): 専門家・アイテムを1件ずつ表示。効果・覚醒後の効果・対象・価格と取得先の内訳
 - [交易商別取引アイテム](https://anno117-wiki.github.io/wiki/trader-stock.html): 交易商ごとに、取引で買える専門家アイテムを一覧
 - [特定の取引相手から購入できるアイテム](https://anno117-wiki.github.io/wiki/trader-items.html): 取引できる相手が1人の交易商だけのアイテムを、相手ごとに一覧
-- [クエスト一覧](https://anno117-wiki.github.io/wiki/quests.html): 基本ゲームとDLCのクエスト288件の選択肢と報酬
+- [クエスト一覧](https://anno117-wiki.github.io/wiki/quests.html): 基本ゲームとDLCのクエスト285件の選択肢と報酬
 - [称賛一覧](https://anno117-wiki.github.io/wiki/praise.html): 称賛（実績）126件の名前と達成条件
 - [地域別商品](https://anno117-wiki.github.io/wiki/regions.html): ラティウム・アルビオン・アイギュプトの地域別の固有商品と、複数地域で作れる商品
 - [信仰神](https://anno117-wiki.github.io/wiki/patrons.html): 信仰神11柱の解放しきい値、崇拝の効果、局所効果・高揚の効果、神ごとの祭り

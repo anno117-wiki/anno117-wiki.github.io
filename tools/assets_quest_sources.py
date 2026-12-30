@@ -56,6 +56,15 @@ REWARD_KEY = re.compile(
     r'|ActionBindItemToQuest/ItemToBind)$')
 
 
+# サイトに載せないクエスト（ユーザー判断 2026-12-31）。クエスト一覧とアイテムの入手先の区分の両方から外す。
+# ゲームで見かけたことがなく、日本語の文が無いため仮訳が紛らわしいもの
+HIDDEN_QUESTS = {
+    40343: 'アルビオンの統治: 罪と罰',
+    41830: 'アルビオンの成果',
+    149164: '父上へ…',
+}
+
+
 def quest_nodes(R: Resolver, quest: int) -> set[int]:
     """クエストに属する部品(流れの参照だけをたどる)"""
     seen: set[int] = set()
