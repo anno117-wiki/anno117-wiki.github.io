@@ -2,10 +2,10 @@
 title: 商品一覧（生産チェーン・全商品一覧へ移動しました）
 pageClass: no-outline
 description: 商品一覧は、生産チェーン・全商品一覧のページにまとめました。
+# 移動済みの旧ページ。canonical を移動先に向け、0秒の refresh と合わせて恒久的な移転と扱ってもらう
+# （noindex は入れない。指示が食い違うため）
+canonicalPath: wiki/production-chains.md
 head:
-  - - meta
-    - name: robots
-      content: noindex
   - - meta
     - http-equiv: refresh
       content: 0; url=/wiki/production-chains

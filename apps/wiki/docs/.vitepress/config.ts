@@ -64,9 +64,11 @@ function pageUrl(relativePath: string): string {
 }
 
 // 検索エンジン向けの正規URL指定。?target= 等のクエリ付きURLを同一ページとして扱わせる
+// 移動済みの旧ページは、frontmatter の canonicalPath（移動先の .md）を指す
 function buildCanonicalTag(pageData: PageData): HeadConfig[] {
   if (pageData.isNotFound) return []
-  return [['link', { rel: 'canonical', href: pageUrl(pageData.relativePath) }]]
+  const path = pageData.frontmatter.canonicalPath ?? pageData.relativePath
+  return [['link', { rel: 'canonical', href: pageUrl(path) }]]
 }
 
 // X / Discord / LINE 等でURLを共有したときのカード表示用メタタグ
