@@ -1,0 +1,3102 @@
+{
+ "levels": [
+  "低",
+  "普通",
+  "高",
+  "とても高い"
+ ],
+ "tables": [
+  {
+   "id": "latium",
+   "tiers": [
+    "リベルトゥス",
+    "プレブス",
+    "エクィテス",
+    "パトリキ"
+   ],
+   "groups": [
+    {
+     "tier": "リベルトゥス",
+     "goods": [
+      {
+       "name": "イワシ",
+       "icon": "sardines",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          56,
+          44,
+          37,
+          32
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          72,
+          58,
+          48,
+          41
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          89,
+          71,
+          59,
+          51
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          106,
+          84,
+          70,
+          60
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "お粥",
+       "icon": "porridge",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          72,
+          57,
+          48,
+          41
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          88,
+          70,
+          58,
+          50
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          103,
+          83,
+          69,
+          59
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          120,
+          96,
+          80,
+          68
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ビール",
+       "icon": "beer",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          70,
+          56,
+          46,
+          40
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          86,
+          69,
+          57,
+          49
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          103,
+          82,
+          68,
+          59
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          120,
+          96,
+          80,
+          68
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "チュニック",
+       "icon": "tunics",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          56,
+          44,
+          37,
+          32
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          72,
+          58,
+          48,
+          41
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          89,
+          71,
+          59,
+          51
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          106,
+          84,
+          70,
+          60
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ピレウス帽",
+       "icon": "pileus",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          60,
+          48,
+          40,
+          34
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          76,
+          61,
+          51,
+          43
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          93,
+          74,
+          62,
+          53
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          110,
+          88,
+          73,
+          62
+         ],
+         "buffOnly": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "プレブス",
+     "goods": [
+      {
+       "name": "パン",
+       "icon": "bread",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          61,
+          49,
+          41,
+          35
+         ],
+         "buffOnly": true
+        },
+        {
+         "houses": [
+          61,
+          49,
+          41,
+          35
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          72,
+          58,
+          48,
+          41
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          83,
+          67,
+          55,
+          48
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ガルム",
+       "icon": "garum",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          76,
+          61,
+          51,
+          43
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          93,
+          74,
+          62,
+          53
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          110,
+          88,
+          73,
+          62
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "サンダル",
+       "icon": "sandals",
+       "seconds": 120,
+       "cells": [
+        null,
+        {
+         "houses": [
+          76,
+          61,
+          51,
+          43
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          93,
+          74,
+          62,
+          53
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          110,
+          88,
+          73,
+          63
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "石鹸",
+       "icon": "soap",
+       "seconds": 60,
+       "cells": [
+        null,
+        {
+         "houses": [
+          70,
+          56,
+          46,
+          40
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          86,
+          69,
+          57,
+          49
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          103,
+          82,
+          69,
+          59
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "アンフォラ",
+       "icon": "amphorae",
+       "seconds": 60,
+       "cells": [
+        null,
+        {
+         "houses": [
+          83,
+          66,
+          55,
+          47
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          100,
+          80,
+          67,
+          57
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          117,
+          94,
+          78,
+          67
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "オリーブオイル",
+       "icon": "olive_oil",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          90,
+          72,
+          60,
+          51
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          107,
+          85,
+          71,
+          61
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          124,
+          99,
+          82,
+          70
+         ],
+         "buffOnly": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "エクィテス",
+     "goods": [
+      {
+       "name": "ワイン",
+       "icon": "wine",
+       "seconds": 45,
+       "cells": [
+        null,
+        {
+         "houses": [
+          86,
+          69,
+          57,
+          49
+         ],
+         "buffOnly": true
+        },
+        {
+         "houses": [
+          103,
+          82,
+          68,
+          59
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          120,
+          96,
+          80,
+          68
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "チーズ",
+       "icon": "cheese",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          87,
+          69,
+          58,
+          49
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          104,
+          83,
+          69,
+          59
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ナツメヤシ",
+       "icon": "icon_3d_dates_goods",
+       "seconds": 60,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          89,
+          71,
+          59,
+          51
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          105,
+          84,
+          70,
+          60
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ローストビーフ",
+       "icon": "roast_beef",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          96,
+          77,
+          64,
+          55
+         ],
+         "buffOnly": true
+        },
+        {
+         "houses": [
+          113,
+          90,
+          75,
+          64
+         ],
+         "buffOnly": true
+        }
+       ]
+      },
+      {
+       "name": "トガ",
+       "icon": "togas",
+       "seconds": 60,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          100,
+          80,
+          66,
+          57
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          117,
+          94,
+          78,
+          67
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ブローチ",
+       "icon": "brooches",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          88,
+          70,
+          58,
+          50
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          104,
+          83,
+          69,
+          59
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "コール",
+       "icon": "icon_3d_kohl_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          109,
+          87,
+          72,
+          62
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          126,
+          100,
+          84,
+          72
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "小像",
+       "icon": "idol_goods",
+       "seconds": 180,
+       "cells": [
+        null,
+        {
+         "houses": [
+          77,
+          62,
+          51,
+          44
+         ],
+         "buffOnly": true
+        },
+        {
+         "houses": [
+          94,
+          75,
+          62,
+          53
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          111,
+          88,
+          74,
+          63
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "筆記板",
+       "icon": "writing_tablets",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          99,
+          79,
+          66,
+          57
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          116,
+          93,
+          77,
+          66
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "高級ガラス",
+       "icon": "fine_glass",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          101,
+          81,
+          67,
+          58
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          118,
+          94,
+          78,
+          67
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "馬",
+       "icon": "horses",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          97,
+          77,
+          64,
+          55
+         ],
+         "buffOnly": true
+        },
+        {
+         "houses": [
+          113,
+          91,
+          75,
+          65
+         ],
+         "buffOnly": true
+        }
+       ]
+      },
+      {
+       "name": "書記道具一式",
+       "icon": "icon_3d_scribes_sets_goods",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          124,
+          99,
+          82,
+          71
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          141,
+          112,
+          94,
+          80
+         ],
+         "buffOnly": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "パトリキ",
+     "goods": [
+      {
+       "name": "牡蠣のキャビア添え",
+       "icon": "oysters_with_caviar",
+       "seconds": 60,
+       "cells": [
+        null,
+        null,
+        null,
+        {
+         "houses": [
+          132,
+          106,
+          88,
+          75
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "鳥舌肉アスピック",
+       "icon": "bird_tongues_in_aspic",
+       "seconds": 90,
+       "cells": [
+        null,
+        null,
+        null,
+        {
+         "houses": [
+          110,
+          88,
+          73,
+          63
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "カフク",
+       "icon": "icon_3d_kahk_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        null,
+        null,
+        {
+         "houses": [
+          119,
+          95,
+          79,
+          68
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ネックレス",
+       "icon": "necklaces",
+       "seconds": 90,
+       "cells": [
+        null,
+        null,
+        null,
+        {
+         "houses": [
+          122,
+          97,
+          81,
+          69
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "外套",
+       "icon": "cloaks",
+       "seconds": 60,
+       "cells": [
+        null,
+        null,
+        null,
+        {
+         "houses": [
+          115,
+          92,
+          77,
+          66
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ポッパエアのミルク",
+       "icon": "icon_3d_bathing_milk_goods",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        null,
+        {
+         "houses": [
+          120,
+          96,
+          80,
+          68
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "かつら",
+       "icon": "wigs",
+       "seconds": 90,
+       "cells": [
+        null,
+        null,
+        null,
+        {
+         "houses": [
+          121,
+          97,
+          80,
+          69
+         ],
+         "buffOnly": true
+        }
+       ]
+      },
+      {
+       "name": "肘掛け椅子",
+       "icon": "loungers",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        null,
+        {
+         "houses": [
+          114,
+          91,
+          76,
+          65
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "手鏡",
+       "icon": "handmirrors",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        null,
+        {
+         "houses": [
+          111,
+          89,
+          74,
+          63
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "象牙の小箱",
+       "icon": "icon_3d_ivory_casket_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        null,
+        null,
+        {
+         "houses": [
+          130,
+          104,
+          87,
+          74
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "竪琴",
+       "icon": "lyre",
+       "seconds": 60,
+       "cells": [
+        null,
+        null,
+        null,
+        {
+         "houses": [
+          146,
+          117,
+          97,
+          83
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "戦車",
+       "icon": "chariots",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        null,
+        {
+         "houses": [
+          108,
+          87,
+          72,
+          62
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ラトルンクリ一式",
+       "icon": "boardgame_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        null,
+        null,
+        {
+         "houses": [
+          125,
+          100,
+          83,
+          71
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "シストラム",
+       "icon": "icon_3d_sistrum_rattle_goods",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        null,
+        {
+         "houses": [
+          134,
+          107,
+          89,
+          76
+         ],
+         "buffOnly": false
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "albion",
+   "tiers": [
+    "ウェーダー",
+    "スミス",
+    "アルダー"
+   ],
+   "groups": [
+    {
+     "tier": "ウェーダー",
+     "goods": [
+      {
+       "name": "ザル貝",
+       "icon": "cockles",
+       "seconds": 45,
+       "cells": [
+        {
+         "houses": [
+          66,
+          53,
+          44,
+          38
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          84,
+          67,
+          56,
+          48
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          101,
+          80,
+          67,
+          57
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ウナギ",
+       "icon": "eels",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          56,
+          44,
+          37,
+          32
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          72,
+          58,
+          48,
+          41
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          89,
+          71,
+          59,
+          51
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ガルム",
+       "icon": "garum",
+       "seconds": 90,
+       "cells": [
+        {
+         "houses": [
+          60,
+          48,
+          40,
+          34
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          76,
+          61,
+          51,
+          43
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          110,
+          88,
+          73,
+          62
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "葦の靴",
+       "icon": "reed_shoes",
+       "seconds": 120,
+       "cells": [
+        {
+         "houses": [
+          59,
+          47,
+          39,
+          33
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          75,
+          60,
+          50,
+          43
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          92,
+          73,
+          61,
+          52
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "チュニック",
+       "icon": "tunics",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          56,
+          44,
+          37,
+          32
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          72,
+          58,
+          48,
+          41
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          89,
+          71,
+          59,
+          51
+         ],
+         "buffOnly": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "スミス",
+     "goods": [
+      {
+       "name": "チーズ",
+       "icon": "cheese",
+       "seconds": 120,
+       "cells": [
+        null,
+        {
+         "houses": [
+          78,
+          63,
+          52,
+          45
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          95,
+          76,
+          63,
+          54
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ビール",
+       "icon": "beer",
+       "seconds": 60,
+       "cells": [
+        null,
+        {
+         "houses": [
+          86,
+          69,
+          57,
+          49
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          103,
+          82,
+          68,
+          59
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ズボン",
+       "icon": "trousers",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          73,
+          58,
+          49,
+          42
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          90,
+          72,
+          60,
+          51
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "首輪",
+       "icon": "torcs",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          73,
+          58,
+          48,
+          41
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          90,
+          72,
+          60,
+          51
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "コール",
+       "icon": "icon_3d_kohl_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          92,
+          74,
+          61,
+          52
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          109,
+          87,
+          72,
+          62
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "角杯",
+       "icon": "drinking_horns",
+       "seconds": 120,
+       "cells": [
+        null,
+        {
+         "houses": [
+          83,
+          66,
+          55,
+          47
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          100,
+          80,
+          66,
+          57
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "部族の盾",
+       "icon": "ceremonial_shields",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          95,
+          76,
+          63,
+          54
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          113,
+          90,
+          75,
+          64
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "魔除けのお守り",
+       "icon": "icon_3d_talismans_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          108,
+          86,
+          72,
+          61
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          125,
+          100,
+          83,
+          71
+         ],
+         "buffOnly": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "アルダー",
+     "goods": [
+      {
+       "name": "ローストビーフ",
+       "icon": "roast_beef",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          96,
+          77,
+          64,
+          55
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ワイン",
+       "icon": "wine",
+       "seconds": 45,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          103,
+          82,
+          68,
+          59
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "青スイレン茶",
+       "icon": "icon_3d_lotus_tea_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          94,
+          75,
+          63,
+          54
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "外套",
+       "icon": "cloaks",
+       "seconds": 60,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          114,
+          91,
+          76,
+          65
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "毛皮の帽子",
+       "icon": "fur_hats",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          93,
+          75,
+          62,
+          53
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ネックレス",
+       "icon": "necklaces",
+       "seconds": 90,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          122,
+          97,
+          81,
+          69
+         ],
+         "buffOnly": true
+        }
+       ]
+      },
+      {
+       "name": "戦車",
+       "icon": "chariots",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          98,
+          78,
+          65,
+          56
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "高級ガラス",
+       "icon": "fine_glass",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          94,
+          75,
+          62,
+          53
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ラトルンクリ一式",
+       "icon": "boardgame_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          125,
+          100,
+          83,
+          71
+         ],
+         "buffOnly": false
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "albion-roman",
+   "tiers": [
+    "メルカトル",
+    "ノビレス"
+   ],
+   "groups": [
+    {
+     "tier": "メルカトル",
+     "goods": [
+      {
+       "name": "ザル貝",
+       "icon": "cockles",
+       "seconds": 45,
+       "cells": [
+        {
+         "houses": [
+          84,
+          67,
+          56,
+          48
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          101,
+          80,
+          67,
+          57
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ウナギ",
+       "icon": "eels",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          72,
+          58,
+          48,
+          41
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          89,
+          71,
+          59,
+          51
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ガルム",
+       "icon": "garum",
+       "seconds": 90,
+       "cells": [
+        {
+         "houses": [
+          76,
+          61,
+          51,
+          43
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          110,
+          88,
+          73,
+          62
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "パン",
+       "icon": "bread",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          61,
+          49,
+          41,
+          35
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          72,
+          58,
+          48,
+          41
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ソーセージ",
+       "icon": "sausages",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          95,
+          76,
+          63,
+          54
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          112,
+          89,
+          74,
+          64
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "葦の靴",
+       "icon": "reed_shoes",
+       "seconds": 120,
+       "cells": [
+        {
+         "houses": [
+          75,
+          60,
+          50,
+          43
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          92,
+          73,
+          61,
+          52
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "チュニック",
+       "icon": "tunics",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          72,
+          58,
+          48,
+          41
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          89,
+          71,
+          59,
+          51
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ブローチ",
+       "icon": "brooches",
+       "seconds": 120,
+       "cells": [
+        {
+         "houses": [
+          76,
+          61,
+          50,
+          43
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          93,
+          74,
+          62,
+          53
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "石鹸",
+       "icon": "soap",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          70,
+          56,
+          46,
+          40
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          86,
+          69,
+          57,
+          49
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "アンフォラ",
+       "icon": "amphorae",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          83,
+          66,
+          55,
+          47
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          100,
+          80,
+          67,
+          57
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "オリーブオイル",
+       "icon": "olive_oil",
+       "seconds": 90,
+       "cells": [
+        {
+         "houses": [
+          74,
+          59,
+          49,
+          42
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          91,
+          73,
+          60,
+          52
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "小像",
+       "icon": "idol_goods",
+       "seconds": 180,
+       "cells": [
+        {
+         "houses": [
+          94,
+          75,
+          62,
+          53
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          111,
+          88,
+          74,
+          63
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "書記道具一式",
+       "icon": "icon_3d_scribes_sets_goods",
+       "seconds": 120,
+       "cells": [
+        {
+         "houses": [
+          107,
+          86,
+          71,
+          61
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          124,
+          99,
+          82,
+          71
+         ],
+         "buffOnly": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "ノビレス",
+     "goods": [
+      {
+       "name": "鳥舌肉アスピック",
+       "icon": "bird_tongues_in_aspic",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          99,
+          79,
+          66,
+          56
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ワイン",
+       "icon": "wine",
+       "seconds": 45,
+       "cells": [
+        null,
+        {
+         "houses": [
+          103,
+          82,
+          68,
+          59
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "希少な肉の盛り合わせ",
+       "icon": "icon_3d_appetizers_goods",
+       "seconds": 120,
+       "cells": [
+        null,
+        {
+         "houses": [
+          98,
+          78,
+          65,
+          56
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "かつら",
+       "icon": "wigs",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          104,
+          83,
+          69,
+          59
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "トガ",
+       "icon": "togas",
+       "seconds": 60,
+       "cells": [
+        null,
+        {
+         "houses": [
+          100,
+          80,
+          66,
+          57
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "香油",
+       "icon": "icon_3d_perfumed_oil_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          103,
+          82,
+          69,
+          59
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "手鏡",
+       "icon": "handmirrors",
+       "seconds": 120,
+       "cells": [
+        null,
+        {
+         "houses": [
+          106,
+          85,
+          71,
+          61
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "高級ガラス",
+       "icon": "fine_glass",
+       "seconds": 120,
+       "cells": [
+        null,
+        {
+         "houses": [
+          94,
+          75,
+          62,
+          53
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "肘掛け椅子",
+       "icon": "loungers",
+       "seconds": 120,
+       "cells": [
+        null,
+        {
+         "houses": [
+          114,
+          91,
+          76,
+          65
+         ],
+         "buffOnly": true
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aegyptus",
+   "tiers": [
+    "麦打ち人",
+    "陶工",
+    "奉唱巫女"
+   ],
+   "groups": [
+    {
+     "tier": "麦打ち人",
+     "goods": [
+      {
+       "name": "ナツメヤシ",
+       "icon": "icon_3d_dates_goods",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          56,
+          44,
+          37,
+          32
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          72,
+          58,
+          48,
+          41
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          89,
+          71,
+          59,
+          51
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "お粥",
+       "icon": "porridge",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          72,
+          57,
+          48,
+          41
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          88,
+          70,
+          58,
+          50
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          103,
+          83,
+          69,
+          59
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ウェセクの首輪",
+       "icon": "icon_3d_usekh_collar_goods",
+       "seconds": 90,
+       "cells": [
+        {
+         "houses": [
+          72,
+          57,
+          48,
+          41
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          88,
+          70,
+          58,
+          50
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          103,
+          83,
+          69,
+          59
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "チュニック",
+       "icon": "tunics",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          56,
+          44,
+          37,
+          32
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          72,
+          58,
+          48,
+          41
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          89,
+          71,
+          59,
+          51
+         ],
+         "buffOnly": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "陶工",
+     "goods": [
+      {
+       "name": "詰め物入りガチョウ",
+       "icon": "icon_3d_stuffed_goose_goods",
+       "seconds": 120,
+       "cells": [
+        null,
+        {
+         "houses": [
+          77,
+          62,
+          51,
+          44
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          94,
+          75,
+          62,
+          53
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ビール",
+       "icon": "beer",
+       "seconds": 60,
+       "cells": [
+        null,
+        {
+         "houses": [
+          86,
+          69,
+          57,
+          49
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          103,
+          82,
+          68,
+          59
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "シェンティ",
+       "icon": "icon_3d_shenti_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          100,
+          80,
+          67,
+          57
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          117,
+          93,
+          78,
+          67
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "コール",
+       "icon": "icon_3d_kohl_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          92,
+          74,
+          61,
+          52
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          109,
+          87,
+          72,
+          62
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "魔除けのお守り",
+       "icon": "icon_3d_talismans_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          108,
+          86,
+          72,
+          61
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          125,
+          100,
+          83,
+          71
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "オイルランプ",
+       "icon": "icon_3d_oil_lamps_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          102,
+          82,
+          68,
+          58
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          119,
+          95,
+          79,
+          68
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "角杯",
+       "icon": "drinking_horns",
+       "seconds": 120,
+       "cells": [
+        null,
+        {
+         "houses": [
+          83,
+          66,
+          55,
+          47
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          83,
+          66,
+          55,
+          47
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "小像",
+       "icon": "idol_goods",
+       "seconds": 180,
+       "cells": [
+        null,
+        {
+         "houses": [
+          94,
+          75,
+          62,
+          53
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          94,
+          75,
+          62,
+          53
+         ],
+         "buffOnly": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "奉唱巫女",
+     "goods": [
+      {
+       "name": "カフク",
+       "icon": "icon_3d_kahk_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          102,
+          82,
+          68,
+          58
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "青スイレン茶",
+       "icon": "icon_3d_lotus_tea_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          94,
+          75,
+          63,
+          54
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "カラシリス",
+       "icon": "icon_3d_kalasiris_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          108,
+          86,
+          72,
+          61
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "香油",
+       "icon": "icon_3d_perfumed_oil_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          103,
+          82,
+          69,
+          59
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "外套",
+       "icon": "cloaks",
+       "seconds": 60,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          114,
+          91,
+          76,
+          65
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "シストラム",
+       "icon": "icon_3d_sistrum_rattle_goods",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          117,
+          93,
+          78,
+          67
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "高級ガラス",
+       "icon": "fine_glass",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          94,
+          75,
+          62,
+          53
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "手鏡",
+       "icon": "handmirrors",
+       "seconds": 120,
+       "cells": [
+        null,
+        null,
+        {
+         "houses": [
+          95,
+          76,
+          63,
+          54
+         ],
+         "buffOnly": false
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "aegyptus-greco-roman",
+   "tiers": [
+    "書記",
+    "ギムナシアリコス"
+   ],
+   "groups": [
+    {
+     "tier": "書記",
+     "goods": [
+      {
+       "name": "ナツメヤシ",
+       "icon": "icon_3d_dates_goods",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          72,
+          58,
+          48,
+          41
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          89,
+          71,
+          59,
+          51
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "お粥",
+       "icon": "porridge",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          88,
+          70,
+          58,
+          50
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          103,
+          83,
+          69,
+          59
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "パン",
+       "icon": "bread",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          61,
+          49,
+          41,
+          35
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          72,
+          58,
+          48,
+          41
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "チーズ",
+       "icon": "cheese",
+       "seconds": 120,
+       "cells": [
+        {
+         "houses": [
+          73,
+          58,
+          49,
+          42
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          90,
+          72,
+          60,
+          51
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ウェセクの首輪",
+       "icon": "icon_3d_usekh_collar_goods",
+       "seconds": 90,
+       "cells": [
+        {
+         "houses": [
+          88,
+          70,
+          58,
+          50
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          103,
+          83,
+          69,
+          59
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "チュニック",
+       "icon": "tunics",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          72,
+          58,
+          48,
+          41
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          89,
+          71,
+          59,
+          51
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "サンダル",
+       "icon": "sandals",
+       "seconds": 120,
+       "cells": [
+        {
+         "houses": [
+          77,
+          62,
+          51,
+          44
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          94,
+          75,
+          62,
+          53
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "石鹸",
+       "icon": "soap",
+       "seconds": 60,
+       "cells": [
+        {
+         "houses": [
+          70,
+          56,
+          46,
+          40
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          86,
+          69,
+          57,
+          49
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ブローチ",
+       "icon": "brooches",
+       "seconds": 120,
+       "cells": [
+        {
+         "houses": [
+          76,
+          61,
+          50,
+          43
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          93,
+          74,
+          62,
+          53
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "書記道具一式",
+       "icon": "icon_3d_scribes_sets_goods",
+       "seconds": 120,
+       "cells": [
+        {
+         "houses": [
+          107,
+          86,
+          71,
+          61
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          124,
+          99,
+          82,
+          71
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "オリーブオイル",
+       "icon": "olive_oil",
+       "seconds": 90,
+       "cells": [
+        {
+         "houses": [
+          78,
+          62,
+          52,
+          44
+         ],
+         "buffOnly": false
+        },
+        {
+         "houses": [
+          95,
+          76,
+          63,
+          54
+         ],
+         "buffOnly": false
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "tier": "ギムナシアリコス",
+     "goods": [
+      {
+       "name": "希少な肉の盛り合わせ",
+       "icon": "icon_3d_appetizers_goods",
+       "seconds": 120,
+       "cells": [
+        null,
+        {
+         "houses": [
+          98,
+          78,
+          65,
+          56
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ワイン",
+       "icon": "wine",
+       "seconds": 45,
+       "cells": [
+        null,
+        {
+         "houses": [
+          98,
+          78,
+          65,
+          56
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "鳥舌肉アスピック",
+       "icon": "bird_tongues_in_aspic",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          99,
+          79,
+          66,
+          56
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ネックレス",
+       "icon": "necklaces",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          102,
+          81,
+          68,
+          58
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ポッパエアのミルク",
+       "icon": "icon_3d_bathing_milk_goods",
+       "seconds": 120,
+       "cells": [
+        null,
+        {
+         "houses": [
+          103,
+          82,
+          68,
+          59
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "かつら",
+       "icon": "wigs",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          104,
+          83,
+          69,
+          59
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "象牙の小箱",
+       "icon": "icon_3d_ivory_casket_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          114,
+          91,
+          76,
+          65
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "肘掛け椅子",
+       "icon": "loungers",
+       "seconds": 120,
+       "cells": [
+        null,
+        {
+         "houses": [
+          97,
+          78,
+          65,
+          55
+         ],
+         "buffOnly": false
+        }
+       ]
+      },
+      {
+       "name": "ラトルンクリ一式",
+       "icon": "boardgame_goods",
+       "seconds": 90,
+       "cells": [
+        null,
+        {
+         "houses": [
+          125,
+          100,
+          83,
+          71
+         ],
+         "buffOnly": false
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

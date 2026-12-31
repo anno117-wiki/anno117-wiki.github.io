@@ -184,6 +184,12 @@ export function dataDependencies(root: string): DataDependency[] {
       outputs: [`${WIKI_DATA}/needs-index.json`],
     },
     {
+      label: '住居の軒数（生産建物1棟で何軒ぶん）',
+      run: ['python -I tools/build-residence-supply.py'],
+      sources: [`${OFFICIAL}/v3.0.2-steam/assets.xml`, 'packages/shared/public/productions/list.json'],
+      outputs: [`${WIKI_DATA}/residence-supply.json`],
+    },
+    {
       label: 'アイギュプトの住民層の需要',
       run: ['python -I tools/build-aegyptus-needs.py'],
       sources: [`${OFFICIAL}/v3.0.2-steam/assets.xml`],

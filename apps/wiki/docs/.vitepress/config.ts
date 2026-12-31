@@ -287,6 +287,7 @@ export default defineConfig({
               { text: '生産チェーン・全商品一覧', link: '/wiki/production-chains' },
               { text: '地域別商品', link: '/wiki/regions' },
               { text: '商品需要逆引き', link: '/wiki/needs-index' },
+              { text: '生産1t当たりの住居数', link: '/wiki/residence-supply' },
             ],
           },
           {
@@ -385,6 +386,7 @@ export default defineConfig({
             { text: '生産チェーン・全商品一覧', link: '/wiki/production-chains' },
             { text: '地域別商品', link: '/wiki/regions' },
             { text: '商品需要逆引き', link: '/wiki/needs-index' },
+            { text: '生産1t当たりの住居数', link: '/wiki/residence-supply' },
           ],
         },
         {
